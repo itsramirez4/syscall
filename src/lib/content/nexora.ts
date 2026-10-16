@@ -1,6 +1,7 @@
 import { locales, type Locale } from "@/config/locales";
 import { buildPath } from "@/config/routes";
 import { stories as registeredStories } from "@/content/nexora";
+import { withoutEditorialNotes } from "./editorial";
 import { assertUniqueEntries, estimateMinutes } from "./registry";
 import type { Story, StoryBlock, StoryTranslation } from "./schema";
 import { isPreviewEnabled, isVisible } from "./visibility";
@@ -18,7 +19,8 @@ export function getStories(
   preview = isPreviewEnabled(),
   source: readonly Story[] = registeredStories,
 ): StoryEntry[] {
-  return source.flatMap((story) => {
+  return source.flatMap((original) => {
+    const story = preview ? original : withoutEditorialNotes(original);
     const translation = story.translations[locale];
     return translation && isVisible(translation.status, preview) ? [{ story, locale, translation }] : [];
   });

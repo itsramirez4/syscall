@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/Container";
 import { buildPath } from "@/config/routes";
 import styles from "@/features/clases/Clases.module.css";
 import { coursePath, flattenLessons, getCourseBySlug, getCourseLocales, getCourses } from "@/lib/content/clases";
-import { isPublic } from "@/lib/content/visibility";
+import { isPreviewEnabled, isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import { resolveLocale } from "@/lib/i18n/params";
@@ -110,6 +110,7 @@ export default async function CoursePage(props: Props) {
               emptyText=""
               externalHint={dict.common.externalLink}
               sources={course.sources}
+              editorialNotes={{ show: isPreviewEnabled(), label: dict.common.editorialNote }}
             />
           ) : null}
 

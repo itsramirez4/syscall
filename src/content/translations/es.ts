@@ -19,6 +19,7 @@ const es = {
     minutes: "{n} min",
     breadcrumb: "Ruta de navegación",
     externalLink: "(se abre en una nueva pestaña)",
+    editorialNote: "Nota editorial (solo vista previa)",
     status: {
       draft: "Borrador",
       review: "En revisión",
@@ -149,6 +150,9 @@ const es = {
       no: "No cumple",
       partial: "Con matices",
       matches: "{n} de {total} máquinas cumplen todos los criterios seleccionados",
+      staticSummary: "Exigiendo los {criteria} criterios a la vez, {n} de {total} máquinas los cumplen todos.",
+      noScript:
+        "Para elegir criterios hace falta JavaScript. La tabla siguiente muestra todos los criterios y veredictos.",
       noneSelected: "Selecciona al menos un criterio para comparar.",
       tableCaption: "Comparativa de máquinas según cada criterio",
       machine: "Máquina",

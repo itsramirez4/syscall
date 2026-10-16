@@ -17,6 +17,7 @@ const en: Dictionary = {
     minutes: "{n} min",
     breadcrumb: "Breadcrumb",
     externalLink: "(opens in a new tab)",
+    editorialNote: "Editorial note (preview only)",
     status: {
       draft: "Draft",
       review: "In review",
@@ -147,6 +148,8 @@ const en: Dictionary = {
       no: "Does not meet",
       partial: "With caveats",
       matches: "{n} of {total} machines meet every selected criterion",
+      staticSummary: "Requiring all {criteria} criteria at once, {n} of {total} machines meet them all.",
+      noScript: "Choosing criteria requires JavaScript. The table below shows every criterion and verdict.",
       noneSelected: "Select at least one criterion to compare.",
       tableCaption: "Machines compared against each criterion",
       machine: "Machine",

@@ -30,7 +30,7 @@ Esquemas: [`src/lib/content/schema.ts`](src/lib/content/schema.ts).
 3. Campos principales:
    - `id`: identificador estable (no cambia aunque cambie el título).
    - `category`: una de `src/content/categories.ts`.
-   - `sources[]`: fuentes con `id`, `kind`, `title` y, opcionalmente, `author`, `publisher`, `year`, `url` y `note`.
+   - `sources[]`: fuentes con `id`, `kind`, `title` y, opcionalmente, `author`, `publisher`, `year`, `url`, `note` y `editorialNote`. Ver «Notas de las fuentes».
    - `translations.<locale>`: `status`, `slug` (kebab-case ASCII, estable), `title`, `description` (máx. 220 caracteres, se usa en metadatos), `subtitle?`, `updatedAt?` (AAAA-MM-DD), `editorialNote?` (solo visible en vista previa) y `chapters[]`.
 4. Cada capítulo tiene `id` (ancla), `title`, `kicker?` y `blocks[]`.
 
@@ -47,13 +47,24 @@ El tiempo de lectura se calcula automáticamente (unas 200 palabras por minuto) 
 | `code` | ambas | Código con `language` y `caption?`. |
 | `figure` | ambas | Imagen con **`credit` y `license` obligatorios**. |
 | `timeline` | historias | Cronología con hitos (`date`, `title`, `text`, `sourceIds?`). |
-| `definitionExplorer` | historias | Comparador interactivo de criterios × elementos (`yes` / `partial` / `no`). Incluye siempre una tabla estática equivalente. |
+| `definitionExplorer` | historias | Comparador interactivo de criterios × elementos (`yes` / `partial` / `no`). Incluye siempre una tabla estática equivalente. Cada máquina debe tener un valor para **todos** los criterios y **solo** para ellos: una clave que falte, sobre o esté mal escrita en `meets` es un error de validación que nombra la máquina y el criterio. Los IDs de criterios y de máquinas no pueden repetirse. |
 
 Para crear un bloque narrativo nuevo:
 
 1. Añadir su esquema a `storyBlockSchema`.
 2. Crear el componente en `src/features/nexora/story/`.
 3. Añadir su `case` en `StoryBlocks.tsx`.
+
+## Notas de las fuentes
+
+| Campo | Para quién | Dónde aparece |
+| --- | --- | --- |
+| `note` | El lector | Se publica en la lista de fuentes. Redáctala como texto público. |
+| `editorialNote` | El equipo editorial | **Nunca en la web pública.** Fuera de la vista previa, los cargadores (`getStories`, `getCourses`) eliminan el campo de los datos con `withoutEditorialNotes` (`src/lib/content/editorial.ts`), así que no llega ni al HTML ni al payload enviado al navegador. En vista previa aparece etiquetado como «Nota editorial (solo vista previa)». |
+
+Lo mismo vale para el `editorialNote` de cada traducción de una historia o un curso, y para cualquier `editorialNote` que el esquema admita en el futuro en una estructura anidada: la eliminación es recursiva. No hay que poner en `note` nada interno, como pendientes, dudas o tareas: una prueba lo comprueba.
+
+Las referencias `sourceIds` de los avisos, la cronología y las lecciones de los cursos deben apuntar a fuentes declaradas en la misma historia o curso.
 
 ## Rigor (obligatorio)
 
@@ -65,7 +76,7 @@ Para crear un bloque narrativo nuevo:
 
 ### Estado de la historia piloto (`primer-computador`)
 
-Está en **`draft`**. Usa hechos ampliamente documentados redactados con prudencia, pero **no se ha contrastado página a página** con las fuentes citadas. Las fuentes son obras reales; las que llevan `note` están pendientes de consulta. Requiere revisión humana antes de publicarse.
+Está en **`draft`**. Usa hechos ampliamente documentados redactados con prudencia, pero **no se ha contrastado página a página** con las fuentes citadas. Las fuentes son obras reales; las que llevan `editorialNote` están pendientes de consulta. La auditoría del 2026-10-16 está en `docs/editorial/`. Requiere revisión humana antes de publicarse.
 
 ## Nuevo curso
 

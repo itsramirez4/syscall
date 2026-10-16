@@ -46,9 +46,46 @@ export const sourceSchema = z.object({
   year: z.number().int().min(1000).max(2100).optional(),
   url: z.url().optional(),
   accessed: isoDate.optional(),
+  /** Note written for the reader. It is published. */
   note: text.optional(),
+  /**
+   * Internal note (research, verification, pending work). It is stripped from
+   * the data outside preview mode (see lib/content/editorial.ts) and is never
+   * rendered on public pages.
+   */
+  editorialNote: text.optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
+
+/** Adds one issue per reference that does not match a declared source id. */
+function checkSourceRefs(
+  refs: readonly string[],
+  sourceIds: ReadonlySet<string>,
+  ctx: z.RefinementCtx,
+  path: (string | number)[],
+) {
+  for (const ref of refs) {
+    if (!sourceIds.has(ref)) {
+      ctx.addIssue({ code: "custom", path, message: `Referencia a una fuente inexistente «${ref}»` });
+    }
+  }
+}
+
+/** Ids that appear more than once, each listed once, as «a», «b». */
+function duplicatesOf(ids: readonly string[]): string | null {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const id of ids) (seen.has(id) ? repeated : seen).add(id);
+  return repeated.size > 0 ? [...repeated].map((id) => `«${id}»`).join(", ") : null;
+}
+
+function checkUniqueSourceIds(sources: readonly Source[], ctx: z.RefinementCtx): Set<string> {
+  const duplicated = duplicatesOf(sources.map((source) => source.id));
+  if (duplicated) {
+    ctx.addIssue({ code: "custom", path: ["sources"], message: `IDs de fuente duplicados: ${duplicated}` });
+  }
+  return new Set(sources.map((source) => source.id));
+}
 
 /* ---------- Blocks shared by stories and lessons ---------- */
 
@@ -134,13 +171,34 @@ const definitionExplorerBlock = z
   })
   .superRefine((block, ctx) => {
     const ids = block.criteria.map((criterion) => criterion.id);
+    const known = new Set(ids);
+    const duplicatedCriteria = duplicatesOf(ids);
+    if (duplicatedCriteria) {
+      ctx.addIssue({ code: "custom", path: ["criteria"], message: `IDs de criterio duplicados: ${duplicatedCriteria}` });
+    }
+    const duplicatedMachines = duplicatesOf(block.machines.map((machine) => machine.id));
+    if (duplicatedMachines) {
+      ctx.addIssue({ code: "custom", path: ["machines"], message: `IDs de máquina duplicados: ${duplicatedMachines}` });
+    }
     block.machines.forEach((machine, index) => {
+      // Every criterion needs a verdict for every machine…
       for (const id of ids) {
-        if (!(id in machine.meets)) {
+        // Own property only: `in` would also match inherited keys such as "constructor".
+        if (!Object.hasOwn(machine.meets, id)) {
           ctx.addIssue({
             code: "custom",
             path: ["machines", index, "meets", id],
             message: `Falta el valor del criterio «${id}» para «${machine.id}»`,
+          });
+        }
+      }
+      // …and every verdict must belong to a declared criterion (catches typos).
+      for (const key of Object.keys(machine.meets)) {
+        if (!known.has(key)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["machines", index, "meets", key],
+            message: `Criterio desconocido «${key}» en «${machine.id}». Criterios válidos: ${ids.join(", ")}`,
           });
         }
       }
@@ -190,10 +248,7 @@ export const storySchema = z
     sources: z.array(sourceSchema),
   })
   .superRefine((story, ctx) => {
-    const sourceIds = new Set(story.sources.map((source) => source.id));
-    if (sourceIds.size !== story.sources.length) {
-      ctx.addIssue({ code: "custom", path: ["sources"], message: "IDs de fuente duplicados" });
-    }
+    const sourceIds = checkUniqueSourceIds(story.sources, ctx);
     for (const [locale, translation] of Object.entries(story.translations)) {
       const chapterIds = new Set<string>();
       translation?.chapters.forEach((chapter, chapterIndex) => {
@@ -205,21 +260,18 @@ export const storySchema = z
           });
         }
         chapterIds.add(chapter.id);
-        for (const ref of collectSourceRefs(chapter.blocks)) {
-          if (!sourceIds.has(ref)) {
-            ctx.addIssue({
-              code: "custom",
-              path: ["translations", locale, "chapters", chapterIndex],
-              message: `Referencia a una fuente inexistente «${ref}»`,
-            });
-          }
-        }
+        checkSourceRefs(collectSourceRefs(chapter.blocks), sourceIds, ctx, [
+          "translations",
+          locale,
+          "chapters",
+          chapterIndex,
+        ]);
       });
     }
   });
 export type Story = z.infer<typeof storySchema>;
 
-function collectSourceRefs(blocks: StoryBlock[]): string[] {
+function collectSourceRefs(blocks: readonly (StoryBlock | ContentBlock)[]): string[] {
   return blocks.flatMap((block) => {
     if (block.type === "callout") return block.sourceIds ?? [];
     if (block.type === "timeline") return block.items.flatMap((item) => item.sourceIds ?? []);
@@ -261,13 +313,31 @@ const courseTranslationSchema = z
   });
 export type CourseTranslation = z.infer<typeof courseTranslationSchema>;
 
-export const courseSchema = z.object({
-  id: slugSchema,
-  category: categorySchema,
-  cover: imageSchema.optional(),
-  translations: localized(courseTranslationSchema),
-  sources: z.array(sourceSchema),
-});
+export const courseSchema = z
+  .object({
+    id: slugSchema,
+    category: categorySchema,
+    cover: imageSchema.optional(),
+    translations: localized(courseTranslationSchema),
+    sources: z.array(sourceSchema),
+  })
+  .superRefine((course, ctx) => {
+    const sourceIds = checkUniqueSourceIds(course.sources, ctx);
+    for (const [locale, translation] of Object.entries(course.translations)) {
+      translation?.modules.forEach((module, moduleIndex) => {
+        module.lessons.forEach((lesson, lessonIndex) => {
+          checkSourceRefs(collectSourceRefs(lesson.blocks), sourceIds, ctx, [
+            "translations",
+            locale,
+            "modules",
+            moduleIndex,
+            "lessons",
+            lessonIndex,
+          ]);
+        });
+      });
+    }
+  });
 export type Course = z.infer<typeof courseSchema>;
 
 /* ---------- Videos ---------- */

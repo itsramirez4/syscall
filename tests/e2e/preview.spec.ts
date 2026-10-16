@@ -1,6 +1,90 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { allEditorialNotes, pilotExplorer } from "./editorial";
 
 /** Runs against the preview build, where drafts are visible with a banner + noindex. */
+
+const STORY = "/nexora/primer-computador";
+
+function collectErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || /hydrat/i.test(message.text())) errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  return errors;
+}
+
+test("explorer: checkboxes appear after hydration without console or hydration errors", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto(STORY);
+  await expect(page.getByRole("checkbox")).toHaveCount(4);
+  await expect(page.getByRole("checkbox", { name: "Electrónico" })).toBeChecked();
+  await expect(page.getByText("1 de 5 máquinas cumplen todos los criterios seleccionados")).toBeVisible();
+  // With JavaScript the no-script notice is not shown.
+  await expect(page.getByText(/Para elegir criterios hace falta JavaScript/)).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("explorer: without JavaScript there are no controls, but criteria and every verdict are shown", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(STORY);
+  const explorer = page.locator("#explorador");
+  const block = pilotExplorer();
+
+  await expect(explorer.locator("input, button, select")).toHaveCount(0);
+  await expect(explorer.getByRole("checkbox")).toHaveCount(0);
+
+  for (const criterion of block.criteria) {
+    await expect(explorer.getByText(criterion.label, { exact: true }).first()).toBeVisible();
+    await expect(explorer.getByText(criterion.description)).toBeVisible();
+  }
+  await expect(explorer.getByText("Exigiendo los 4 criterios a la vez, 1 de 5 máquinas los cumplen todos.")).toBeVisible();
+  const notice = explorer.getByText(/Para elegir criterios hace falta JavaScript/);
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveCount(1);
+
+  // The notice must come before the intro (which invites toggling criteria) and the criteria list.
+  const order = await explorer.evaluate((root, intro) => {
+    const text = root.textContent ?? "";
+    return {
+      notice: text.indexOf("Para elegir criterios hace falta JavaScript"),
+      intro: text.indexOf(intro),
+      criteria: text.indexOf("Criterios de la definición"),
+    };
+  }, block.intro!.slice(0, 40));
+  expect(order.notice).toBeGreaterThanOrEqual(0);
+  expect(order.intro).toBeGreaterThan(order.notice);
+  expect(order.criteria).toBeGreaterThan(order.notice);
+
+  // The table lists every criterion and verdict, matching the content file.
+  const labels = { yes: "Cumple", partial: "Con matices", no: "No cumple" } as const;
+  const table = explorer.getByRole("table", { name: /Comparativa de máquinas/ });
+  await expect(table.locator("tbody tr")).toHaveCount(block.machines.length);
+  for (const [rowIndex, machine] of block.machines.entries()) {
+    const cells = table.locator("tbody tr").nth(rowIndex).locator("td");
+    await expect(cells).toHaveCount(block.criteria.length);
+    for (const [cellIndex, criterion] of block.criteria.entries()) {
+      await expect(cells.nth(cellIndex)).toHaveText(new RegExp(`${labels[machine.meets[criterion.id]]}$`));
+    }
+  }
+  await context.close();
+});
+
+test("editorial notes are visible in preview, labelled as internal", async ({ page }) => {
+  await page.goto(STORY);
+  const sources = page.getByRole("region", { name: "Fuentes y bibliografía" });
+  const notes = allEditorialNotes();
+  expect(notes.length).toBeGreaterThan(0);
+  for (const note of [
+    "Pendiente de consulta para verificar fechas y descripciones.",
+    "Pendiente de verificar capítulos y páginas concretas.",
+    "Pendiente de fijar la edición consultada.",
+  ]) {
+    await expect(sources.getByText(note)).toBeVisible();
+  }
+  await expect(sources.getByText("Nota editorial (solo vista previa):")).toHaveCount(3);
+});
 
 test("pilot story renders as a marked draft", async ({ page }) => {
   const errors: string[] = [];

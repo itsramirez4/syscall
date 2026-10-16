@@ -12,7 +12,7 @@ import { StoryBlocks } from "@/features/nexora/story/StoryBlocks";
 import styles from "@/features/nexora/story/Story.module.css";
 import { getVideos } from "@/lib/content/catalog";
 import { getStories, getStoryBySlug, getStoryLocales, storyMinutes, storyPath } from "@/lib/content/nexora";
-import { isPublic } from "@/lib/content/visibility";
+import { isPreviewEnabled, isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format, formatDate } from "@/lib/i18n/format";
 import { resolveLocale } from "@/lib/i18n/params";
@@ -105,7 +105,11 @@ export default async function StoryPage(props: Props) {
 
         <div className={styles.layout}>
           <aside className={styles.sidebar}>
-            <ChapterNav chapters={translation.chapters} label={copy.story.chapters} />
+            {/* Client component: pass only what it renders, not the chapter content. */}
+            <ChapterNav
+              chapters={translation.chapters.map(({ id, title }) => ({ id, title }))}
+              label={copy.story.chapters}
+            />
           </aside>
 
           <div className={styles.chapters}>
@@ -144,6 +148,7 @@ export default async function StoryPage(props: Props) {
               emptyText={copy.story.sourcesEmpty}
               externalHint={dict.common.externalLink}
               sources={story.sources}
+              editorialNotes={{ show: isPreviewEnabled(), label: dict.common.editorialNote }}
             />
 
             <ButtonLink href={buildPath(locale, "nexora")} variant="ghost">

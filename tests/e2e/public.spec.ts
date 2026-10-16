@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import en from "@/content/translations/en";
+import es from "@/content/translations/es";
+import { allEditorialNotes } from "./editorial";
 
 const mainRoutes = [
   { path: "/", h1: /Entiende la tecnología/ },
@@ -143,6 +146,39 @@ test("metadata, robots and security headers", async ({ page, request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Allow: /");
   expect(robots).toContain("sitemap.xml");
+});
+
+test("editorial notes never appear in the public build (HTML and inlined RSC payload)", async ({ request }) => {
+  const notes = allEditorialNotes();
+  expect(notes.length).toBeGreaterThan(0);
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+  const paths = new Set([
+    ...sitemapPaths,
+    ...mainRoutes.map((route) => route.path),
+    // Draft URLs must 404 and must not leak notes in the error page either.
+    "/nexora/primer-computador",
+    "/clases/redes",
+  ]);
+
+  // The preview-only label, in every UI language.
+  const labels = [es.common.editorialNote, en.common.editorialNote];
+  for (const path of paths) {
+    const body = await (await request.get(path)).text();
+    for (const note of notes) expect(body, `${path} leaks an editorial note`).not.toContain(note);
+    for (const label of labels) expect(body, `${path} shows "${label}"`).not.toContain(label);
+  }
+});
+
+test("without JavaScript, public catalogs show no inert filter controls", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ["/nexora", "/recursos", "/clases"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main").locator("input, button[aria-pressed]")).toHaveCount(0);
+  }
+  await context.close();
 });
 
 test("reduced motion disables decorative animations", async ({ browser }) => {

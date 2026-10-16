@@ -3,7 +3,7 @@ import type { Locale } from "@/config/locales";
 /** Replaces {placeholders} in a dictionary string. Unknown keys are left as-is. */
 export function format(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
+    Object.hasOwn(values, key) ? String(values[key]) : match,
   );
 }
 

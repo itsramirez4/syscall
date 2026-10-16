@@ -1,6 +1,7 @@
 import { locales, type Locale } from "@/config/locales";
 import { buildPath } from "@/config/routes";
 import { courses as registeredCourses } from "@/content/clases";
+import { withoutEditorialNotes } from "./editorial";
 import { assertUniqueEntries } from "./registry";
 import type { Course, CourseTranslation, Lesson } from "./schema";
 import { isPreviewEnabled, isVisible } from "./visibility";
@@ -27,7 +28,8 @@ export function getCourses(
   preview = isPreviewEnabled(),
   source: readonly Course[] = registeredCourses,
 ): CourseEntry[] {
-  return source.flatMap((course) => {
+  return source.flatMap((original) => {
+    const course = preview ? original : withoutEditorialNotes(original);
     const translation = course.translations[locale];
     return translation && isVisible(translation.status, preview) ? [{ course, locale, translation }] : [];
   });

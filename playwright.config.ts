@@ -27,13 +27,18 @@ export default defineConfig({
     },
     {
       name: "public-mobile",
-      testMatch: /mobile\.spec\.ts/,
+      testMatch: /(^|[\\/])mobile\.spec\.ts$/,
       use: { ...devices["Pixel 7"], baseURL: "http://localhost:3100" },
     },
     {
       name: "preview",
       testMatch: /preview\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3101" },
+    },
+    {
+      name: "preview-mobile",
+      testMatch: /preview-mobile\.spec\.ts/,
+      use: { ...devices["Pixel 7"], baseURL: "http://localhost:3101" },
     },
   ],
   webServer: [

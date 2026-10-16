@@ -1,5 +1,17 @@
 # Changelog
 
+## Sin publicar
+
+Seguridad editorial, validación y accesibilidad (fase técnica 1). No cambia ningún veredicto histórico ni estado editorial.
+
+- Fuentes: nuevo campo `editorialNote`, separado de `note`. Los cargadores públicos eliminan las notas editoriales de los datos de forma recursiva, sin mutar el original. Las tres notas internas de la historia piloto pasan a `editorialNote`, sin cambios de texto.
+- Las comprobaciones de propiedad usan `Object.hasOwn`, de modo que un criterio con ID `constructor` ya no se confunde con una propiedad heredada (validación, evaluador, tabla, `format` y ruta OG). Los errores de IDs duplicados indican qué ID se repite.
+- Explorador sin JavaScript: el aviso aparece antes de la introducción y de la lista de criterios.
+- Validación: se rechazan las claves de `meets` que no son criterios, y los IDs de criterios o máquinas duplicados. Se comprueban las referencias a fuentes en las lecciones de los cursos.
+- Explorador: sin JavaScript ya no muestra casillas que no funcionan. Muestra los criterios, el resultado con todos los criterios exigidos, un aviso y la tabla completa.
+- Payload del cliente: `ChapterNav` y `MainNav` reciben solo los datos que usan.
+- Pruebas: 25 unitarias y 8 E2E nuevas (de 25 a 50 unitarias y de 39 a 47 E2E), incluidas las de vista previa en móvil y sin JavaScript.
+
 ## 0.1.0 — 2026-10-16
 
 Primera base funcional (fases 0–7 iniciales).

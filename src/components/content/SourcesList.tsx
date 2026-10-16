@@ -6,9 +6,14 @@ type SourcesListProps = {
   emptyText: string;
   externalHint: string;
   sources: readonly Source[];
+  /**
+   * Editorial notes are already stripped from public data by the content
+   * loaders; this is a second, explicit guard. Pass `isPreviewEnabled()`.
+   */
+  editorialNotes?: { show: boolean; label: string };
 };
 
-export function SourcesList({ title, emptyText, externalHint, sources }: SourcesListProps) {
+export function SourcesList({ title, emptyText, externalHint, sources, editorialNotes }: SourcesListProps) {
   return (
     <section className={styles.sources} aria-labelledby="fuentes">
       <h2 id="fuentes" className={styles.title}>
@@ -34,6 +39,11 @@ export function SourcesList({ title, emptyText, externalHint, sources }: Sources
                 {source.year ? <span>, {source.year}</span> : null}.
               </span>
               {source.note ? <span className={styles.note}>{source.note}</span> : null}
+              {editorialNotes?.show && source.editorialNote ? (
+                <span className={styles.editorialNote}>
+                  <strong>{editorialNotes.label}:</strong> {source.editorialNote}
+                </span>
+              ) : null}
             </li>
           ))}
         </ol>

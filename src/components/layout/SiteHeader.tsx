@@ -29,7 +29,15 @@ export function SiteHeader({ locale, dict, alternates }: SiteHeaderProps) {
           <Wordmark />
           <span className="visually-hidden"> — {dict.nav.home}</span>
         </Link>
-        <MainNav items={items} labels={dict.common}>
+        {/* Client component: pass only the strings it uses, not the whole dictionary block. */}
+        <MainNav
+          items={items}
+          labels={{
+            primaryNav: dict.common.primaryNav,
+            openMenu: dict.common.openMenu,
+            closeMenu: dict.common.closeMenu,
+          }}
+        >
           <LanguageSwitcher locale={locale} label={dict.common.changeLanguage} alternates={alternates} />
         </MainNav>
       </div>

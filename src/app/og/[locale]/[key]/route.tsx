@@ -20,7 +20,7 @@ function getCopy(locale: (typeof locales)[number], key: string): ImageCopy | und
     recursos: { eyebrow: "SYSCALL", title: dict.recursos.hero.title },
     sobre: { eyebrow: "SYSCALL", title: dict.about.title },
   };
-  if (key in sections) return sections[key];
+  if (Object.hasOwn(sections, key)) return sections[key];
   const story = getStories(locale).find((entry) => `story-${entry.story.id}` === key);
   return story ? { eyebrow: `NEXORA · ${dict.nexora.endorsement.toUpperCase()}`, title: story.translation.title } : undefined;
 }

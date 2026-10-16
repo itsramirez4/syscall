@@ -58,12 +58,14 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - **Cache Components está desactivado** (`cacheComponents: false`). Con él, `generateStaticParams` no admite listas vacías, y los catálogos pueden estar vacíos legítimamente: en producción no hay historias publicadas todavía. Para un sitio de contenido basado en archivos no aporta ventajas. Reevaluarlo cuando Next.js lo haga obligatorio.
 - Un slug desconocido llama a `notFound()` y muestra la 404 localizada (`app/[locale]/not-found.tsx`, que lee el idioma con `next/root-params`).
 - Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, `DefinitionExplorer` y la página de error.
+- **A los componentes cliente se les pasan solo las propiedades que necesitan.** Todo lo que reciben se serializa en el payload que se entrega al navegador. Por ejemplo, `ChapterNav` recibe `{ id, title }` y no los capítulos completos, y `MainNav` recibe tres etiquetas y no el bloque `common` entero del diccionario.
 
 ## Contenido y visibilidad
 
 - Los estados editoriales son `draft | review | published | archived`. Solo `published` es público.
 - `isPreviewEnabled()`: está activa en `next dev`, o en cualquier entorno con `SYSCALL_CONTENT_PREVIEW=true`. En vista previa se muestra el contenido no publicado con un aviso, y todo el sitio queda en `noindex`.
 - El sitemap usa siempre `preview = false`.
+- **Notas editoriales:** con `preview = false`, `getStories` y `getCourses` devuelven copias profundas sin ninguna propiedad `editorialNote`, a cualquier profundidad (`lib/content/editorial.ts`). La copia recorre solo arrays y objetos planos, que son los únicos que produce Zod, y no muta el original. Las páginas públicas no reciben esas notas, así que no pueden mostrarlas aunque un componente lo intente. Además, `SourcesList` solo las pinta si la página lo pide de forma explícita (`isPreviewEnabled()`).
 - Ver [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
 
 ## Animaciones y accesibilidad
@@ -71,7 +73,7 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - Revelado al hacer scroll: clase `.reveal` con `animation-timeline: view()`, solo CSS. Si el navegador no lo soporta o el usuario prefiere movimiento reducido, el contenido se muestra sin animar. Nunca se oculta contenido que dependa de JavaScript.
 - La barra de progreso de lectura y el cambio de la cabecera al hacer scroll usan `animation-timeline: scroll()`.
 - El capítulo activo se detecta con `IntersectionObserver` (sin *listeners* de scroll). Los capítulos son anclas normales.
-- El explorador interactivo usa checkboxes nativos y siempre incluye una tabla estática equivalente.
+- El explorador interactivo usa checkboxes nativos y siempre incluye una tabla estática equivalente. Sigue el mismo patrón de mejora progresiva que `FilteredList` (`useSyncExternalStore`). Antes de la hidratación, o sin JavaScript, muestra los criterios como una lista sin controles, el resultado exigiendo todos los criterios, un aviso `<noscript>` y la tabla completa. Las casillas aparecen tras la hidratación, sin cambio de maquetación apreciable: CLS medido de 0,0005 en escritorio y 0,0012 en móvil. Los dos estados usan `evaluateMachine`, así que los veredictos tienen una única fuente.
 - `prefers-reduced-motion` anula duraciones y animaciones globalmente (`globals.css` y `tokens.css`).
 
 ## Seguridad y privacidad

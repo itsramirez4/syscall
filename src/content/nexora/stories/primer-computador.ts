@@ -16,7 +16,7 @@ export default defineContent(
         title: "Timeline of Computer History — Computers",
         publisher: "Computer History Museum",
         url: "https://www.computerhistory.org/timeline/computers/",
-        note: "Pendiente de consulta para verificar fechas y descripciones.",
+        editorialNote: "Pendiente de consulta para verificar fechas y descripciones.",
       },
       {
         id: "ceruzzi-2003",
@@ -25,7 +25,7 @@ export default defineContent(
         author: "Paul E. Ceruzzi",
         publisher: "MIT Press",
         year: 2003,
-        note: "Pendiente de verificar capítulos y páginas concretas.",
+        editorialNote: "Pendiente de verificar capítulos y páginas concretas.",
       },
       {
         id: "campbell-kelly-aspray",
@@ -33,7 +33,7 @@ export default defineContent(
         title: "Computer: A History of the Information Machine",
         author: "Martin Campbell-Kelly, William Aspray et al.",
         publisher: "Westview Press",
-        note: "Pendiente de fijar la edición consultada.",
+        editorialNote: "Pendiente de fijar la edición consultada.",
       },
       {
         id: "grier-2005",
