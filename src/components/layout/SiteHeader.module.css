@@ -1,0 +1,49 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  border-bottom: 1px solid transparent;
+  background: rgb(8 11 18 / 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Subtle change on scroll without JavaScript (progressive enhancement). */
+@supports (animation-timeline: scroll()) {
+  .header {
+    animation: header-elevate linear both;
+    animation-timeline: scroll();
+    animation-range: 0 120px;
+  }
+
+  @keyframes header-elevate {
+    to {
+      border-bottom-color: var(--color-border);
+      background: rgb(8 11 18 / 0.98);
+    }
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .header {
+    border-bottom-color: var(--color-border);
+  }
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--header-height);
+  max-width: calc(var(--container-wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}

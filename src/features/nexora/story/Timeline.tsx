@@ -1,0 +1,23 @@
+import { SourceRefs } from "@/components/content/ContentBlocks";
+import type { Source, TimelineBlock } from "@/lib/content/schema";
+import styles from "./Timeline.module.css";
+
+/** Vertical timeline; each milestone reveals as it enters the viewport (CSS only). */
+export function Timeline({ block, sources }: { block: TimelineBlock; sources: readonly Source[] }) {
+  return (
+    <div className={styles.wrapper}>
+      {block.title ? <p className={styles.title}>{block.title}</p> : null}
+      <ol className={styles.timeline}>
+        {block.items.map((item) => (
+          <li key={item.id} className={`${styles.item} reveal`}>
+            <span className={styles.marker} aria-hidden="true" />
+            <p className={styles.date}>{item.date}</p>
+            <h3 className={styles.itemTitle}>{item.title}</h3>
+            <p className={styles.text}>{item.text}</p>
+            {item.sourceIds ? <SourceRefs ids={item.sourceIds} sources={sources} /> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

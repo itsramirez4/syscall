@@ -1,0 +1,54 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 0%, var(--color-accent-tint), transparent 60%),
+    var(--color-bg-alt);
+  text-align: center;
+}
+
+.glyph {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+}
+
+.glyph span {
+  width: 10px;
+  height: 10px;
+  background: var(--color-accent);
+  animation: blink 1.4s steps(2, jump-none) infinite;
+}
+
+.glyph span:nth-child(2) {
+  animation-delay: 0.2s;
+  opacity: 0.7;
+}
+
+.glyph span:nth-child(3) {
+  animation-delay: 0.4s;
+  opacity: 0.4;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.text {
+  max-width: 34rem;
+  color: var(--color-text-muted);
+}
+
+.action {
+  margin-top: var(--space-3);
+}

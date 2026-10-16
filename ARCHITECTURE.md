@@ -1,0 +1,99 @@
+# Arquitectura
+
+## Stack
+
+| Pieza | Elección | Motivo |
+| --- | --- | --- |
+| Framework | Next.js 16.4 (App Router, Turbopack) | Rutas públicas, SSG, metadatos y OG integrados. |
+| Lenguaje | TypeScript estricto | |
+| UI | React 19 | |
+| Estilos | CSS Modules + tokens CSS (`src/styles/tokens.css`) | Sin runtime, sin mezclar estrategias. |
+| Validación | Zod 4 | Esquemas de contenido con errores legibles. Única dependencia de producción añadida. |
+| Animación | CSS (incluidas *scroll-driven animations*) + `IntersectionObserver` | Sin biblioteca: ningún caso actual la justifica. |
+| Pruebas | Vitest (unitarias), Playwright (E2E) | |
+
+> Next.js 16 introduce cambios incompatibles (`proxy.ts` en lugar de `middleware.ts`, `params` asíncronos, `next/root-params`…). Consultar `node_modules/next/dist/docs/` antes de cambiar código del framework (ver `AGENTS.md`).
+
+## Rutas
+
+| URL pública (es) | URL pública (en) | Archivo |
+| --- | --- | --- |
+| `/` | `/en` | `app/[locale]/page.tsx` |
+| `/nexora` | `/en/nexora` | `app/[locale]/nexora/page.tsx` |
+| `/nexora/{slug}` | `/en/nexora/{slug-en}` | `app/[locale]/nexora/[slug]/page.tsx` |
+| `/clases` | `/en/classes` | `app/[locale]/clases/page.tsx` |
+| `/clases/{curso}` | `/en/classes/{curso}` | `app/[locale]/clases/[curso]/page.tsx` |
+| `/clases/{curso}/{leccion}` | `/en/classes/…` | `app/[locale]/clases/[curso]/[leccion]/page.tsx` |
+| `/videos` | `/en/videos` | `app/[locale]/videos/page.tsx` |
+| `/recursos` | `/en/resources` | `app/[locale]/recursos/page.tsx` |
+| `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |
+| cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
+| `/og/{locale}/{key}` | | Imágenes Open Graph (PNG estático) |
+| `/sitemap.xml`, `/robots.txt` | | `app/sitemap.ts`, `app/robots.ts` |
+
+`src/proxy.ts` traduce la URL pública a la ruta interna (`/en/classes` → `/en/clases`) usando `config/routes.ts`. Ver [I18N.md](I18N.md).
+
+### Añadir una sección
+
+1. Añadir la entrada en `routeSegments` (`src/config/routes.ts`) con su segmento por idioma.
+2. Crear la carpeta `src/app/[locale]/<segmento-es>/page.tsx`.
+3. Añadir la clave a `mainNavigation` (`src/config/navigation.ts`) y la etiqueta `nav.<clave>` en cada diccionario (TypeScript obliga a hacerlo).
+
+## Capas
+
+```text
+config/      → constantes puras (idiomas, rutas, navegación, sitio). Sin dependencias de React.
+content/     → datos editoriales. Cada archivo llama a defineContent(schema, data).
+lib/content/ → esquemas, validación, visibilidad editorial y consultas (getStories, getLesson…).
+lib/i18n/    → diccionarios, formato, selector de idioma.
+lib/metadata → construcción de Metadata (canónica, hreflang, OG).
+components/  → UI global. No importa contenido de ninguna sección.
+features/    → UI específica de una sección (home, nexora, clases…).
+app/         → páginas: leen params, consultan lib/ y componen features/.
+```
+
+## Renderizado
+
+- Todas las páginas se **generan estáticamente** (`generateStaticParams`) a partir del contenido visible.
+- **Cache Components está desactivado** (`cacheComponents: false`). Con él, `generateStaticParams` no admite listas vacías, y los catálogos pueden estar vacíos legítimamente: en producción no hay historias publicadas todavía. Para un sitio de contenido basado en archivos no aporta ventajas. Reevaluarlo cuando Next.js lo haga obligatorio.
+- Un slug desconocido llama a `notFound()` y muestra la 404 localizada (`app/[locale]/not-found.tsx`, que lee el idioma con `next/root-params`).
+- Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, `DefinitionExplorer` y la página de error.
+
+## Contenido y visibilidad
+
+- Los estados editoriales son `draft | review | published | archived`. Solo `published` es público.
+- `isPreviewEnabled()`: está activa en `next dev`, o en cualquier entorno con `SYSCALL_CONTENT_PREVIEW=true`. En vista previa se muestra el contenido no publicado con un aviso, y todo el sitio queda en `noindex`.
+- El sitemap usa siempre `preview = false`.
+- Ver [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
+
+## Animaciones y accesibilidad
+
+- Revelado al hacer scroll: clase `.reveal` con `animation-timeline: view()`, solo CSS. Si el navegador no lo soporta o el usuario prefiere movimiento reducido, el contenido se muestra sin animar. Nunca se oculta contenido que dependa de JavaScript.
+- La barra de progreso de lectura y el cambio de la cabecera al hacer scroll usan `animation-timeline: scroll()`.
+- El capítulo activo se detecta con `IntersectionObserver` (sin *listeners* de scroll). Los capítulos son anclas normales.
+- El explorador interactivo usa checkboxes nativos y siempre incluye una tabla estática equivalente.
+- `prefers-reduced-motion` anula duraciones y animaciones globalmente (`globals.css` y `tokens.css`).
+
+## Seguridad y privacidad
+
+- Cabeceras en `next.config.ts`: CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` y HSTS (solo en producción).
+- **Limitación de la CSP:** `script-src` incluye `'unsafe-inline'` porque Next.js inyecta scripts en línea. Una CSP con *nonces* obligaría a renderizar todo dinámicamente. Se aceptará ese coste cuando haya contenido de terceros o formularios.
+- No hay HTML de contenido inyectado (`dangerouslySetInnerHTML` no se usa). El contenido es TypeScript validado, no MDX, así que el texto editorial no puede ejecutar código.
+- Sin cookies, analítica, scripts de terceros ni formularios. Las fuentes se sirven desde el propio dominio (`next/font`).
+- Las imágenes OG se generan para un conjunto cerrado de claves; nunca a partir de texto recibido en la petición.
+- La página de error no muestra detalles internos.
+
+## Fuera del alcance actual
+
+No hay cuentas de usuario, pagos, comentarios, CMS ni base de datos, panel de administración, analítica, buscador ni reproductor incrustado de vídeo. La arquitectura deja espacio para añadirlos:
+
+- Un CMS sustituiría `src/content/*`, manteniendo los esquemas de `lib/content/schema.ts`.
+- Las cuentas irían en un segmento propio fuera de los catálogos estáticos.
+- El buscador puede indexar los mismos datos que `getAlternateTable`.
+
+## Problemas conocidos
+
+- La animación de revelado no se ejecuta en navegadores sin *scroll-driven animations* (por ejemplo, Firefox sin flag). El contenido se muestra igualmente, sin animar.
+- El menú móvil necesita JavaScript. Sin JS, el pie de página ofrece toda la navegación.
+- `npm audit` informa de 5 vulnerabilidades altas en dependencias de desarrollo de `eslint-config-next` (`braces`/`micromatch`). No afectan al código servido. La corrección propuesta degrada `eslint-config-next` a la versión 14, así que se deja pendiente de una actualización upstream.
+- No se ha ejecutado Lighthouse. No hay puntuaciones medidas.

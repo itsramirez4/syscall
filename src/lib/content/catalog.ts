@@ -1,0 +1,38 @@
+import type { Locale } from "@/config/locales";
+import { resources as registeredResources } from "@/content/recursos";
+import { videos as registeredVideos } from "@/content/videos";
+import type { Resource, Video } from "./schema";
+import { isPreviewEnabled, isVisible } from "./visibility";
+
+export type LocalizedVideo = Video & { localTitle: string; localDescription: string };
+export type LocalizedResource = Resource & { localDescription: string };
+
+/** Videos that are visible and have a title and description in this locale. */
+export function getVideos(
+  locale: Locale,
+  preview = isPreviewEnabled(),
+  source: readonly Video[] = registeredVideos,
+): LocalizedVideo[] {
+  return source
+    .filter((video) => isVisible(video.status, preview))
+    .flatMap((video) => {
+      const localTitle = video.title[locale];
+      const localDescription = video.description[locale];
+      return localTitle && localDescription ? [{ ...video, localTitle, localDescription }] : [];
+    })
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+/** Resources that are visible and described in this locale. */
+export function getResources(
+  locale: Locale,
+  preview = isPreviewEnabled(),
+  source: readonly Resource[] = registeredResources,
+): LocalizedResource[] {
+  return source
+    .filter((resource) => isVisible(resource.status, preview))
+    .flatMap((resource) => {
+      const localDescription = resource.description[locale];
+      return localDescription ? [{ ...resource, localDescription }] : [];
+    });
+}

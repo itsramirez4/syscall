@@ -1,0 +1,278 @@
+import type { Dictionary } from "./es";
+
+/** English UI dictionary. Must match the Spanish shape exactly. */
+const en: Dictionary = {
+  meta: {
+    siteTitle: "Syscall — Understand technology",
+    siteDescription:
+      "Interactive stories, courses and resources to explore the world of computing.",
+  },
+  common: {
+    skipToContent: "Skip to content",
+    primaryNav: "Main navigation",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    changeLanguage: "Change language",
+    availableIn: "Available in",
+    minutes: "{n} min",
+    breadcrumb: "Breadcrumb",
+    externalLink: "(opens in a new tab)",
+    status: {
+      draft: "Draft",
+      review: "In review",
+      published: "Published",
+      archived: "Archived",
+    },
+    previewBanner: {
+      title: "Editorial preview",
+      text: "This content has the “{status}” status and is not public. It is excluded from catalogs, the sitemap and search engines.",
+    },
+    filters: {
+      all: "All",
+      results: "{n} results",
+      noResults: "No items match this filter.",
+    },
+  },
+  nav: {
+    home: "Home",
+    nexora: "Nexora",
+    clases: "Classes",
+    videos: "Videos",
+    recursos: "Resources",
+    sobre: "About Syscall",
+  },
+  home: {
+    metaTitle: "Syscall — Understand technology",
+    hero: {
+      eyebrow: "A platform for understanding computing",
+      title: "Understand technology. Discover what lies behind it.",
+      lead: "Interactive stories, courses and resources to explore the world of computing.",
+      ctaNexora: "Explore Nexora",
+      ctaClases: "Discover the classes",
+      terminalLabel: "Decorative terminal listing Syscall's sections",
+      terminalCommand: "syscall --explore",
+      terminalLines: [
+        { key: "nexora", text: "interactive stories" },
+        { key: "clases", text: "structured learning" },
+        { key: "recursos", text: "technical library" },
+        { key: "videos", text: "video content" },
+      ],
+    },
+    nexora: {
+      eyebrow: "Nexora · A Syscall project",
+      title: "Technology has stories that deserve to be lived, not just read.",
+      text: "Interactive documentaries about computing, science and technology: narrative, visualisations and animation working together to explain each topic.",
+      cta: "Explore the stories",
+      firstStory: "First story",
+      upcoming: "The first stories are in the works.",
+    },
+    clases: {
+      eyebrow: "Classes",
+      title: "Learn step by step, with structure and clarity.",
+      text: "Courses organised into modules and lessons, with explanations, diagrams and code examples.",
+      steps: ["Foundations", "Guided practice", "Going deeper"],
+      emptyTitle: "We are preparing the first courses",
+      emptyText: "In the meantime, you can discover Nexora's stories.",
+      emptyCta: "Go to Nexora",
+      cta: "See all classes",
+    },
+    more: {
+      title: "Videos and resources",
+      videosTitle: "Videos",
+      videosText: "Syscall's video content and companion videos for Nexora stories.",
+      recursosTitle: "Resources",
+      recursosText: "Curated guides, references and technical documentation.",
+      count: "{n} published",
+      none: "Coming soon",
+    },
+    ecosystem: {
+      title: "One ecosystem",
+      text: "Syscall is the parent brand. Nexora tells stories, Classes teaches with method, and Resources and Videos support learning. Everything shares one identity, one domain and one purpose: understanding technology.",
+      items: {
+        nexora: "Narrative, interactive storytelling.",
+        clases: "Structured courses and lessons.",
+        videos: "Companion video content.",
+        recursos: "A library of references and materials.",
+      },
+    },
+  },
+  nexora: {
+    metaTitle: "Nexora — Interactive stories",
+    metaDescription:
+      "Interactive documentaries about computing, science and technology. A Syscall project.",
+    endorsement: "A Syscall project",
+    hero: {
+      title: "Stories of technology, told as experiences.",
+      lead: "Each story combines narrative, illustration, animation and interaction to explain an idea. Scroll, explore and discover what lies behind it.",
+    },
+    howItWorks: {
+      title: "How the stories work",
+      items: [
+        {
+          title: "Scroll to advance",
+          text: "Scrolling moves the narrative forward. The chapter index lets you jump to any point.",
+        },
+        {
+          title: "Explore and interact",
+          text: "Timelines, diagrams and comparisons you can manipulate, keyboard included.",
+        },
+        {
+          title: "Check the sources",
+          text: "Every story lists its sources and separates documented facts from interpretation.",
+        },
+      ],
+    },
+    catalog: {
+      title: "Catalog",
+      categoriesLabel: "Categories",
+      emptyTitle: "The first stories are in the works",
+      emptyText: "We are researching and verifying the content before publishing it.",
+    },
+    story: {
+      chapters: "Chapters",
+      sources: "Sources and bibliography",
+      sourcesEmpty: "This story has no sources configured yet.",
+      backToCatalog: "Back to Nexora",
+      updated: "Updated {date}",
+    },
+    callouts: {
+      fact: "Documented fact",
+      interpretation: "Interpretation",
+      debated: "Debated question",
+      uncertain: "Uncertainty",
+    },
+    explorer: {
+      criteriaLegend: "Definition criteria",
+      yes: "Meets",
+      no: "Does not meet",
+      partial: "With caveats",
+      matches: "{n} of {total} machines meet every selected criterion",
+      noneSelected: "Select at least one criterion to compare.",
+      tableCaption: "Machines compared against each criterion",
+      machine: "Machine",
+    },
+  },
+  categories: {
+    "historia-informatica": "History of computing",
+    hardware: "Hardware",
+    "sistemas-operativos": "Operating systems",
+    redes: "Networks and the Internet",
+    programacion: "Programming",
+    ciberseguridad: "Cybersecurity",
+    ia: "Artificial intelligence",
+    ciencia: "Science and technology",
+  },
+  clases: {
+    metaTitle: "Classes — Syscall courses",
+    metaDescription: "Structured computing courses: modules, lessons, diagrams and examples.",
+    hero: {
+      title: "Classes",
+      lead: "Structured learning: courses split into modules and lessons, designed to help you progress with clarity.",
+    },
+    catalog: {
+      title: "Courses",
+      emptyTitle: "We are preparing the first courses",
+      emptyText: "No courses are published yet. In the meantime, you can explore Nexora's stories.",
+      emptyCta: "Explore Nexora",
+      lessons: "{n} lessons",
+      modules: "{n} modules",
+    },
+    levels: {
+      inicial: "Beginner",
+      intermedio: "Intermediate",
+      avanzado: "Advanced",
+    },
+    course: {
+      contents: "Course contents",
+      module: "Module {n}",
+      start: "Start the course",
+      materials: "Materials and sources",
+      backToCatalog: "Back to Classes",
+    },
+    lesson: {
+      previous: "Previous lesson",
+      next: "Next lesson",
+      lessonOf: "Lesson {n} of {total}",
+      courseIndex: "Course index",
+      lessonNav: "Lesson navigation",
+    },
+  },
+  videos: {
+    metaTitle: "Videos — Syscall",
+    metaDescription: "Syscall's video content and companion videos for Nexora.",
+    hero: {
+      title: "Videos",
+      lead: "Syscall's video content gathered in one place, linked to the platforms where it is published.",
+    },
+    emptyTitle: "No videos published yet",
+    emptyText: "Once published, they will appear here with a link to their original platform.",
+    watch: "Watch on {platform}",
+    relatedStory: "Companion to the story",
+  },
+  recursos: {
+    metaTitle: "Resources — Syscall",
+    metaDescription: "A library of guides, references and technical documentation curated by Syscall.",
+    hero: {
+      title: "Resources",
+      lead: "Guides, references, diagrams and technical documentation curated for learning computing.",
+    },
+    emptyTitle: "The library is in the works",
+    emptyText: "We are selecting and reviewing the first resources.",
+    categoryLabel: "Category",
+    typeLabel: "Type",
+    by: "Source: {source}",
+    license: "License: {license}",
+    language: "Language: {language}",
+    types: {
+      guia: "Guide",
+      referencia: "Reference",
+      documentacion: "Documentation",
+      herramienta: "Tool",
+      diagrama: "Diagram",
+      descarga: "Download",
+    },
+  },
+  about: {
+    metaTitle: "About Syscall",
+    metaDescription: "What Syscall is, how it is organised and the principles it follows.",
+    title: "About Syscall",
+    lead: "Syscall is a modular technology platform that brings together computing outreach, interactive documentaries, courses and resources under one identity.",
+    sections: [
+      {
+        title: "What we do",
+        text: "We explain how technology works: from the history of the first computers to networks, operating systems and security. We do it through interactive stories (Nexora), courses (Classes), videos and a resource library.",
+      },
+      {
+        title: "Rigour",
+        text: "We only publish reviewed content. Every story lists its sources and distinguishes documented facts from interpretations and debated questions. If you spot a mistake, we want to fix it.",
+      },
+      {
+        title: "Privacy",
+        text: "This website uses no advertising cookies, no invasive analytics and no third-party tracking scripts.",
+      },
+    ],
+  },
+  footer: {
+    tagline: "Understand technology. Discover what lies behind it.",
+    sections: "Sections",
+    languages: "Languages",
+    project: "Project",
+    nexoraNote: "Nexora is a Syscall project.",
+    rights: "© {year} Syscall.",
+  },
+  notFound: {
+    metaTitle: "Page not found",
+    code: "404",
+    title: "This route does not exist",
+    text: "The page you are looking for is unavailable or has moved. Try one of these sections:",
+    home: "Back to home",
+  },
+  error: {
+    title: "Something went wrong",
+    text: "This page could not be loaded. You can try again or go back home.",
+    retry: "Try again",
+    home: "Go home",
+  },
+};
+
+export default en;

@@ -1,0 +1,217 @@
+.explorer {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.intro {
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+
+.criteria {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+@media (min-width: 40rem) {
+  .criteria {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.legend {
+  padding-inline: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.criterion {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast);
+}
+
+.criterion:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+}
+
+.criterion input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-accent);
+}
+
+.criterion label {
+  display: grid;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.criterionLabel {
+  font-weight: 600;
+}
+
+.criterionText {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.summary {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.machines {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .machines {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.machine {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.machine[data-verdict="yes"] {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow);
+}
+
+.machine[data-verdict="partial"] {
+  border-color: var(--color-warning);
+  border-style: dashed;
+}
+
+.machine[data-verdict="no"] {
+  opacity: 0.62;
+}
+
+.machineHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.machineName {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.verdict {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+.machine[data-verdict="yes"] .verdict {
+  color: var(--color-accent);
+}
+
+.machine[data-verdict="partial"] .verdict {
+  color: var(--color-warning);
+}
+
+.machine[data-verdict="no"] .verdict {
+  color: var(--color-text-subtle);
+}
+
+.machineMeta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.machineNote {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.table thead th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.table td[data-verdict="yes"] {
+  color: var(--color-accent-soft);
+}
+
+.table td[data-verdict="partial"] {
+  color: var(--color-warning);
+}
+
+.table td[data-verdict="no"] {
+  color: var(--color-text-subtle);
+}
+
+.tableDate {
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}

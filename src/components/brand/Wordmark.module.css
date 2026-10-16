@@ -1,0 +1,35 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-pixel);
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.md {
+  font-size: 1.05rem;
+}
+
+.lg {
+  font-size: 1.5rem;
+}
+
+.prompt {
+  color: var(--color-accent);
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.9em;
+  background: var(--color-accent);
+  animation: cursor-blink 1.1s steps(2, jump-none) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}

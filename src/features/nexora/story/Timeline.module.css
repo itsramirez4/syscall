@@ -1,0 +1,67 @@
+.wrapper {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: 0 0 0 var(--space-6);
+  list-style: none;
+}
+
+/* The rail */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--color-accent), var(--color-border) 85%);
+}
+
+.item {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.marker {
+  position: absolute;
+  left: calc(-1 * var(--space-6));
+  top: var(--space-5);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-accent);
+  background: var(--color-bg);
+}
+
+.item:last-child .marker {
+  background: var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent-glow);
+}
+
+.date {
+  font-family: var(--font-pixel);
+  font-size: var(--text-md);
+  color: var(--color-accent);
+}
+
+.itemTitle {
+  font-size: var(--text-lg);
+}
+
+.text {
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+}

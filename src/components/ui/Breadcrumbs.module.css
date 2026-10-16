@@ -1,0 +1,38 @@
+.nav {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-subtle);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.item + .item::before {
+  content: "/";
+  color: var(--color-border-strong);
+}
+
+.item a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.item a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.item [aria-current] {
+  color: var(--color-text);
+}
