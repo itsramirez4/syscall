@@ -11,6 +11,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Two Next.js servers share the CPU with the browser workers. A run under heavy
+  // load once failed two client-side navigation assertions (toHaveURL) at the
+  // default 5 s; it did not reproduce in 4 later runs. Cap the parallelism and
+  // give assertions more headroom. A genuinely broken link still fails.
+  workers: process.env.CI ? 2 : 4,
+  expect: { timeout: 10_000 },
   reporter: [["list"]],
   use: { trace: "retain-on-failure" },
   projects: [
