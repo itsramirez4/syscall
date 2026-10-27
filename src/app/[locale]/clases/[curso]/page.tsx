@@ -106,6 +106,7 @@ export default async function CoursePage(props: Props) {
 
           {course.sources.length > 0 ? (
             <SourcesList
+              locale={locale}
               title={copy.course.materials}
               emptyText=""
               externalHint={dict.common.externalLink}

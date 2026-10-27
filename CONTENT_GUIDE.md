@@ -48,6 +48,12 @@ El tiempo de lectura se calcula automáticamente (unas 200 palabras por minuto) 
 | `figure` | ambas | Imagen con **`credit` y `license` obligatorios**. |
 | `timeline` | historias | Cronología con hitos (`date`, `title`, `text`, `sourceIds?`). |
 | `definitionExplorer` | historias | Comparador interactivo de criterios × elementos (`yes` / `partial` / `no`). Incluye siempre una tabla estática equivalente. Cada máquina debe tener un valor para **todos** los criterios y **solo** para ellos: una clave que falte, sobre o esté mal escrita en `meets` es un error de validación que nombra la máquina y el criterio. Los IDs de criterios y de máquinas no pueden repetirse. |
+| `bits` | historias | Fila de bits que el lector enciende y apaga para ver el número que forman (`width` de 1 a 16, `initial` y `presets?` con `label` y `bits`). Cada patrón debe tener exactamente `width` cifras 0 o 1. Sin JavaScript muestra el patrón inicial con su valor y sin controles. |
+| `keyExchange` | historias | Intercambio de claves Diffie–Hellman con números pequeños: `prime` (primo, hasta 997), `generator` (raíz primitiva de `prime`), `alice` y `bob` (`name` y `secret`, entre 1 y `prime` − 2) y `eavesdropper` (`name`). La validación comprueba que el primo lo sea y que el generador sea raíz primitiva. Sin JavaScript muestra el ejemplo completo sin controles. |
+| `turingMachine` | historias | Máquina de Turing que el lector ejecuta paso a paso: `start` (estado inicial), `maxSteps` (límite de la demostración, hasta 500), `rules[]` (`state`, `read`, `write`, `move` `L`/`R`/`N`, `next`) e `inputs[]` (`tape` y `label?`; la primera se muestra al cargar). Los símbolos son un carácter ASCII visible y `_` es la casilla vacía. El cabezal empieza en el primer símbolo de la entrada, y la máquina se detiene cuando ninguna regla corresponde a su estado y al símbolo leído. La validación rechaza dos reglas para el mismo estado y símbolo, y un estado inicial sin reglas. Sin JavaScript muestra la tabla de reglas, la cinta inicial y el resultado con la primera entrada. |
+| `floatBits` | historias | Número en coma flotante de media precisión (16 bits: signo, exponente y mantisa) cuyos bits el lector enciende y apaga. `presets[]` son números decimales escritos como en código, con punto (`value: "0.1"`, `label?`); el primero se muestra al cargar. Para cada uno se ve el valor guardado exacto y el error de redondeo. `sum?` (`a`, `b`) añade el ejemplo de la suma calculada en media precisión frente al resultado guardado directamente. La validación rechaza comas, exponentes y valores fuera de ±65 504. La aritmética está en `src/lib/math/half.ts`. Sin JavaScript muestra el primer ejemplo sin controles. |
+| `huffman` | historias | Codificación de Huffman de un mensaje que el lector escribe o elige: frecuencia y código de cada símbolo, el mensaje codificado y su tamaño a 8 bits por carácter, con el código fijo más corto, con Huffman y en el límite de Shannon (entropía). `presets[]` (`text` y `label?`); el primero se muestra al cargar. Cada texto es una sola línea, sin caracteres de control, de hasta 120 caracteres. El código es determinista (el servidor y el navegador dan el mismo) y está en `src/lib/math/huffman.ts`. Sin JavaScript muestra el primer ejemplo sin campo de texto ni botones. |
+| `scheduler` | historias | Procesos que comparten una CPU por turnos (*round robin*). `processes[]` (de 2 a 4, con `name` único de hasta 12 caracteres y `program`), `quanta[]` (duraciones del turno que puede elegir el lector, de 1 a 8 ticks, sin repetir; la primera se muestra al cargar) e `ioTicks` (de 1 a 8). Cada programa es una cadena de pasos: «c» calcula un tick y «s» es una llamada al sistema que pasa un tick en modo núcleo y deja el proceso esperando al disco `ioTicks` ticks; debe terminar en «c» y tener como mucho 16 pasos. El lector avanza tick a tick y lee qué decide el núcleo. El simulador está en `src/features/nexora/story/scheduling.ts`. Sin JavaScript muestra el reparto completo con el primer turno y su resumen. |
 
 Para crear un bloque narrativo nuevo:
 
@@ -59,7 +65,7 @@ Para crear un bloque narrativo nuevo:
 
 | Campo | Para quién | Dónde aparece |
 | --- | --- | --- |
-| `note` | El lector | Se publica en la lista de fuentes. Redáctala como texto público. |
+| `note` | El lector | Se publica en la lista de fuentes. Redáctala como texto público. Puede ser una cadena (todos los idiomas) o un objeto por idioma (`{ es, en }`), igual que `title`, `author` y `publisher` (ver [I18N.md](I18N.md)). |
 | `editorialNote` | El equipo editorial | **Nunca en la web pública.** Fuera de la vista previa, los cargadores (`getStories`, `getCourses`) eliminan el campo de los datos con `withoutEditorialNotes` (`src/lib/content/editorial.ts`), así que no llega ni al HTML ni al payload enviado al navegador. En vista previa aparece etiquetado como «Nota editorial (solo vista previa)». |
 
 Lo mismo vale para el `editorialNote` de cada traducción de una historia o un curso, y para cualquier `editorialNote` que el esquema admita en el futuro en una estructura anidada: la eliminación es recursiva. No hay que poner en `note` nada interno, como pendientes, dudas o tareas: una prueba lo comprueba.
@@ -74,9 +80,19 @@ Las referencias `sourceIds` de los avisos, la cronología y las lecciones de los
 - Toda imagen debe indicar su procedencia y licencia.
 - Antes de pasar a `review`, comprobar cada afirmación contra las fuentes citadas, anotando la página o URL concreta.
 
-### Estado de la historia piloto (`primer-computador`)
+### Estado de las historias
 
-Está en **`draft`**. Usa hechos ampliamente documentados redactados con prudencia, pero **no se ha contrastado página a página** con las fuentes citadas. Las fuentes son obras reales; las que llevan `editorialNote` están pendientes de consulta. La auditoría del 2026-10-16 está en `docs/editorial/`. Requiere revisión humana antes de publicarse.
+Las tres historias (`primer-computador`, `quien-invento-internet` y `ada-lovelace-primera-programadora`) están en **`published`** desde el 2026-10-26, en español y en inglés, tras una revisión contra fuentes consultadas en línea. Quedan comprobaciones pendientes con el libro en mano: páginas de varias obras, la sentencia de 1973, Bromley (p. 197) y otras. Están anotadas en el `editorialNote` de cada historia y en `docs/editorial/2026-10-26-auditoria-historias.md`.
+
+Las otras cuatro (`por-que-binario`, `clave-publica`, `problemas-indecidibles` y `puede-pensar-una-maquina`) están en **`published`** desde el 2026-10-27, en los dos idiomas, tras verificarlas con fuentes en línea (`docs/editorial/2026-10-27-auditoria-problemas-indecidibles.md` y `docs/editorial/2026-10-27-auditoria-pendientes.md`). Igual que con las tres primeras, quedan comprobaciones con el libro en mano, anotadas en sus `editorialNote`.
+
+`coma-flotante` («¿Por qué 0,1 + 0,2 no da 0,3?») está en **`review`** en los dos idiomas desde el 2026-10-27; las fuentes se verificaron en línea al escribirla. Los pendientes están en su `editorialNote`.
+
+`cuanto-pesa-un-mensaje` («¿Cuánto pesa un mensaje?», categoría `ciencia`) está en **`draft`** en los dos idiomas desde el 2026-10-27. Las fuentes se verificaron en línea al escribirla, y los pendientes están en su `editorialNote` y en los de sus fuentes. El principal es leer el perfil de Huffman de Stix (1991) en el original, porque solo se ha consultado en una reproducción.
+
+`llamadas-al-sistema` («¿Qué pasa cuando un programa le pide algo al sistema?», categoría `sistemas-operativos`) está en **`draft`** en los dos idiomas desde el 2026-10-27. Las fuentes se verificaron en línea al escribirla. El principal pendiente es leer completo el artículo de CTSS de 1962, del que solo se han consultado los extractos que reproduce la IEEE Computer Society.
+
+Hay dos contenidos que caducan y conviene revisar en cada actualización: el estado de BB(6) en `problemas-indecidibles` y el capítulo «Hoy» de `puede-pensar-una-maquina`.
 
 ## Nuevo curso
 

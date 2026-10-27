@@ -13,6 +13,12 @@ import {
 import { courses } from "@/content/clases";
 import { stories } from "@/content/nexora";
 import { isVisible } from "@/lib/content/visibility";
+import { bitsValue, parseBits, placeValues, sumExpression } from "@/features/nexora/story/bits";
+import { isPrime, isPrimitiveRoot, modPow } from "@/lib/math/modular";
+import { initialConfiguration, run, step, tapeText, tapeWindow } from "@/features/nexora/story/turing";
+import { schedule } from "@/features/nexora/story/scheduling";
+import { decodeHalf, formatExact, halfSum, roundingError, toHalfBits } from "@/lib/math/half";
+import { formatBits, huffmanCode } from "@/lib/math/huffman";
 import { evaluateMachine, verdictFor, type Verdict } from "@/features/nexora/story/explorer";
 import { format } from "@/lib/i18n/format";
 import es from "@/content/translations/es";
@@ -46,18 +52,34 @@ describe("visibility", () => {
   });
 
   it("drafts are excluded from public catalogs", () => {
-    // The pilot story and the example course are drafts.
-    expect(getStories("es", false)).toEqual([]);
-    expect(getStoryBySlug("es", "primer-computador", false)).toBeUndefined();
-    expect(getStoryBySlug("es", "primer-computador", true)).toBeDefined();
+    const draft = defineContent(
+      storySchema,
+      makeStory({ translations: { es: { status: "draft", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] } } }),
+      "demo",
+    ) as Story;
+    expect(getStories("es", false, [draft])).toEqual([]);
+    expect(getStoryBySlug("es", "demo", false, [draft])).toBeUndefined();
+    expect(getStoryBySlug("es", "demo", true, [draft])).toBeDefined();
+    // The example course is a draft.
     expect(getCourses("es", false)).toEqual([]);
     expect(getResources("es", false)).toEqual([]);
     expect(getVideos("es", false)).toEqual([]);
   });
 
   it("missing translations are not listed", () => {
-    expect(getStories("en", true)).toEqual([]);
-    expect(getStoryBySlug("en", "primer-computador", true)).toBeUndefined();
+    const spanishOnly = defineContent(storySchema, makeStory(), "demo") as Story;
+    expect(getStories("en", true, [spanishOnly])).toEqual([]);
+    expect(getStoryBySlug("en", "demo", true, [spanishOnly])).toBeUndefined();
+  });
+
+  it("every registered story exists in Spanish and English, with the same status", () => {
+    for (const story of stories) {
+      expect(story.translations.en, story.id).toBeDefined();
+      expect(story.translations.en?.status, story.id).toBe(story.translations.es?.status);
+    }
+    expect(getStories("en", false)).toHaveLength(getStories("es", false).length);
+    expect(getStoryBySlug("en", "first-computer", false)?.story.id).toBe("primer-computador");
+    expect(getStoryBySlug("en", "primer-computador", false)).toBeUndefined();
   });
 });
 
@@ -71,6 +93,22 @@ describe("schema validation", () => {
     delete (broken.translations.es as Record<string, unknown>).title;
     expect(() => defineContent(storySchema, broken, "demo")).toThrow(ContentValidationError);
     expect(() => defineContent(storySchema, broken, "demo")).toThrow(/title/);
+  });
+
+  it("requires per-locale source fields in every translated locale", () => {
+    const translations = {
+      es: { status: "published", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
+      en: { status: "published", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
+    };
+    const source = (publisher: unknown) => [{ id: "s1", kind: "web", title: "Source", publisher }];
+    expect(() =>
+      defineContent(storySchema, makeStory({ translations, sources: source({ es: "n.º 2", en: "no. 2" }) }), "demo"),
+    ).not.toThrow();
+    expect(() =>
+      defineContent(storySchema, makeStory({ translations, sources: source({ es: "n.º 2" }) }), "demo"),
+    ).toThrow(/Falta el idioma «en» en «publisher» de la fuente «s1»/);
+    // A plain string is valid in every locale.
+    expect(() => defineContent(storySchema, makeStory({ translations, sources: source("MIT Press") }), "demo")).not.toThrow();
   });
 
   it("rejects invalid slugs", () => {
@@ -271,8 +309,484 @@ describe("pilot story historical data is unchanged", () => {
     ]);
   });
 
-  it("is still a draft", () => {
-    expect(stories.find((story) => story.id === "primer-computador")!.translations.es!.status).toBe("draft");
+  it("is published", () => {
+    expect(stories.find((story) => story.id === "primer-computador")!.translations.es!.status).toBe("published");
+  });
+});
+
+describe("bits block", () => {
+  const bitsStory = (block: Record<string, unknown>) =>
+    makeStory({
+      translations: {
+        es: {
+          status: "draft",
+          slug: "demo",
+          title: "Demo",
+          description: "Desc",
+          chapters: [{ id: "c1", title: "C", blocks: [{ type: "bits", width: 4, initial: "0101", ...block }] }],
+        },
+      },
+    });
+
+  it("accepts patterns of the declared width", () => {
+    expect(() => defineContent(storySchema, bitsStory({ presets: [{ label: "15", bits: "1111" }] }), "demo")).not.toThrow();
+  });
+
+  it("rejects patterns of another width or with other characters", () => {
+    expect(() => defineContent(storySchema, bitsStory({ initial: "101" }), "demo")).toThrow(/«101» tiene 3 bits/);
+    expect(() => defineContent(storySchema, bitsStory({ presets: [{ label: "x", bits: "10101" }] }), "demo")).toThrow(
+      /presets/,
+    );
+    expect(() => defineContent(storySchema, bitsStory({ initial: "0120" }), "demo")).toThrow(/Solo puede contener 0 y 1/);
+  });
+
+  it("computes place values, value and sum", () => {
+    expect(placeValues(8)).toEqual([128, 64, 32, 16, 8, 4, 2, 1]);
+    const bits = parseBits("00101010");
+    expect(bitsValue(bits)).toBe(42);
+    expect(sumExpression(bits)).toBe("32 + 8 + 2 = 42");
+    expect(sumExpression(parseBits("01000001"))).toBe("64 + 1 = 65");
+    expect(sumExpression(parseBits("10000000"))).toBe("128");
+    expect(sumExpression(parseBits("0000"))).toBe("0");
+    expect(bitsValue(parseBits("11111111"))).toBe(255);
+  });
+
+  it("the binary story's examples match their labels", () => {
+    const story = stories.find((entry) => entry.id === "por-que-binario")!;
+    for (const translation of [story.translations.es!, story.translations.en!]) {
+      const block = translation.chapters.flatMap((chapter) => chapter.blocks).find((b) => b.type === "bits");
+      if (block?.type !== "bits") throw new Error("No bits block");
+      for (const preset of block.presets ?? []) {
+        const number = Number(preset.label);
+        expect(bitsValue(parseBits(preset.bits)), preset.label).toBe(Number.isNaN(number) ? 65 : number);
+      }
+    }
+  });
+});
+
+describe("key exchange block", () => {
+  const exchangeStory = (block: Record<string, unknown>) =>
+    makeStory({
+      translations: {
+        es: {
+          status: "draft",
+          slug: "demo",
+          title: "Demo",
+          description: "Desc",
+          chapters: [
+            {
+              id: "c1",
+              title: "C",
+              blocks: [
+                {
+                  type: "keyExchange",
+                  prime: 23,
+                  generator: 5,
+                  alice: { name: "Ana", secret: 6 },
+                  bob: { name: "Bruno", secret: 15 },
+                  eavesdropper: { name: "Eva" },
+                  ...block,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+  it("modular arithmetic", () => {
+    expect(modPow(5, 6, 23)).toBe(8);
+    expect(modPow(5, 15, 23)).toBe(19);
+    expect(modPow(5, 0, 23)).toBe(1);
+    expect([2, 3, 5, 23, 997].every(isPrime)).toBe(true);
+    expect([0, 1, 4, 21, 999].some(isPrime)).toBe(false);
+    expect(isPrimitiveRoot(5, 23)).toBe(true);
+    expect(isPrimitiveRoot(2, 23)).toBe(false); // 2^11 ≡ 1 (mod 23)
+  });
+
+  it("both parties reach the same key for every pair of secrets", () => {
+    for (let a = 1; a <= 21; a++) {
+      for (let b = 1; b <= 21; b++) {
+        expect(modPow(modPow(5, b, 23), a, 23)).toBe(modPow(modPow(5, a, 23), b, 23));
+      }
+    }
+  });
+
+  it("validates prime, generator and secrets", () => {
+    expect(() => defineContent(storySchema, exchangeStory({}), "demo")).not.toThrow();
+    expect(() => defineContent(storySchema, exchangeStory({ prime: 21 }), "demo")).toThrow(/21 no es primo/);
+    expect(() => defineContent(storySchema, exchangeStory({ generator: 2 }), "demo")).toThrow(
+      /2 no es raíz primitiva de 23/,
+    );
+    expect(() => defineContent(storySchema, exchangeStory({ bob: { name: "Bruno", secret: 22 } }), "demo")).toThrow(
+      /entre 1 y 21/,
+    );
+  });
+
+  it("the public-key story uses the classic worked example in both languages", () => {
+    const story = stories.find((entry) => entry.id === "clave-publica")!;
+    for (const translation of [story.translations.es!, story.translations.en!]) {
+      const block = translation.chapters.flatMap((chapter) => chapter.blocks).find((b) => b.type === "keyExchange");
+      if (block?.type !== "keyExchange") throw new Error("No key exchange block");
+      const key = modPow(modPow(block.generator, block.bob.secret, block.prime), block.alice.secret, block.prime);
+      expect(key).toBe(2);
+    }
+  });
+});
+
+describe("turing machine block", () => {
+  const increment = [
+    { state: "derecha", read: "0", write: "0", move: "R", next: "derecha" },
+    { state: "derecha", read: "1", write: "1", move: "R", next: "derecha" },
+    { state: "derecha", read: "_", write: "_", move: "L", next: "suma" },
+    { state: "suma", read: "1", write: "0", move: "L", next: "suma" },
+    { state: "suma", read: "0", write: "1", move: "N", next: "fin" },
+    { state: "suma", read: "_", write: "1", move: "N", next: "fin" },
+  ] as const;
+
+  const machineStory = (block: Record<string, unknown>) =>
+    makeStory({
+      translations: {
+        es: {
+          status: "draft",
+          slug: "demo",
+          title: "Demo",
+          description: "Desc",
+          chapters: [
+            {
+              id: "c1",
+              title: "C",
+              blocks: [
+                { type: "turingMachine", start: "derecha", maxSteps: 50, rules: increment, inputs: [{ tape: "1011" }], ...block },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+  it("adds one to a binary number and halts", () => {
+    for (const [input, output] of [
+      ["1011", "1100"],
+      ["111", "1000"],
+      ["0", "1"],
+    ]) {
+      const { configuration, halted } = run(increment, input, "derecha", 100);
+      expect(halted, input).toBe(true);
+      expect(tapeText(configuration), input).toBe(output);
+      expect(configuration.state).toBe("fin");
+    }
+    expect(run(increment, "1011", "derecha", 100).configuration.steps).toBe(8);
+  });
+
+  it("stops at the step limit when the machine does not halt", () => {
+    const seek = [
+      { state: "busca", read: "0", write: "0", move: "R", next: "busca" },
+      { state: "busca", read: "_", write: "_", move: "R", next: "busca" },
+      { state: "busca", read: "1", write: "1", move: "N", next: "fin" },
+    ] as const;
+    expect(run(seek, "0001", "busca", 40)).toMatchObject({ halted: true, configuration: { steps: 4 } });
+    expect(run(seek, "000", "busca", 40)).toMatchObject({ halted: false, configuration: { steps: 40 } });
+  });
+
+  it("writing a blank erases the cell, and the window is centred on the head", () => {
+    const erase = [{ state: "a", read: "1", write: "_", move: "R", next: "a" }] as const;
+    const { configuration } = run(erase, "11", "a", 10);
+    expect(configuration.tape).toEqual({});
+    expect(tapeText(configuration)).toBe("");
+    expect(tapeWindow(0, 5)).toEqual([-2, -1, 0, 1, 2]);
+    expect(step(erase, initialConfiguration("0", "a"))).toBeNull();
+  });
+
+  it("validates rules, start state and inputs", () => {
+    expect(() => defineContent(storySchema, machineStory({}), "demo")).not.toThrow();
+    expect(() =>
+      defineContent(storySchema, machineStory({ rules: [...increment, { ...increment[0], write: "1" }] }), "demo"),
+    ).toThrow(/Reglas duplicadas \(estado\/símbolo\): «derecha\/0»/);
+    expect(() => defineContent(storySchema, machineStory({ start: "inicio" }), "demo")).toThrow(
+      /El estado inicial «inicio» no tiene reglas/,
+    );
+    expect(() => defineContent(storySchema, machineStory({ inputs: [{ tape: "1 1" }] }), "demo")).toThrow(/sin espacios/);
+    expect(() =>
+      defineContent(storySchema, machineStory({ rules: [{ ...increment[0], read: "10" }] }), "demo"),
+    ).toThrow(/Un solo carácter/);
+  });
+
+  it("the undecidability story's machines behave as the text says, in both languages", () => {
+    const story = stories.find((entry) => entry.id === "problemas-indecidibles")!;
+    for (const translation of [story.translations.es!, story.translations.en!]) {
+      const machines = translation.chapters
+        .flatMap((chapter) => chapter.blocks)
+        .filter((block) => block.type === "turingMachine");
+      expect(machines).toHaveLength(2);
+      const [adder, seeker] = machines;
+      if (adder.type !== "turingMachine" || seeker.type !== "turingMachine") throw new Error("Unreachable");
+      expect(adder.inputs.map(({ tape }) => tapeText(run(adder.rules, tape, adder.start, adder.maxSteps).configuration))).toEqual([
+        "1100",
+        "1000",
+        "1",
+      ]);
+      // The seeker halts on some inputs and runs forever on others.
+      expect(seeker.inputs.map(({ tape }) => run(seeker.rules, tape, seeker.start, seeker.maxSteps).halted)).toEqual([
+        true,
+        false,
+        true,
+      ]);
+    }
+  });
+});
+
+describe("float bits block", () => {
+  it("rounds to half precision exactly like Math.f16round", () => {
+    const f16round = (Math as unknown as { f16round?: (x: number) => number }).f16round;
+    const samples = [0, 0.1, 0.2, 0.3, 0.5, 1, 2049, 2050, 65504, 65519, 65520, 1e-8, 5.96e-8, 6.1e-5, -0.1, -2049];
+    for (let i = 0; i < 5000; i++) samples.push((Math.random() - 0.5) * 2 ** (Math.floor(Math.random() * 40) - 25));
+    for (const value of samples) {
+      const half = decodeHalf(toHalfBits(value));
+      const ours = half.kind === "finite" ? half.value : half.kind === "infinity" ? (half.negative ? -Infinity : Infinity) : NaN;
+      if (f16round) expect(Object.is(ours, f16round(value)) || ours === f16round(value), String(value)).toBe(true);
+    }
+    expect(toHalfBits(0.1)).toBe(0x2e66);
+    expect(toHalfBits(1)).toBe(0x3c00);
+    expect(toHalfBits(65520)).toBe(0x7c00);
+  });
+
+  it("gives exact stored values and errors", () => {
+    expect(formatExact(toHalfBits(0.1), ",")).toBe("0,0999755859375");
+    expect(roundingError(toHalfBits(0.1), "0.1", ",")).toBe("0,0000244140625");
+    expect(roundingError(toHalfBits(0.5), "0.5", ".")).toBe("0");
+    expect(formatExact(toHalfBits(2049), ".")).toBe("2048");
+    expect(formatExact(toHalfBits(-2.5), ".")).toBe("−2.5");
+  });
+
+  it("0.1 + 0.2 is not 0.3 in half precision either", () => {
+    const { result, expected } = halfSum("0.1", "0.2");
+    expect(formatExact(result, ".")).toBe("0.2998046875");
+    expect(formatExact(expected, ".")).toBe("0.300048828125");
+  });
+
+  it("validates decimals and range", () => {
+    const floatStory = (block: Record<string, unknown>) =>
+      makeStory({
+        translations: {
+          es: {
+            status: "draft",
+            slug: "demo",
+            title: "Demo",
+            description: "Desc",
+            chapters: [{ id: "c1", title: "C", blocks: [{ type: "floatBits", presets: [{ value: "0.1" }], ...block }] }],
+          },
+        },
+      });
+    expect(() => defineContent(storySchema, floatStory({}), "demo")).not.toThrow();
+    expect(() => defineContent(storySchema, floatStory({ presets: [{ value: "0,1" }] }), "demo")).toThrow(/Número decimal con punto/);
+    expect(() => defineContent(storySchema, floatStory({ presets: [{ value: "1e3" }] }), "demo")).toThrow(/Número decimal con punto/);
+    expect(() => defineContent(storySchema, floatStory({ presets: [{ value: "70000" }] }), "demo")).toThrow(/Fuera del rango/);
+  });
+});
+
+describe("huffman block", () => {
+  it("gives Shannon's code for his example, at the entropy limit", () => {
+    const result = huffmanCode("AAAABBCD");
+    expect(result.symbols).toEqual([
+      { symbol: "A", count: 4, code: "0" },
+      { symbol: "B", count: 2, code: "10" },
+      { symbol: "C", count: 1, code: "110" },
+      { symbol: "D", count: 1, code: "111" },
+    ]);
+    expect(result.huffmanBits).toBe(14);
+    expect(result.entropy).toBe(1.75);
+    expect(result.fixedWidth).toBe(2);
+    expect(result.fixedBits).toBe(16);
+    expect(result.plainBits).toBe(64);
+    expect(result.encoded.join("")).toHaveLength(14);
+  });
+
+  it("handles uniform, single-symbol, empty and non-ASCII messages", () => {
+    expect(huffmanCode("ABCDEFGH").huffmanBits).toBe(24);
+    const single = huffmanCode("AAAAAAAA");
+    expect(single.symbols).toEqual([{ symbol: "A", count: 8, code: "0" }]);
+    expect(single.entropy).toBe(0);
+    expect(Object.is(single.entropy, -0)).toBe(false);
+    expect(single.huffmanBits).toBe(8);
+    expect(huffmanCode("").length).toBe(0);
+    // Code points, not UTF-16 units.
+    expect(huffmanCode("ñ😀ñ").symbols.map((entry) => entry.symbol)).toEqual(["ñ", "😀"]);
+    expect(formatBits(161.5, ",")).toBe("161,5");
+    expect(formatBits(14, ".")).toBe("14");
+    expect(formatBits(10 / 3, ",")).toBe("3,33");
+  });
+
+  it("builds prefix-free codes that decode back and stay within one bit of the entropy", () => {
+    const messages = ["tres tristes tigres tragaban trigo en un trigal", "she sells sea shells by the sea shore", "abracadabra"];
+    for (let i = 0; i < 200; i++) {
+      messages.push(Array.from({ length: 1 + (i % 60) }, (_, j) => "abcdefg "[(i * 7 + j * j) % (2 + (i % 7))]).join(""));
+    }
+    for (const message of messages) {
+      const result = huffmanCode(message);
+      const codes = result.symbols.map((entry) => entry.code);
+      for (const a of codes) for (const b of codes) if (a !== b) expect(b.startsWith(a), message).toBe(false);
+      const bySymbol = new Map(result.symbols.map((entry) => [entry.code, entry.symbol]));
+      let decoded = "";
+      let buffer = "";
+      for (const bit of result.encoded.join("")) {
+        buffer += bit;
+        if (bySymbol.has(buffer)) {
+          decoded += bySymbol.get(buffer);
+          buffer = "";
+        }
+      }
+      expect(decoded, message).toBe(message);
+      const lowerBound = result.entropy * result.length;
+      expect(result.huffmanBits, message).toBeGreaterThanOrEqual(lowerBound - 1e-9);
+      expect(result.huffmanBits, message).toBeLessThan(lowerBound + result.length + 1e-9);
+      expect(result.huffmanBits, message).toBeLessThanOrEqual(result.fixedBits);
+    }
+  });
+
+  it("validates presets", () => {
+    const huffmanStory = (block: Record<string, unknown>) =>
+      makeStory({
+        translations: {
+          es: {
+            status: "draft",
+            slug: "demo",
+            title: "Demo",
+            description: "Desc",
+            chapters: [{ id: "c1", title: "C", blocks: [{ type: "huffman", presets: [{ text: "AAAB" }], ...block }] }],
+          },
+        },
+      });
+    expect(() => defineContent(storySchema, huffmanStory({}), "demo")).not.toThrow();
+    expect(() => defineContent(storySchema, huffmanStory({ presets: [] }), "demo")).toThrow();
+    expect(() => defineContent(storySchema, huffmanStory({ presets: [{ text: "" }] }), "demo")).toThrow();
+    expect(() => defineContent(storySchema, huffmanStory({ presets: [{ text: "a\nb" }] }), "demo")).toThrow(/Una sola línea/);
+    expect(() => defineContent(storySchema, huffmanStory({ presets: [{ text: "a".repeat(121) }] }), "demo")).toThrow(/Máximo 120/);
+    // 120 emoji are 240 UTF-16 units but 120 characters.
+    expect(() => defineContent(storySchema, huffmanStory({ presets: [{ text: "😀".repeat(120) }] }), "demo")).not.toThrow();
+  });
+
+  it("the information story's examples match what its text says, in both languages", () => {
+    const story = stories.find((entry) => entry.id === "cuanto-pesa-un-mensaje")!;
+    const presetsOf = (locale: "es" | "en") =>
+      story.translations[locale]!.chapters.flatMap((chapter) => chapter.blocks).flatMap((block) =>
+        block.type === "huffman" ? block.presets.map((preset) => preset.text) : [],
+      );
+    expect(presetsOf("es").slice(0, 3)).toEqual(["AAAABBCD", "ABCDEFGH", "AAAAAAAA"]);
+    expect(presetsOf("en").slice(0, 3)).toEqual(["AAAABBCD", "ABCDEFGH", "AAAAAAAA"]);
+    const es = huffmanCode(presetsOf("es")[3]);
+    expect([es.plainBits, es.huffmanBits, formatBits(es.entropy * es.length, ",")]).toEqual([376, 164, "161,5"]);
+    const en = huffmanCode(presetsOf("en")[3]);
+    expect([en.plainBits, en.huffmanBits, formatBits(en.entropy * en.length, ".")]).toEqual([296, 114, "111.45"]);
+  });
+});
+
+describe("scheduler block", () => {
+  const processes = [
+    { name: "A", program: "cccc" },
+    { name: "B", program: "csc" },
+  ];
+
+  it("takes turns, blocks on system calls and wakes processes up", () => {
+    const result = schedule(processes, 2, 2);
+    const row = (index: number) =>
+      result.ticks.map((tick) => ({ user: "#", kernel: "K", ready: ".", blocked: "~", done: " " })[tick.states[index]]).join("");
+    expect(row(0)).toBe("##..## ");
+    expect(row(1)).toBe("..#K~~#");
+    expect(result.ticks.map((tick) => tick.cpu)).toEqual([0, 0, 1, 1, 0, 0, 1]);
+    expect(result.ticks[3].events).toEqual([{ kind: "syscall", process: 1 }]);
+    expect(result.ticks[5].events).toEqual([
+      { kind: "exit", process: 0 },
+      { kind: "wake", process: 1 },
+    ]);
+    expect(result.firstRun).toEqual([1, 3]);
+    expect(result.finished).toEqual([6, 7]);
+    expect(result.idle).toBe(0);
+    expect(result.sequential).toBe(4 + 1 + 3 + 1);
+  });
+
+  it("leaves the CPU idle when everyone waits, and keeps it for a process alone", () => {
+    const waiting = schedule([{ name: "A", program: "sc" }, { name: "B", program: "sc" }], 4, 3);
+    expect(waiting.idle).toBeGreaterThan(0);
+    expect(waiting.ticks.some((tick) => tick.events.some((event) => event.kind === "idle"))).toBe(true);
+    const alone = schedule([{ name: "A", program: "cccc" }, { name: "B", program: "c" }], 1, 1);
+    // Once B has finished, A keeps the CPU turn after turn without "preempt" events.
+    expect(alone.ticks.slice(2).flatMap((tick) => tick.events.map((event) => event.kind))).toEqual(["run", "run", "exit"]);
+  });
+
+  it("every step of every program runs exactly once, whatever the turn", () => {
+    const programs = [
+      { name: "A", program: "cccccccc" },
+      { name: "B", program: "cscscsc" },
+      { name: "C", program: "ccsccsc" },
+    ];
+    for (const quantum of [1, 2, 3, 5, 8]) {
+      for (const io of [1, 3, 8]) {
+        const result = schedule(programs, quantum, io);
+        programs.forEach((process, index) => {
+          const used = result.ticks.filter((tick) => tick.cpu === index);
+          expect(used.length).toBe(process.program.length);
+          expect(used.filter((tick) => tick.states[index] === "kernel").length).toBe([...process.program].filter((s) => s === "s").length);
+        });
+        // One process on the CPU at most, and no tick lost when someone is ready.
+        for (const tick of result.ticks) {
+          const active = tick.states.filter((state) => state === "user" || state === "kernel").length;
+          expect(active).toBe(tick.cpu === null ? 0 : 1);
+          if (tick.cpu === null) expect(tick.states).not.toContain("ready");
+        }
+      }
+    }
+  });
+
+  it("validates programs, turns and names", () => {
+    const schedulerStory = (block: Record<string, unknown>) =>
+      makeStory({
+        translations: {
+          es: {
+            status: "draft",
+            slug: "demo",
+            title: "Demo",
+            description: "Desc",
+            chapters: [
+              { id: "c1", title: "C", blocks: [{ type: "scheduler", quanta: [2], ioTicks: 3, processes, ...block }] },
+            ],
+          },
+        },
+      });
+    expect(() => defineContent(storySchema, schedulerStory({}), "demo")).not.toThrow();
+    expect(() => defineContent(storySchema, schedulerStory({ processes: [{ name: "A", program: "cs" }, processes[1]] }), "demo")).toThrow(/terminando en «c»/);
+    expect(() => defineContent(storySchema, schedulerStory({ processes: [{ name: "A", program: "cxc" }, processes[1]] }), "demo")).toThrow(/terminando en «c»/);
+    expect(() => defineContent(storySchema, schedulerStory({ processes: [processes[0]] }), "demo")).toThrow();
+    expect(() => defineContent(storySchema, schedulerStory({ processes: [processes[0], { ...processes[1], name: "A" }] }), "demo")).toThrow(/Nombres de proceso repetidos: «A»/);
+    expect(() => defineContent(storySchema, schedulerStory({ quanta: [2, 2] }), "demo")).toThrow(/Turnos repetidos/);
+    expect(() => defineContent(storySchema, schedulerStory({ quanta: [9] }), "demo")).toThrow();
+  });
+
+  it("the system-call story's example matches what its text says, in both languages", () => {
+    const story = stories.find((entry) => entry.id === "llamadas-al-sistema")!;
+    for (const locale of ["es", "en"] as const) {
+      const block = story.translations[locale]!.chapters.flatMap((chapter) => chapter.blocks).find((entry) => entry.type === "scheduler");
+      if (block?.type !== "scheduler") throw new Error("Missing scheduler block");
+      expect(block.quanta).toEqual([2, 1, 8]);
+      const two = schedule(block.processes, 2, block.ioTicks);
+      expect([two.ticks.length, two.sequential]).toEqual([24, 37]);
+      expect(schedule(block.processes, 8, block.ioTicks).firstRun[1]).toBe(9);
+      expect(schedule(block.processes, 1, block.ioTicks).firstRun[1]).toBe(2);
+    }
+  });
+});
+
+describe("published stories", () => {
+  it("are listed in the public catalog", () => {
+    expect(getStories("es", false).map((entry) => entry.translation.slug)).toEqual([
+      "primer-computador",
+      "quien-invento-internet",
+      "ada-lovelace-primera-programadora",
+      "por-que-binario",
+      "clave-publica",
+      "problemas-imposibles",
+      "puede-pensar-una-maquina",
+    ]);
   });
 });
 

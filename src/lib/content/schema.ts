@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { locales } from "@/config/locales";
+import { locales, type Locale } from "@/config/locales";
 import { categoryIds } from "@/content/categories";
+import { isPrime, isPrimitiveRoot } from "@/lib/math/modular";
+import { MAX_HALF } from "@/lib/math/half";
+import { characters, MAX_MESSAGE } from "@/lib/math/huffman";
 
 /**
  * Content schemas. Every content file is validated at module load
@@ -37,17 +40,32 @@ export const imageSchema = z.object({
   sourceUrl: z.url().optional(),
 });
 
+/**
+ * A plain string, shown as-is in every locale, or one value per locale. A
+ * per-locale record must cover every locale the entry is translated into
+ * (`checkSourceLocales`).
+ */
+const localizableText = z.union([text, localized(text)]);
+export type LocalizableText = z.infer<typeof localizableText>;
+
+export function textFor(value: LocalizableText, locale: Locale): string | undefined {
+  return typeof value === "string" ? value : value[locale];
+}
+
+/** Source fields that may differ by locale. */
+const localizableSourceFields = ["title", "author", "publisher", "note"] as const;
+
 export const sourceSchema = z.object({
   id: slugSchema,
   kind: z.enum(["book", "article", "web", "archive", "video"]),
-  title: text,
-  author: text.optional(),
-  publisher: text.optional(),
+  title: localizableText,
+  author: localizableText.optional(),
+  publisher: localizableText.optional(),
   year: z.number().int().min(1000).max(2100).optional(),
   url: z.url().optional(),
   accessed: isoDate.optional(),
   /** Note written for the reader. It is published. */
-  note: text.optional(),
+  note: localizableText.optional(),
   /**
    * Internal note (research, verification, pending work). It is stripped from
    * the data outside preview mode (see lib/content/editorial.ts) and is never
@@ -85,6 +103,25 @@ function checkUniqueSourceIds(sources: readonly Source[], ctx: z.RefinementCtx):
     ctx.addIssue({ code: "custom", path: ["sources"], message: `IDs de fuente duplicados: ${duplicated}` });
   }
   return new Set(sources.map((source) => source.id));
+}
+
+/** Per-locale source fields must have a value in every translated locale. */
+function checkSourceLocales(sources: readonly Source[], translated: readonly string[], ctx: z.RefinementCtx) {
+  sources.forEach((source, index) => {
+    for (const field of localizableSourceFields) {
+      const value = source[field];
+      if (value === undefined || typeof value === "string") continue;
+      for (const locale of translated) {
+        if (!Object.hasOwn(value, locale)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["sources", index, field, locale],
+            message: `Falta el idioma «${locale}» en «${field}» de la fuente «${source.id}»`,
+          });
+        }
+      }
+    }
+  });
 }
 
 /* ---------- Blocks shared by stories and lessons ---------- */
@@ -205,14 +242,217 @@ const definitionExplorerBlock = z
     });
   });
 
+const bitPattern = z.string().regex(/^[01]+$/, "Solo puede contener 0 y 1");
+
+const bitsBlock = z
+  .object({
+    type: z.literal("bits"),
+    title: text.optional(),
+    intro: text.optional(),
+    /** Number of bits, shown most significant first. */
+    width: z.number().int().min(1).max(16),
+    /** Pattern shown on load (and without JavaScript), e.g. "00101010". */
+    initial: bitPattern,
+    /** Patterns the reader can load with one click. */
+    presets: z.array(z.object({ label: text, bits: bitPattern })).optional(),
+  })
+  .superRefine((block, ctx) => {
+    const check = (bits: string, path: (string | number)[]) => {
+      if (bits.length !== block.width) {
+        ctx.addIssue({
+          code: "custom",
+          path,
+          message: `«${bits}» tiene ${bits.length} bits; el bloque tiene width ${block.width}`,
+        });
+      }
+    };
+    check(block.initial, ["initial"]);
+    block.presets?.forEach((preset, index) => check(preset.bits, ["presets", index, "bits"]));
+  });
+
+const keyExchangeParty = z.object({ name: text, secret: z.number().int() });
+
+/** Diffie–Hellman with small numbers: two parties agree a key over a public channel. */
+const keyExchangeBlock = z
+  .object({
+    type: z.literal("keyExchange"),
+    title: text.optional(),
+    intro: text.optional(),
+    /** Public prime modulus; kept small so every number stays readable. */
+    prime: z.number().int().min(5).max(997),
+    /** Public base; must be a primitive root of `prime`. */
+    generator: z.number().int(),
+    alice: keyExchangeParty,
+    bob: keyExchangeParty,
+    /** Who listens on the public channel. */
+    eavesdropper: z.object({ name: text }),
+  })
+  .superRefine((block, ctx) => {
+    if (!isPrime(block.prime)) {
+      ctx.addIssue({ code: "custom", path: ["prime"], message: `${block.prime} no es primo` });
+      return;
+    }
+    if (!isPrimitiveRoot(block.generator, block.prime)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["generator"],
+        message: `${block.generator} no es raíz primitiva de ${block.prime}`,
+      });
+    }
+    for (const party of ["alice", "bob"] as const) {
+      const { secret } = block[party];
+      if (secret < 1 || secret > block.prime - 2) {
+        ctx.addIssue({
+          code: "custom",
+          path: [party, "secret"],
+          message: `El secreto debe estar entre 1 y ${block.prime - 2}`,
+        });
+      }
+    }
+  });
+
+/** One printable ASCII character; "_" is the blank cell. */
+const tapeSymbol = z.string().regex(/^[!-~]$/, "Un solo carácter ASCII visible (el «_» es la casilla vacía)");
+
+/**
+ * A Turing machine the reader runs step by step. The head starts on the first
+ * input symbol, in state `start`; the machine halts when no rule matches its
+ * state and the symbol under the head. `maxSteps` caps the demonstration, so a
+ * machine that never halts simply reaches the cap.
+ */
+const turingMachineBlock = z
+  .object({
+    type: z.literal("turingMachine"),
+    title: text.optional(),
+    intro: text.optional(),
+    start: slugSchema,
+    maxSteps: z.number().int().min(1).max(500),
+    rules: z
+      .array(
+        z.object({
+          state: slugSchema,
+          read: tapeSymbol,
+          write: tapeSymbol,
+          move: z.enum(["L", "R", "N"]),
+          next: slugSchema,
+        }),
+      )
+      .min(1),
+    /** Tapes the reader can load; the first one is shown on load and without JavaScript. */
+    inputs: z
+      .array(
+        z.object({
+          label: text.optional(),
+          tape: z.string().regex(/^[!-~]{1,20}$/, "Entre 1 y 20 caracteres ASCII visibles, sin espacios"),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((block, ctx) => {
+    // A machine is deterministic: one rule at most per (state, symbol).
+    const duplicated = duplicatesOf(block.rules.map((rule) => `${rule.state}/${rule.read}`));
+    if (duplicated) {
+      ctx.addIssue({ code: "custom", path: ["rules"], message: `Reglas duplicadas (estado/símbolo): ${duplicated}` });
+    }
+    if (!block.rules.some((rule) => rule.state === block.start)) {
+      ctx.addIssue({ code: "custom", path: ["start"], message: `El estado inicial «${block.start}» no tiene reglas` });
+    }
+  });
+
+/** A decimal written as in code ("0.1", "-2049"), so its exact value is known. */
+const decimalText = z
+  .string()
+  .regex(/^-?\d+(\.\d+)?$/, "Número decimal con punto, sin espacios ni exponentes (por ejemplo «0.1»)")
+  .refine((value) => Math.abs(Number(value)) <= MAX_HALF, `Fuera del rango de la media precisión (±${MAX_HALF})`);
+
+/**
+ * A half-precision (16-bit) floating-point number whose bits the reader can
+ * switch. Each preset is a decimal the reader wants to store; the block shows
+ * the bits, the value actually stored and the rounding error. `sum` adds a
+ * worked example: a + b computed in half precision versus a + b stored directly.
+ */
+const floatBitsBlock = z.object({
+  type: z.literal("floatBits"),
+  title: text.optional(),
+  intro: text.optional(),
+  /** The first preset is shown on load and without JavaScript. */
+  presets: z.array(z.object({ label: text.optional(), value: decimalText })).min(1),
+  sum: z.object({ a: decimalText, b: decimalText }).optional(),
+});
+
+/** A short message on one line: no control characters (tabs, line breaks…). */
+const huffmanMessage = z
+  .string()
+  .regex(/^\P{Cc}+$/u, "Una sola línea, sin tabuladores ni saltos de línea")
+  .refine((value) => characters(value).length <= MAX_MESSAGE, `Máximo ${MAX_MESSAGE} caracteres`);
+
+/**
+ * Huffman coding of a message the reader writes or picks. The block shows each
+ * symbol's frequency and code, and the size of the message in plain 8-bit
+ * characters, with a fixed-length code, with Huffman and at Shannon's limit.
+ */
+const huffmanBlock = z.object({
+  type: z.literal("huffman"),
+  title: text.optional(),
+  intro: text.optional(),
+  /** The first preset is shown on load and without JavaScript. */
+  presets: z.array(z.object({ label: text.optional(), text: huffmanMessage })).min(1),
+});
+
+/**
+ * Processes sharing one CPU in turns (round robin). Each program is a string of
+ * steps: "c" computes for one tick and "s" is a system call for input/output,
+ * which runs one tick in kernel mode and leaves the process waiting `ioTicks`
+ * ticks for the device. The reader picks the length of the turn and steps
+ * through the schedule.
+ */
+const schedulerBlock = z
+  .object({
+    type: z.literal("scheduler"),
+    title: text.optional(),
+    intro: text.optional(),
+    /** Turn lengths the reader can pick, in ticks; the first is shown on load and without JavaScript. */
+    quanta: z.array(z.number().int().min(1).max(8)).min(1),
+    ioTicks: z.number().int().min(1).max(8),
+    processes: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).max(12),
+          program: z
+            .string()
+            .regex(/^[cs]{0,15}c$/, "Entre 1 y 16 pasos «c» (calcular) o «s» (llamada al sistema), terminando en «c»"),
+        }),
+      )
+      .min(2)
+      .max(4),
+  })
+  .superRefine((block, ctx) => {
+    const quanta = duplicatesOf(block.quanta.map(String));
+    if (quanta) ctx.addIssue({ code: "custom", path: ["quanta"], message: `Turnos repetidos: ${quanta}` });
+    const names = duplicatesOf(block.processes.map((process) => process.name));
+    if (names) ctx.addIssue({ code: "custom", path: ["processes"], message: `Nombres de proceso repetidos: ${names}` });
+  });
+
 export const storyBlockSchema = z.discriminatedUnion("type", [
   ...baseBlocks,
   timelineBlock,
   definitionExplorerBlock,
+  bitsBlock,
+  keyExchangeBlock,
+  turingMachineBlock,
+  floatBitsBlock,
+  huffmanBlock,
+  schedulerBlock,
 ]);
 export type StoryBlock = z.infer<typeof storyBlockSchema>;
 export type TimelineBlock = z.infer<typeof timelineBlock>;
 export type DefinitionExplorerBlock = z.infer<typeof definitionExplorerBlock>;
+export type BitsBlock = z.infer<typeof bitsBlock>;
+export type KeyExchangeBlock = z.infer<typeof keyExchangeBlock>;
+export type TuringMachineBlock = z.infer<typeof turingMachineBlock>;
+export type FloatBitsBlock = z.infer<typeof floatBitsBlock>;
+export type HuffmanBlock = z.infer<typeof huffmanBlock>;
+export type SchedulerBlock = z.infer<typeof schedulerBlock>;
 
 /* ---------- Stories (Nexora) ---------- */
 
@@ -249,6 +489,7 @@ export const storySchema = z
   })
   .superRefine((story, ctx) => {
     const sourceIds = checkUniqueSourceIds(story.sources, ctx);
+    checkSourceLocales(story.sources, Object.keys(story.translations), ctx);
     for (const [locale, translation] of Object.entries(story.translations)) {
       const chapterIds = new Set<string>();
       translation?.chapters.forEach((chapter, chapterIndex) => {
@@ -323,6 +564,7 @@ export const courseSchema = z
   })
   .superRefine((course, ctx) => {
     const sourceIds = checkUniqueSourceIds(course.sources, ctx);
+    checkSourceLocales(course.sources, Object.keys(course.translations), ctx);
     for (const [locale, translation] of Object.entries(course.translations)) {
       translation?.modules.forEach((module, moduleIndex) => {
         module.lessons.forEach((lesson, lessonIndex) => {

@@ -92,26 +92,87 @@ test("locale redirects", async ({ request }) => {
   expect(en.headers().location).toMatch(/\/en\/classes$/);
 });
 
-test("drafts are not published", async ({ page, request }) => {
-  expect((await request.get("/nexora/primer-computador")).status()).toBe(404);
+const PUBLISHED_STORIES = [
+  "/nexora/primer-computador",
+  "/nexora/quien-invento-internet",
+  "/nexora/ada-lovelace-primera-programadora",
+  "/nexora/por-que-binario",
+  "/nexora/clave-publica",
+  "/nexora/problemas-imposibles",
+  "/nexora/puede-pensar-una-maquina",
+  "/en/nexora/first-computer",
+  "/en/nexora/who-invented-the-internet",
+  "/en/nexora/ada-lovelace-first-programmer",
+  "/en/nexora/why-binary",
+  "/en/nexora/public-key-cryptography",
+  "/en/nexora/unsolvable-problems",
+  "/en/nexora/can-machines-think",
+];
+
+const DRAFT_STORIES = [
+  "/nexora/coma-flotante",
+  "/en/nexora/floating-point",
+  "/nexora/cuanto-pesa-un-mensaje",
+  "/en/nexora/how-much-does-a-message-weigh",
+  "/nexora/llamadas-al-sistema",
+  "/en/nexora/system-calls",
+];
+
+test("published stories are public; drafts are not", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of PUBLISHED_STORIES) {
+    expect((await request.get(path)).status(), path).toBe(200);
+    expect(sitemap).toContain(path);
+  }
+
+  for (const path of DRAFT_STORIES) {
+    expect((await request.get(path)).status(), path).toBe(404);
+    expect(sitemap).not.toContain(path);
+  }
+
+  // The example course is still a draft.
   expect((await request.get("/clases/redes")).status()).toBe(404);
   expect((await request.get("/clases/redes/modelo-osi")).status()).toBe(404);
-
-  await page.goto("/nexora");
-  await expect(page.getByText("Las primeras historias están en preparación")).toBeVisible();
-  await page.goto("/clases");
-  await expect(page.getByText("Estamos preparando los primeros cursos")).toBeVisible();
-
-  const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).not.toContain("primer-computador");
   expect(sitemap).not.toContain("/clases/redes");
   expect(sitemap).toContain("/en/classes");
+
+  await page.goto("/nexora");
+  await expect(page.getByText("Las primeras historias están en preparación")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /¿Fue Ada Lovelace la primera programadora\?/ })).toBeVisible();
+  await page.goto("/clases");
+  await expect(page.getByText("Estamos preparando los primeros cursos")).toBeVisible();
+});
+
+test("each story page is entirely in its own language, sources included", async ({ page }) => {
+  const spanishOnly = /n\.º|ª ed\.|informe técnico|traducción y notas|Departamento de Defensa|Entradas de|Capítulo VIII/;
+  for (const path of PUBLISHED_STORIES.filter((path) => path.startsWith("/en/"))) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("main"), path).not.toContainText(spanishOnly);
+    // Reference tooltips use the localized source title too.
+    for (const title of await page.locator('a[href^="#fuente-"]').evaluateAll((links) => links.map((a) => a.getAttribute("title") ?? ""))) {
+      expect(title, path).not.toMatch(spanishOnly);
+    }
+  }
+
+  await page.goto("/en/nexora/first-computer");
+  await expect(page.getByRole("main")).toContainText("A History of Modern Computing (2nd ed.)");
+  await page.goto("/nexora/primer-computador");
+  await expect(page.getByRole("main")).toContainText("A History of Modern Computing (2.ª ed.)");
+  await expect(page.getByRole("main")).not.toContainText("2nd ed.");
+});
+
+test("published story shows no draft banner and is indexable", async ({ page }) => {
+  await page.goto("/nexora/primer-computador");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Cuál fue el primer computador?");
+  await expect(page.getByText("Vista previa editorial")).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 });
 
 test("home shows honest empty states, no invented metrics", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Estamos preparando los primeros cursos")).toBeVisible();
-  await expect(page.getByText("Las primeras historias están en preparación.")).toBeVisible();
+  await expect(page.getByText("¿Cuál fue el primer computador?").first()).toBeVisible();
   await expect(page.locator("body")).not.toContainText(
     /\d[\d.,]*\s*(visualizaciones|vistas|alumnos|estudiantes|views)|valoraci|★/i,
   );
@@ -157,8 +218,10 @@ test("editorial notes never appear in the public build (HTML and inlined RSC pay
   const paths = new Set([
     ...sitemapPaths,
     ...mainRoutes.map((route) => route.path),
-    // Draft URLs must 404 and must not leak notes in the error page either.
-    "/nexora/primer-computador",
+    // Published stories (whose sources carry notes) and draft URLs, which must
+    // 404 without leaking notes in the error page either.
+    ...PUBLISHED_STORIES,
+    ...DRAFT_STORIES,
     "/clases/redes",
   ]);
 

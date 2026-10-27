@@ -98,7 +98,13 @@ export default async function LessonPage(props: Props) {
 
           <div className={styles.lessonBody}>
             {lesson.blocks.map((block, index) => (
-              <ContentBlockView key={index} block={block} calloutLabels={dict.nexora.callouts} sources={course.sources} />
+              <ContentBlockView
+                key={index}
+                locale={locale}
+                block={block}
+                calloutLabels={dict.nexora.callouts}
+                sources={course.sources}
+              />
             ))}
           </div>
 

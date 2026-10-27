@@ -1,10 +1,12 @@
 import Image from "next/image";
-import type { ContentBlock, Source } from "@/lib/content/schema";
+import type { Locale } from "@/config/locales";
+import { textFor, type ContentBlock, type Source } from "@/lib/content/schema";
 import styles from "./ContentBlocks.module.css";
 
 export type CalloutLabels = Record<"fact" | "interpretation" | "debated" | "uncertain", string>;
 
 type BlockProps = {
+  locale: Locale;
   block: ContentBlock;
   calloutLabels: CalloutLabels;
   sources: readonly Source[];
@@ -21,7 +23,7 @@ const calloutIcons: Record<keyof CalloutLabels, string> = {
  * Renders the content blocks shared by Nexora stories and Clases lessons.
  * Text is always rendered as text: no HTML from content is ever injected.
  */
-export function ContentBlockView({ block, calloutLabels, sources }: BlockProps) {
+export function ContentBlockView({ locale, block, calloutLabels, sources }: BlockProps) {
   switch (block.type) {
     case "paragraphs":
       return (
@@ -55,7 +57,7 @@ export function ContentBlockView({ block, calloutLabels, sources }: BlockProps) 
           {block.title ? <p className={styles.calloutTitle}>{block.title}</p> : null}
           <p>{block.text}</p>
           {block.sourceIds && block.sourceIds.length > 0 ? (
-            <SourceRefs ids={block.sourceIds} sources={sources} />
+            <SourceRefs locale={locale} ids={block.sourceIds} sources={sources} />
           ) : null}
         </aside>
       );
@@ -90,14 +92,16 @@ export function ContentBlockView({ block, calloutLabels, sources }: BlockProps) 
 }
 
 /** Numbered links to entries of the SourcesList on the same page. */
-export function SourceRefs({ ids, sources }: { ids: readonly string[]; sources: readonly Source[] }) {
+type SourceRefsProps = { locale: Locale; ids: readonly string[]; sources: readonly Source[] };
+
+export function SourceRefs({ locale, ids, sources }: SourceRefsProps) {
   return (
     <p className={styles.refs}>
       {ids.map((id) => {
         const index = sources.findIndex((source) => source.id === id);
         if (index === -1) return null;
         return (
-          <a key={id} href={`#fuente-${id}`} className={styles.ref} title={sources[index].title}>
+          <a key={id} href={`#fuente-${id}`} className={styles.ref} title={textFor(sources[index].title, locale)}>
             [{index + 1}]
           </a>
         );

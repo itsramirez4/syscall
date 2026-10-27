@@ -1,0 +1,249 @@
+/* minmax(0, 1fr): the wide chart must not stretch the page; it scrolls in .chartWrap. */
+.scheduler {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.intro {
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+
+.noScript {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.quanta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.quantaLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.quantumButton {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.quantumButton[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.quantumButton:hover {
+  border-color: var(--color-accent);
+}
+
+.quantumButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/*
+ * The chart can be wider than a phone: it scrolls inside its own region.
+ * position: relative keeps the absolutely positioned .visually-hidden labels
+ * inside the scroll box, so they do not widen the page.
+ */
+.chartWrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.chart {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.chart caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.chart th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.chart thead th {
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+
+.tickHead {
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+.tickHead[data-current="true"] {
+  color: var(--color-accent);
+}
+
+.cell {
+  height: 1.75rem;
+  min-width: 1.5rem;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  color: var(--color-text-subtle);
+}
+
+.cell[data-state="user"] {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.cell[data-state="kernel"] {
+  background: var(--color-warning-tint);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.cell[data-state="blocked"] {
+  color: var(--color-text-muted);
+}
+
+.cell[data-state="future"] {
+  background: var(--color-surface);
+}
+
+.cell[data-current="true"] {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.cpuRow th,
+.cpuRow td {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.legend li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  color: var(--color-text-subtle);
+}
+
+.swatch[data-state="user"] {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.swatch[data-state="kernel"] {
+  background: var(--color-warning-tint);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.button[data-primary] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.narration {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text);
+}
+
+.stepTitle {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+.events {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-muted);
+}

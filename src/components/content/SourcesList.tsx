@@ -1,7 +1,9 @@
-import type { Source } from "@/lib/content/schema";
+import type { Locale } from "@/config/locales";
+import { textFor, type Source } from "@/lib/content/schema";
 import styles from "./SourcesList.module.css";
 
 type SourcesListProps = {
+  locale: Locale;
   title: string;
   emptyText: string;
   externalHint: string;
@@ -13,7 +15,7 @@ type SourcesListProps = {
   editorialNotes?: { show: boolean; label: string };
 };
 
-export function SourcesList({ title, emptyText, externalHint, sources, editorialNotes }: SourcesListProps) {
+export function SourcesList({ locale, title, emptyText, externalHint, sources, editorialNotes }: SourcesListProps) {
   return (
     <section className={styles.sources} aria-labelledby="fuentes">
       <h2 id="fuentes" className={styles.title}>
@@ -23,29 +25,35 @@ export function SourcesList({ title, emptyText, externalHint, sources, editorial
         <p className={styles.empty}>{emptyText}</p>
       ) : (
         <ol className={styles.list}>
-          {sources.map((source) => (
-            <li key={source.id} id={`fuente-${source.id}`} className={styles.item}>
-              <span className={styles.citation}>
-                {source.author ? <span>{source.author}. </span> : null}
-                {source.url ? (
-                  <a href={source.url} target="_blank" rel="noopener noreferrer">
-                    <cite>{source.title}</cite>
-                    <span className="visually-hidden"> {externalHint}</span>
-                  </a>
-                ) : (
-                  <cite>{source.title}</cite>
-                )}
-                {source.publisher ? <span>. {source.publisher}</span> : null}
-                {source.year ? <span>, {source.year}</span> : null}.
-              </span>
-              {source.note ? <span className={styles.note}>{source.note}</span> : null}
-              {editorialNotes?.show && source.editorialNote ? (
-                <span className={styles.editorialNote}>
-                  <strong>{editorialNotes.label}:</strong> {source.editorialNote}
+          {sources.map((source) => {
+            const sourceTitle = textFor(source.title, locale);
+            const author = source.author && textFor(source.author, locale);
+            const publisher = source.publisher && textFor(source.publisher, locale);
+            const note = source.note && textFor(source.note, locale);
+            return (
+              <li key={source.id} id={`fuente-${source.id}`} className={styles.item}>
+                <span className={styles.citation}>
+                  {author ? <span>{author}. </span> : null}
+                  {source.url ? (
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">
+                      <cite>{sourceTitle}</cite>
+                      <span className="visually-hidden"> {externalHint}</span>
+                    </a>
+                  ) : (
+                    <cite>{sourceTitle}</cite>
+                  )}
+                  {publisher ? <span>. {publisher}</span> : null}
+                  {source.year ? <span>, {source.year}</span> : null}.
                 </span>
-              ) : null}
-            </li>
-          ))}
+                {note ? <span className={styles.note}>{note}</span> : null}
+                {editorialNotes?.show && source.editorialNote ? (
+                  <span className={styles.editorialNote}>
+                    <strong>{editorialNotes.label}:</strong> {source.editorialNote}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>

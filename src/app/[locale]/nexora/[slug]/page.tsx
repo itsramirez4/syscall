@@ -121,10 +121,17 @@ export default async function StoryPage(props: Props) {
                 </h2>
                 <div className={styles.blocks}>
                   <StoryBlocks
+                    locale={locale}
                     blocks={chapter.blocks}
                     sources={story.sources}
                     calloutLabels={copy.callouts}
                     explorerLabels={copy.explorer}
+                    bitsLabels={copy.bits}
+                    keyExchangeLabels={copy.keyExchange}
+                    turingLabels={copy.turing}
+                    floatLabels={copy.float}
+                    huffmanLabels={copy.huffman}
+                    schedulerLabels={copy.scheduler}
                   />
                 </div>
               </section>
@@ -144,6 +151,7 @@ export default async function StoryPage(props: Props) {
             ) : null}
 
             <SourcesList
+              locale={locale}
               title={copy.story.sources}
               emptyText={copy.story.sourcesEmpty}
               externalHint={dict.common.externalLink}

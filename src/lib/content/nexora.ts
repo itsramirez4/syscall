@@ -68,6 +68,9 @@ function blockTexts(blocks: StoryBlock[]): string[] {
         return block.items.flatMap((item) => [item.title, item.text]);
       case "definitionExplorer":
         return [block.intro ?? "", ...block.machines.map((machine) => machine.note)];
+      case "bits":
+      case "keyExchange":
+        return [block.intro ?? ""];
       default:
         return [];
     }

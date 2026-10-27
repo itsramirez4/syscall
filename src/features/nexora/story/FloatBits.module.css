@@ -1,0 +1,197 @@
+.float {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.intro {
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+
+.noScript {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* Field labels span the same 16 columns as the bits: 1 + 5 + 10. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.fields span {
+  overflow: hidden;
+  padding-bottom: var(--space-1);
+  border-bottom: 2px solid currentColor;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fields [data-field="sign"] {
+  grid-column: span 1;
+  color: var(--color-warning);
+}
+
+.fields [data-field="exponent"] {
+  grid-column: span 5;
+  color: var(--color-accent);
+}
+
+.fields [data-field="fraction"] {
+  grid-column: span 10;
+  color: var(--color-accent-soft);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  display: grid;
+}
+
+.bit {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+  font-family: var(--font-pixel), var(--font-mono);
+  font-size: var(--text-md);
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+button.bit {
+  cursor: pointer;
+}
+
+button.bit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cell[data-on="true"] .bit {
+  background: var(--color-accent-tint);
+  color: var(--color-text);
+}
+
+.cell[data-field="sign"][data-on="true"] .bit {
+  border-color: var(--color-warning);
+}
+
+.cell[data-field="exponent"][data-on="true"] .bit {
+  border-color: var(--color-accent);
+}
+
+.cell[data-field="fraction"][data-on="true"] .bit {
+  border-color: var(--color-accent-soft);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.result {
+  display: grid;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.stored {
+  color: var(--color-text);
+}
+
+.error {
+  color: var(--color-warning);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.presetsLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.preset {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.preset[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.preset:hover {
+  border-color: var(--color-accent);
+}
+
+.preset:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sum {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-warning);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bit {
+    transition: none;
+  }
+}

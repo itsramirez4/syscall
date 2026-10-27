@@ -1,0 +1,141 @@
+.exchange {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.intro {
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+
+.noScript {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.params {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.params strong {
+  color: var(--color-text);
+}
+
+/* Stacked on phones; three columns (party · channel · party) from tablet up. */
+.grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: 1fr minmax(0, 0.8fr) 1fr;
+    align-items: stretch;
+  }
+}
+
+.party,
+.channel {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.channel {
+  border-style: dashed;
+  background: var(--color-bg);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.secret {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-tint);
+}
+
+.badge {
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.secretLabel {
+  font-size: var(--text-sm);
+}
+
+.secret input {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.secret input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.step {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.stepLabel {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.formula {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+.formula strong {
+  color: var(--color-accent);
+}
+
+.wire {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+}
+
+.from {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.eve {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.result {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}

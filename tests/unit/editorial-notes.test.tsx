@@ -67,9 +67,10 @@ const fixtureCourse = defineContent(
   "fixture-curso",
 ) as Course;
 
-const render = (sources: Story["sources"], show: boolean) =>
+const render = (sources: Story["sources"], show: boolean, locale: "es" | "en" = "es") =>
   renderToStaticMarkup(
     <SourcesList
+      locale={locale}
       title="Fuentes"
       emptyText="—"
       externalHint="(externo)"
@@ -208,7 +209,18 @@ describe("editorial notes never reach public data", () => {
   });
 
   it("registered content keeps internal notes out of the public `note` field", () => {
-    const publicNotes = [...stories, ...courses].flatMap((entry) => entry.sources.map((source) => source.note ?? ""));
-    for (const note of publicNotes) expect(note).not.toMatch(/pendiente/i);
+    const publicNotes = [...stories, ...courses].flatMap((entry) =>
+      entry.sources.flatMap((source) =>
+        typeof source.note === "string" ? [source.note] : Object.values(source.note ?? {}),
+      ),
+    );
+    for (const note of publicNotes) expect(note).not.toMatch(/pendiente|pending/i);
+  });
+
+  it("sources list shows a localized note only in its own locale", () => {
+    const sources: Story["sources"] = [{ id: "s1", kind: "web", title: "Fuente", note: { es: "Nota.", en: "Note." } }];
+    expect(render(sources, false, "es")).toContain("Nota.");
+    expect(render(sources, false, "en")).toContain("Note.");
+    expect(render(sources, false, "en")).not.toContain("Nota.");
   });
 });
