@@ -1,7 +1,8 @@
 import { defineContent, storySchema } from "@/lib/content/schema";
 
 /**
- * STATUS: draft (2026-10-27). Claims checked against online sources while
+ * STATUS: published (2026-10-27), after the audit in docs/editorial/ of the same day.
+ * Claims checked against online sources while
  * writing; pending items are in the editorialNote of each translation and source.
  */
 export default defineContent(
@@ -27,7 +28,7 @@ export default defineContent(
           en: "Published in two parts, in July and October 1948. The link leads to a reprint with corrections.",
         },
         editorialNote:
-          "Leído el 2026-10-27 en la reedición enlazada. Introducción (p. 1): el problema fundamental, los aspectos semánticos «irrelevant to the engineering problem», el «bit» sugerido por J. W. Tukey, Nyquist (nota 1) y Hartley (nota 2). Apartado 7 (p. 14): redundancia del inglés «roughly 50%» y los crucigramas. Teorema 9 y p. 17: el método de Fano (nota 9). Apartado 10: el ejemplo A, B, C, D con 7/4 bits. P. 24: la redundancia ayuda contra el ruido. Pendiente: paginación en la revista original.",
+          "Crossref (2026-10-27): primera parte en el vol. 27, n.º 3, pp. 379–423, julio de 1948, DOI 10.1002/j.1538-7305.1948.tb01338.x. Leído el 2026-10-27 en la reedición enlazada. Introducción (p. 1): el problema fundamental, los aspectos semánticos «irrelevant to the engineering problem», el «bit» sugerido por J. W. Tukey, Nyquist (nota 1) y Hartley (nota 2). Apartado 7 (p. 14): redundancia del inglés «roughly 50%» y los crucigramas. Teorema 9 y p. 17: el método de Fano (nota 9). Apartado 10: el ejemplo A, B, C, D con 7/4 bits. P. 24: la redundancia ayuda contra el ruido. Pendiente: paginación en la revista original.",
       },
       {
         id: "shannon-1951",
@@ -49,17 +50,38 @@ export default defineContent(
           "Texto leído el 2026-10-27 en una copia (sites.socsci.uci.edu, lecturas de un curso). Introducción: 2,3 bits por letra y 50 % con estadísticas de hasta ocho letras; «of the order of one bit per letter» y redundancia «roughly 75%» con efectos de hasta 100 letras. La página de Nokia Bell Labs confirma la publicación.",
       },
       {
+        id: "guerrero-2012",
+        kind: "article",
+        title: "On the Entropy of Written Spanish",
+        author: "Fabio G. Guerrero",
+        publisher: {
+          es: "Revista Colombiana de Estadística, vol. 35, n.º 3, pp. 425–442",
+          en: "Revista Colombiana de Estadística, vol. 35, no. 3, pp. 425–442",
+        },
+        year: 2012,
+        url: "https://revistas.unal.edu.co/index.php/estad/article/view/36878",
+        accessed: "2026-10-27",
+        note: {
+          es: "Diciembre de 2012. Analiza treinta muestras de texto en español.",
+          en: "December 2012. Analyses thirty samples of Spanish text.",
+        },
+        editorialNote:
+          "Leído el 2026-10-27 en el PDF de la revista (cabecera: diciembre de 2012, pp. 425 a 442; la ficha web dice 423–440). Apartado 4.4 y conclusiones: tasa de entropía media ponderada de 1,54 bits por carácter, redundancia del 76,5 %, alfabeto medio de 92,98 caracteres; con las treinta muestras concatenadas (22,9 millones de caracteres), 1,496 bits por carácter y 78,92 %. Ojo: la versión preliminar de arXiv (0901.4784) daba 0,90 bits y un 86 % con otros datos; no usarla.",
+      },
+      {
         id: "nyquist-1924",
         kind: "article",
         title: "Certain Factors Affecting Telegraph Speed",
         author: "Harry Nyquist",
         publisher: {
-          es: "Bell System Technical Journal, abril de 1924",
-          en: "Bell System Technical Journal, April 1924",
+          es: "Bell System Technical Journal, vol. 3, n.º 2, pp. 324–346",
+          en: "Bell System Technical Journal, vol. 3, no. 2, pp. 324–346",
         },
         year: 1924,
+        url: "https://doi.org/10.1002/j.1538-7305.1924.tb01361.x",
+        note: { es: "Abril de 1924.", en: "April 1924." },
         editorialNote:
-          "Citado a partir de la nota 1 de Shannon (1948): «Bell System Technical Journal, April 1924, p. 324». Pendiente: volumen y páginas completas.",
+          "Citado en la nota 1 de Shannon (1948). Volumen, número, páginas y DOI comprobados en Crossref el 2026-10-27. No se ha leído el artículo: el texto solo dice que Shannon lo cita.",
       },
       {
         id: "hartley-1928",
@@ -67,12 +89,14 @@ export default defineContent(
         title: "Transmission of Information",
         author: "Ralph V. L. Hartley",
         publisher: {
-          es: "Bell System Technical Journal, julio de 1928",
-          en: "Bell System Technical Journal, July 1928",
+          es: "Bell System Technical Journal, vol. 7, n.º 3, pp. 535–563",
+          en: "Bell System Technical Journal, vol. 7, no. 3, pp. 535–563",
         },
         year: 1928,
+        url: "https://doi.org/10.1002/j.1538-7305.1928.tb01236.x",
+        note: { es: "Julio de 1928.", en: "July 1928." },
         editorialNote:
-          "Citado a partir de la nota 2 de Shannon (1948): «Bell System Technical Journal, July 1928, p. 535». Shannon atribuye a Hartley la elección del logaritmo. Pendiente: volumen y páginas completas.",
+          "Citado en la nota 2 de Shannon (1948), que atribuye a Hartley la elección del logaritmo. Volumen, número, páginas y DOI comprobados en Crossref el 2026-10-27. No se ha leído el artículo: el texto se apoya en lo que dice Shannon.",
       },
       {
         id: "fano-1949",
@@ -107,7 +131,7 @@ export default defineContent(
           en: "September 1952.",
         },
         editorialNote:
-          "Referencia coincidente en Pivkina, Moffat y la MAA. El DOI redirige a IEEE Xplore (documento 4051119), que bloquea el acceso automático: confirmar a mano. La introducción, con la frase sobre los procedimientos «not optimum» de Shannon y Fano y las restricciones (a) y (b), se ha leído en la reproducción de Pivkina.",
+          "Referencia coincidente en Pivkina, Moffat y la MAA. DOI comprobado en Crossref el 2026-10-27 (vol. 40, n.º 9, pp. 1098–1101, septiembre de 1952). La introducción, con la frase sobre los procedimientos «not optimum» de Shannon y Fano y las restricciones (a) y (b), se ha leído en la reproducción de Pivkina.",
       },
       {
         id: "stix-1991",
@@ -149,7 +173,10 @@ export default defineContent(
         kind: "article",
         title: "Huffman Coding",
         author: "Alistair Moffat",
-        publisher: "ACM Computing Surveys",
+        publisher: {
+          es: "ACM Computing Surveys, vol. 52, n.º 4, pp. 1–35",
+          en: "ACM Computing Surveys, vol. 52, no. 4, pp. 1–35",
+        },
         year: 2019,
         url: "https://people.eng.unimelb.edu.au/ammoffat/abstracts/compsurv19moffat.pdf",
         accessed: "2026-10-27",
@@ -158,7 +185,7 @@ export default defineContent(
           en: "Survey of the method and its variants. The link leads to the author's version.",
         },
         editorialNote:
-          "Leído el 2026-10-27 en la versión del autor. Apartado 1.2: resumen de la anécdota según Stix. Apartado 6: la debilidad de Huffman cuando domina un símbolo, y su uso en zlib y bzip2. Pendiente: volumen y número (52(4) según una fuente secundaria) y DOI definitivos.",
+          "Leído el 2026-10-27 en la versión del autor. Apartado 1.2: resumen de la anécdota según Stix. Apartado 6: la debilidad de Huffman cuando domina un símbolo, y su uso en zlib y bzip2. Crossref (2026-10-27): vol. 52, n.º 4, pp. 1–35, DOI 10.1145/3342555, publicado en línea el 30 de agosto de 2019 (el número impreso es de 2020).",
       },
       {
         id: "rfc-1951",
@@ -183,19 +210,19 @@ export default defineContent(
         },
         publisher: "University of California, Santa Cruz",
         year: 1999,
-        url: "https://www.cise.ufl.edu/~manuel/huffman/press.release.html",
+        url: "https://news.ucsc.edu/?p=61747",
         accessed: "2026-10-27",
         note: {
-          es: "8 de octubre de 1999. El enlace lleva a una copia de la nota.",
-          en: "8 October 1999. The link leads to a copy of the release.",
+          es: "«Faculty member David Huffman dies at 74», 8 de octubre de 1999.",
+          en: "“Faculty member David Huffman dies at 74”, 8 October 1999.",
         },
         editorialNote:
-          "Copia alojada en la Universidad de Florida. Confirma: muerte el 7 de octubre de 1999, a los 74 años; el código nació de un trabajo de clase en el MIT; llegó a la UCSC en 1967 como primer profesor de Informática; usos en fax, módems, redes y televisión de alta definición. Buscar el original en news.ucsc.edu.",
+          "Original en news.ucsc.edu, localizado el 2026-10-27 (antes se citaba una copia en la Universidad de Florida, con el mismo texto). Confirma: muerte el 7 de octubre de 1999, a los 74 años; el código nació de un trabajo de clase en el MIT; llegó a la UCSC en 1967 como primer profesor de Informática; usos en fax, módems, redes y televisión de alta definición.",
       },
     ],
     translations: {
       es: {
-        status: "draft",
+        status: "published",
         updatedAt: "2026-10-27",
         slug: "cuanto-pesa-un-mensaje",
         title: "¿Cuánto pesa un mensaje?",
@@ -203,7 +230,7 @@ export default defineContent(
         description:
           "Cómo midió Claude Shannon la información en bits, cómo un estudiante encontró en 1951 el código más corto posible y por qué ningún programa puede comprimirlo todo.",
         editorialNote:
-          "Borrador del 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Pendiente: leer el perfil de Stix (1991) en el original; volumen y páginas de Nyquist (1924), Hartley (1928) y Moffat (2019); confirmar el DOI de Huffman (1952) en IEEE Xplore; paginación de las citas de Shannon en la revista; buscar un estudio comparable sobre la entropía del español, y la nota de prensa de la UCSC en su web original. Las citas de Shannon y Huffman son traducciones propias.",
+          "Publicada el 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Auditoría del 2026-10-27 (docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md): resueltos la bibliografía de Nyquist, Hartley, Huffman y Moffat (Crossref), la nota original de la UCSC y la entropía del español (Guerrero, 2012). Pendiente con el original en mano: el perfil de Stix (1991), del que solo se ha leído una reproducción, y su título exacto; y la paginación en la revista de las citas de Shannon. Las citas de Shannon y Huffman son traducciones propias.",
         chapters: [
           {
             id: "lo-que-pesa-un-mensaje",
@@ -291,10 +318,10 @@ export default defineContent(
               },
               {
                 type: "callout",
-                tone: "uncertain",
+                tone: "fact",
                 title: "¿Y el español?",
-                text: "Las cifras de Shannon son para el inglés. Cada idioma tiene su propia estadística, y no hemos consultado un estudio comparable para el español, así que no damos una cifra.",
-                sourceIds: ["shannon-1951"],
+                text: "Un estudio de Fabio G. Guerrero (2012), que analizó casi 23 millones de caracteres de textos en español, estima unos 1,5 bits por carácter y una redundancia del 76,5 %. No se puede comparar sin más con las cifras de Shannon: cuenta directamente las secuencias de un texto, en lugar de pedir a personas que adivinen, y usa un alfabeto de unos 93 caracteres, con mayúsculas y signos de puntuación.",
+                sourceIds: ["guerrero-2012"],
               },
             ],
           },
@@ -520,7 +547,7 @@ export default defineContent(
         ],
       },
       en: {
-        status: "draft",
+        status: "published",
         updatedAt: "2026-10-27",
         slug: "how-much-does-a-message-weigh",
         title: "How much does a message weigh?",
@@ -528,7 +555,7 @@ export default defineContent(
         description:
           "How Claude Shannon measured information in bits, how a student found the shortest possible code in 1951 and why no program can compress everything.",
         editorialNote:
-          "Draft from 2026-10-27; claims were checked against online sources while writing. Same pending checks as the Spanish version, except the translation of quotes: here Shannon and Huffman are quoted in the original.",
+          "Published on 2026-10-27; claims were checked against online sources while writing. Same pending checks as the Spanish version, except the translation of quotes: here Shannon and Huffman are quoted in the original.",
         chapters: [
           {
             id: "what-a-message-weighs",
@@ -616,10 +643,10 @@ export default defineContent(
               },
               {
                 type: "callout",
-                tone: "uncertain",
-                title: "And other languages?",
-                text: "Shannon's figures are for English. Every language has its own statistics, and we have not consulted a comparable study for Spanish, so we give no figure for it.",
-                sourceIds: ["shannon-1951"],
+                tone: "fact",
+                title: "And Spanish?",
+                text: "A study by Fabio G. Guerrero (2012), which analysed almost 23 million characters of Spanish text, estimates about 1.5 bits per character and a redundancy of 76.5%. It cannot simply be compared with Shannon's figures: it counts the sequences in a text directly, instead of asking people to guess, and uses an alphabet of about 93 characters, with capitals and punctuation marks.",
+                sourceIds: ["guerrero-2012"],
               },
             ],
           },

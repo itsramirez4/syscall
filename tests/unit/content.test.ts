@@ -786,6 +786,9 @@ describe("published stories", () => {
       "clave-publica",
       "problemas-imposibles",
       "puede-pensar-una-maquina",
+      "coma-flotante",
+      "cuanto-pesa-un-mensaje",
+      "llamadas-al-sistema",
     ]);
   });
 });

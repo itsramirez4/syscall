@@ -1,7 +1,8 @@
 import { defineContent, storySchema } from "@/lib/content/schema";
 
 /**
- * STATUS: draft (2026-10-27). Claims checked against online sources while
+ * STATUS: published (2026-10-27), after the audit in docs/editorial/ of the same day.
+ * Claims checked against online sources while
  * writing; pending items are in the editorialNote of each translation and source.
  */
 export default defineContent(
@@ -71,12 +72,14 @@ export default defineContent(
           en: "Proceedings of the Spring Joint Computer Conference, AFIPS, vol. 21, pp. 335–344",
         },
         year: 1962,
+        url: "http://larch-www.lcs.mit.edu:8001/~corbato/sjcc62/",
+        accessed: "2026-10-27",
         note: {
-          es: "Presentado en mayo de 1962. Es la primera descripción publicada de CTSS.",
-          en: "Presented in May 1962. It is the first published description of CTSS.",
+          es: "Presentado el 3 de mayo de 1962. Es la primera descripción publicada de CTSS. El enlace lleva a la transcripción del propio Corbató.",
+          en: "Presented on 3 May 1962. It is the first published description of CTSS. The link leads to Corbató's own transcription.",
         },
         editorialNote:
-          "No se ha consultado el artículo completo. Los pasajes citados (la definición de tiempo compartido, las dos modificaciones de la 7090 y que el supervisor gestiona toda la entrada/salida) se han leído en los extractos que reproduce la biografía de Corbató de la IEEE Computer Society. Referencia según esa biografía.",
+          "Leído completo el 2026-10-27 en la transcripción de Corbató («Scanned and transcribed by F. J. Corbató from the original SJCC Paper of May 3, 1962»). Confirma la definición de tiempo compartido, las dos modificaciones de la 7090 y que el supervisor gestiona toda la entrada/salida. Además: el plan más directo es un «simple round-robin», con un turno al menos una vez por «approximate human reaction time (~.2 seconds)», y se propone un algoritmo de varios niveles para la saturación. La transcripción añade entre corchetes que no fue posible usar el sistema en la 7090 antes del 3 de mayo. DOI según Crossref: 10.1145/1460833.1460871.",
       },
       {
         id: "ieee-corbato",
@@ -123,8 +126,8 @@ export default defineContent(
         title: "A Hardware Architecture for Implementing Protection Rings",
         author: "Michael D. Schroeder, Jerome H. Saltzer",
         publisher: {
-          es: "Communications of the ACM, vol. 15, n.º 3",
-          en: "Communications of the ACM, vol. 15, no. 3",
+          es: "Communications of the ACM, vol. 15, n.º 3, pp. 157–170",
+          en: "Communications of the ACM, vol. 15, no. 3, pp. 157–170",
         },
         year: 1972,
         url: "https://www.multicians.org/protection.html",
@@ -134,7 +137,7 @@ export default defineContent(
           en: "March 1972. The link leads to a copy of the text on multicians.org.",
         },
         editorialNote:
-          "Leído el 2026-10-27: los anillos como generalización de los modos supervisor/usuario, el anillo 0 como el de más privilegios, ocho anillos en Multics y las «gates». Pendiente: páginas en la revista.",
+          "Leído el 2026-10-27: los anillos como generalización de los modos supervisor/usuario, el anillo 0 como el de más privilegios, ocho anillos en Multics y las «gates». Páginas y DOI (10.1145/361268.361275) comprobados en Crossref el 2026-10-27. Una versión anterior se presentó en el SOSP de 1971.",
       },
       {
         id: "ritchie-thompson-1974",
@@ -153,12 +156,12 @@ export default defineContent(
           en: "July 1974. The link leads to Eric A. Brewer's electronic recreation.",
         },
         editorialNote:
-          "Leído el 2026-10-27 en la versión de 1974 (no en la de 1978 del BSTJ, que cambia cifras): PDP-7 hacia 1969–70; PDP-11 en marcha desde febrero de 1971; unas 40 instalaciones; hardware desde 40 000 dólares y menos de dos años-persona; Multics sugirió la forma de las llamadas de E/S; fork, del sistema de Berkeley; los programas llaman al sistema directamente o con una pequeña biblioteca; «the success of UNIX is largely due to the fact that it was not designed to meet any predefined objectives».",
+          "DOI según Crossref: 10.1145/361011.361061. Leído el 2026-10-27 en la versión de 1974 (no en la de 1978 del BSTJ, que cambia cifras): PDP-7 hacia 1969–70; PDP-11 en marcha desde febrero de 1971; unas 40 instalaciones; hardware desde 40 000 dólares y menos de dos años-persona; Multics sugirió la forma de las llamadas de E/S; fork, del sistema de Berkeley; los programas llaman al sistema directamente o con una pequeña biblioteca; «the success of UNIX is largely due to the fact that it was not designed to meet any predefined objectives».",
       },
     ],
     translations: {
       es: {
-        status: "draft",
+        status: "published",
         updatedAt: "2026-10-27",
         slug: "llamadas-al-sistema",
         title: "¿Qué pasa cuando un programa le pide algo al sistema?",
@@ -166,7 +169,7 @@ export default defineContent(
         description:
           "Qué es una llamada al sistema, por qué los programas no pueden hacerlo todo solos y cómo nació la idea al compartir un ordenador entre muchas personas, de CTSS a Unix.",
         editorialNote:
-          "Borrador del 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Pendiente: leer completo el artículo de Corbató, Merwin-Daggett y Daley (1962), del que solo se han consultado extractos; páginas de Schroeder y Saltzer (1972). El reparto por turnos del simulador es el más sencillo posible y no reproduce el planificador de CTSS: el texto lo dice. La cita de Ritchie y Thompson es traducción propia.",
+          "Publicada el 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Auditoría del 2026-10-27 (docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md): leído completo el artículo de CTSS de 1962 en la transcripción de Corbató, lo que permite precisar el reparto por turnos y el aviso sobre la 7090; páginas de Schroeder y Saltzer comprobadas en Crossref. Sin pendientes que impidan publicar. La cita de Ritchie y Thompson es traducción propia.",
         chapters: [
           {
             id: "un-programa-que-no-puede-solo",
@@ -255,8 +258,8 @@ export default defineContent(
                 type: "callout",
                 tone: "uncertain",
                 title: "Un artículo que se adelantó",
-                text: "El artículo de 1962 describía CTSS funcionando en la 7090, porque sus autores contaban con que estaría listo al presentarlo. Según la biografía de Corbató de la IEEE Computer Society, no funcionó en esa máquina hasta el otoño. El servicio limitado a usuarios del MIT empezó en mayo de 1963. Incluso una fuente primaria puede adelantarse a los hechos.",
-                sourceIds: ["ieee-corbato", "van-vleck-7094"],
+                text: "El artículo de 1962 describía CTSS en la 7090, porque sus autores contaban con que estaría listo al presentarlo. Al transcribirlo años después, Corbató añadió una nota: por problemas con el cambio de equipo, no había sido posible usarlo en la 7090 antes del 3 de mayo. Según su biografía de la IEEE Computer Society, no funcionó en esa máquina hasta el otoño, y el servicio limitado a usuarios del MIT empezó en mayo de 1963. Incluso una fuente primaria puede adelantarse a los hechos.",
+                sourceIds: ["corbato-1962", "ieee-corbato", "van-vleck-7094"],
               },
               {
                 type: "heading",
@@ -310,8 +313,15 @@ export default defineContent(
                 type: "paragraphs",
                 paragraphs: [
                   "Una llamada al sistema que lee del disco tarda muchísimo para un procesador. Mientras el programa espera, el núcleo puede dar la CPU a otro. Y para que un programa que solo calcula no la acapare, un reloj interrumpe cada cierto tiempo y el núcleo pasa el turno al siguiente.",
-                  "En el simulador, tres programas comparten una CPU. Cálculo no hace más que calcular; Editor y Copia alternan cálculos con llamadas al sistema que leen del disco y los dejan esperando tres ticks. El reparto es por turnos, el más sencillo posible, mucho más simple que el de CTSS o el de un sistema actual.",
+                  "En el simulador, tres programas comparten una CPU. Cálculo no hace más que calcular; Editor y Copia alternan cálculos con llamadas al sistema que leen del disco y los dejan esperando tres ticks. El reparto es por turnos (round robin), mucho más simple que el de un sistema actual.",
                 ],
+              },
+              {
+                type: "callout",
+                tone: "fact",
+                title: "El turno de CTSS",
+                text: "El artículo de 1962 presenta el reparto por turnos como el plan más directo: cada programa debía recibir un turno al menos una vez cada «tiempo aproximado de reacción humana», unas dos décimas de segundo, para que cada usuario viera un ordenador que respondía incluso a cada tecla. Para cuando la máquina se saturaba, proponía además un algoritmo con varios niveles de prioridad.",
+                sourceIds: ["corbato-1962"],
               },
               {
                 type: "scheduler",
@@ -468,7 +478,7 @@ export default defineContent(
         ],
       },
       en: {
-        status: "draft",
+        status: "published",
         updatedAt: "2026-10-27",
         slug: "system-calls",
         title: "What happens when a program asks the system for something?",
@@ -476,7 +486,7 @@ export default defineContent(
         description:
           "What a system call is, why programs cannot do everything on their own and how the idea was born from sharing one computer among many people, from CTSS to Unix.",
         editorialNote:
-          "Draft from 2026-10-27; claims were checked against online sources while writing. Same pending checks as the Spanish version, except the translation: here Ritchie and Thompson are quoted in the original.",
+          "Published on 2026-10-27; claims were checked against online sources while writing. Same pending checks as the Spanish version, except the translation: here Ritchie and Thompson are quoted in the original.",
         chapters: [
           {
             id: "a-program-that-cannot-do-it-alone",
@@ -565,8 +575,8 @@ export default defineContent(
                 type: "callout",
                 tone: "uncertain",
                 title: "A paper ahead of itself",
-                text: "The 1962 paper described CTSS running on the 7090, because its authors expected it to be ready when they presented it. According to the IEEE Computer Society's biography of Corbató, it did not run on that machine until the autumn. Limited service for MIT users began in May 1963. Even a primary source can get ahead of the facts.",
-                sourceIds: ["ieee-corbato", "van-vleck-7094"],
+                text: "The 1962 paper described CTSS on the 7090, because its authors expected it to be ready when they presented it. When transcribing it years later, Corbató added a note: due to equipment conversion difficulties, it had not been possible to use it on the 7090 by May 3. According to his IEEE Computer Society biography, it did not run on that machine until the autumn, and limited service for MIT users began in May 1963. Even a primary source can get ahead of the facts.",
+                sourceIds: ["corbato-1962", "ieee-corbato", "van-vleck-7094"],
               },
               {
                 type: "heading",
@@ -620,8 +630,15 @@ export default defineContent(
                 type: "paragraphs",
                 paragraphs: [
                   "A system call that reads from the disk takes ages for a processor. While the program waits, the kernel can give the CPU to another one. And so that a program that only computes does not hog it, a clock interrupts every so often and the kernel passes the turn to the next.",
-                  "In the simulator, three programs share one CPU. Compute does nothing but compute; Editor and Copy alternate computing with system calls that read from the disk and leave them waiting three ticks. Scheduling is in turns, the simplest possible kind, much simpler than CTSS's or a modern system's.",
+                  "In the simulator, three programs share one CPU. Compute does nothing but compute; Editor and Copy alternate computing with system calls that read from the disk and leave them waiting three ticks. Scheduling is in turns (round robin), much simpler than a modern system's.",
                 ],
+              },
+              {
+                type: "callout",
+                tone: "fact",
+                title: "CTSS's turn",
+                text: "The 1962 paper presents round robin as the most straightforward plan: each program should get a turn at least once during each “approximate human reaction time (~.2 seconds)”, so that each user would see a computer fully responsive to even single key strokes. For when the machine was saturated, it also proposed a multi-level scheduling algorithm.",
+                sourceIds: ["corbato-1962"],
               },
               {
                 type: "scheduler",

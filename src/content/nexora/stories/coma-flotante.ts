@@ -1,7 +1,8 @@
 import { defineContent, storySchema } from "@/lib/content/schema";
 
 /**
- * STATUS: review (2026-10-27). Claims checked against online sources while
+ * STATUS: published (2026-10-27), after the audit in docs/editorial/ of the same day.
+ * Claims checked against online sources while
  * writing; pending items are in the editorialNote of each translation.
  */
 export default defineContent(
@@ -50,7 +51,33 @@ export default defineContent(
           en: "1989 Turing Award.",
         },
         editorialNote:
-          "La web de la ACM bloquea el acceso automático. El año (1989) y el motivo (su trabajo en el estándar IEEE 754) coinciden en Wikipedia y otras fuentes consultadas el 2026-10-27. Comprobar la cita oficial a mano.",
+          "La web de la ACM bloquea el acceso automático (403 el 2026-10-27). El año y el motivo se confirman con dos fuentes independientes: el anuncio de NA Digest del 12 de octubre de 1989 y la página de Kahan en Berkeley EECS. Según búsquedas, la cita oficial es «For his fundamental contributions to numerical analysis»; el texto no la cita literalmente.",
+      },
+      {
+        id: "na-digest-1989",
+        kind: "archive",
+        title: "Kahan Named Winner of Turing Award",
+        author: "Jim Demmel",
+        publisher: { es: "NA Digest, vol. 89, n.º 42", en: "NA Digest, vol. 89, no. 42" },
+        year: 1989,
+        url: "https://netlib.org/na-digest/89/v89n42",
+        accessed: "2026-10-27",
+        note: {
+          es: "Anuncio del premio del 12 de octubre de 1989 en la lista de correo de análisis numérico.",
+          en: "Announcement of the award of 12 October 1989 on the numerical analysis mailing list.",
+        },
+        editorialNote:
+          "Leído el 2026-10-27: el premio de 1989 se concede por sus contribuciones a la arquitectura de computadores y al análisis numérico, «in particular for his work on the IEEE floating point arithmetic standards 754 and 854».",
+      },
+      {
+        id: "berkeley-kahan",
+        kind: "web",
+        title: "William M. Kahan",
+        publisher: "UC Berkeley, EECS",
+        url: "https://www2.eecs.berkeley.edu/Faculty/Homepages/kahan.html",
+        accessed: "2026-10-27",
+        editorialNote:
+          "Leído el 2026-10-27: fue decisivo en la creación de IEEE 754-1985 y recibió el premio Turing en 1989.",
       },
       {
         id: "goldberg-1991",
@@ -67,7 +94,8 @@ export default defineContent(
           es: "Lectura recomendada para profundizar.",
           en: "Recommended further reading.",
         },
-        editorialNote: "Referencia clásica citada de memoria; no se ha comprobado en línea. No sostiene ninguna afirmación del texto.",
+        editorialNote:
+          "Comprobado en Crossref el 2026-10-27: ACM Computing Surveys, vol. 23, n.º 1, pp. 5–48, marzo de 1991, DOI 10.1145/103162.103163. No sostiene ninguna afirmación del texto.",
       },
       {
         id: "gao-1992",
@@ -103,12 +131,13 @@ export default defineContent(
           es: "Fechado en París el 19 de julio de 1996. El enlace lleva a una copia del texto.",
           en: "Dated Paris, 19 July 1996. The link leads to a copy of the text.",
         },
-        editorialNote: "Sustituir el enlace por una copia de la ESA si se encuentra.",
+        editorialNote:
+          "La ESA tiene una página oficial del informe (sci.esa.int, «Ariane 501 - Report by Board of Inquiry», 20 de julio de 1996) y la nota de prensa n.º 33-1996, pero solo resumen y enlazan a una dirección antigua. El texto completo verificado está en la copia enlazada (Universidad de Minnesota); se mantiene.",
       },
     ],
     translations: {
       es: {
-        status: "review",
+        status: "published",
         updatedAt: "2026-10-27",
         slug: "coma-flotante",
         title: "¿Por qué 0,1 + 0,2 no da 0,3?",
@@ -116,7 +145,7 @@ export default defineContent(
         description:
           "Un resultado que parece un error y no lo es: cómo guardan los ordenadores los números decimales, qué es la coma flotante y qué pasó cuando nadie tuvo en cuenta sus límites.",
         editorialNote:
-          "En revisión desde el 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Pendiente: confirmar la cita oficial del premio Turing de Kahan, comprobar la referencia de Goldberg (no sostiene ninguna afirmación) y buscar una copia del informe Lions en la web de la ESA.",
+          "Publicada el 2026-10-27, tras pasar por revisión; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Auditoría del 2026-10-27 (docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md): resueltos el premio de Kahan (dos fuentes independientes), la referencia de Goldberg y la búsqueda del informe Lions en la ESA. Sin pendientes que impidan publicar; la cita oficial de la ACM no se ha podido leer por bloqueo de acceso.",
         chapters: [
           {
             id: "un-resultado-raro",
@@ -214,7 +243,7 @@ export default defineContent(
                 tone: "fact",
                 title: "Un estándar para todos",
                 text: "IEEE 754 se publicó en 1985 y se revisó en 2008, cuando se añadió la media precisión, y en 2019. William Kahan, su principal impulsor, recibió el premio Turing en 1989.",
-                sourceIds: ["higham-2020", "acm-kahan"],
+                sourceIds: ["higham-2020", "acm-kahan", "na-digest-1989"],
               },
             ],
           },
@@ -264,7 +293,7 @@ export default defineContent(
                     date: "1989",
                     title: "Premio Turing para William Kahan",
                     text: "Se reconoce su trabajo en la aritmética en coma flotante y en el estándar.",
-                    sourceIds: ["acm-kahan"],
+                    sourceIds: ["acm-kahan", "na-digest-1989", "berkeley-kahan"],
                   },
                   {
                     id: "patriot",
@@ -386,7 +415,7 @@ export default defineContent(
         ],
       },
       en: {
-        status: "review",
+        status: "published",
         updatedAt: "2026-10-27",
         slug: "floating-point",
         title: "Why doesn't 0.1 + 0.2 equal 0.3?",
@@ -394,7 +423,7 @@ export default defineContent(
         description:
           "A result that looks like a bug and isn't: how computers store decimal numbers, what floating point is and what happened when nobody accounted for its limits.",
         editorialNote:
-          "In review since 2026-10-27; claims were checked against online sources while writing. Same pending checks as the Spanish version.",
+          "Published on 2026-10-27, after review; claims were checked against online sources while writing. Audited on 2026-10-27, as the Spanish version: nothing pending blocks publication.",
         chapters: [
           {
             id: "a-strange-result",
@@ -490,7 +519,7 @@ export default defineContent(
                 tone: "fact",
                 title: "One standard for everyone",
                 text: "IEEE 754 was published in 1985 and revised in 2008, when half precision was added, and in 2019. William Kahan, its main driving force, received the Turing Award in 1989.",
-                sourceIds: ["higham-2020", "acm-kahan"],
+                sourceIds: ["higham-2020", "acm-kahan", "na-digest-1989"],
               },
             ],
           },
@@ -540,7 +569,7 @@ export default defineContent(
                     date: "1989",
                     title: "Turing Award for William Kahan",
                     text: "His work on floating-point arithmetic and the standard is recognised.",
-                    sourceIds: ["acm-kahan"],
+                    sourceIds: ["acm-kahan", "na-digest-1989", "berkeley-kahan"],
                   },
                   {
                     id: "patriot",

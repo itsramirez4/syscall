@@ -100,6 +100,9 @@ const PUBLISHED_STORIES = [
   "/nexora/clave-publica",
   "/nexora/problemas-imposibles",
   "/nexora/puede-pensar-una-maquina",
+  "/nexora/coma-flotante",
+  "/nexora/cuanto-pesa-un-mensaje",
+  "/nexora/llamadas-al-sistema",
   "/en/nexora/first-computer",
   "/en/nexora/who-invented-the-internet",
   "/en/nexora/ada-lovelace-first-programmer",
@@ -107,16 +110,13 @@ const PUBLISHED_STORIES = [
   "/en/nexora/public-key-cryptography",
   "/en/nexora/unsolvable-problems",
   "/en/nexora/can-machines-think",
-];
-
-const DRAFT_STORIES = [
-  "/nexora/coma-flotante",
   "/en/nexora/floating-point",
-  "/nexora/cuanto-pesa-un-mensaje",
   "/en/nexora/how-much-does-a-message-weigh",
-  "/nexora/llamadas-al-sistema",
   "/en/nexora/system-calls",
 ];
+
+/** None right now: every registered story is published. Unpublished story URLs go here. */
+const DRAFT_STORIES: string[] = [];
 
 test("published stories are public; drafts are not", async ({ page, request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();

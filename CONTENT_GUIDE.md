@@ -86,11 +86,9 @@ Las tres historias (`primer-computador`, `quien-invento-internet` y `ada-lovelac
 
 Las otras cuatro (`por-que-binario`, `clave-publica`, `problemas-indecidibles` y `puede-pensar-una-maquina`) están en **`published`** desde el 2026-10-27, en los dos idiomas, tras verificarlas con fuentes en línea (`docs/editorial/2026-10-27-auditoria-problemas-indecidibles.md` y `docs/editorial/2026-10-27-auditoria-pendientes.md`). Igual que con las tres primeras, quedan comprobaciones con el libro en mano, anotadas en sus `editorialNote`.
 
-`coma-flotante` («¿Por qué 0,1 + 0,2 no da 0,3?») está en **`review`** en los dos idiomas desde el 2026-10-27; las fuentes se verificaron en línea al escribirla. Los pendientes están en su `editorialNote`.
+`coma-flotante` («¿Por qué 0,1 + 0,2 no da 0,3?»), `cuanto-pesa-un-mensaje` («¿Cuánto pesa un mensaje?») y `llamadas-al-sistema` («¿Qué pasa cuando un programa le pide algo al sistema?») están en **`published`** desde el 2026-10-27, en los dos idiomas, tras la auditoría de ese día (`docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md`). En `cuanto-pesa-un-mensaje` quedan dos comprobaciones con la revista en mano: el perfil de Huffman de Stix (1991) y la paginación de las citas de Shannon. Están anotadas en su `editorialNote`.
 
-`cuanto-pesa-un-mensaje` («¿Cuánto pesa un mensaje?», categoría `ciencia`) está en **`draft`** en los dos idiomas desde el 2026-10-27. Las fuentes se verificaron en línea al escribirla, y los pendientes están en su `editorialNote` y en los de sus fuentes. El principal es leer el perfil de Huffman de Stix (1991) en el original, porque solo se ha consultado en una reproducción.
-
-`llamadas-al-sistema` («¿Qué pasa cuando un programa le pide algo al sistema?», categoría `sistemas-operativos`) está en **`draft`** en los dos idiomas desde el 2026-10-27. Las fuentes se verificaron en línea al escribirla. El principal pendiente es leer completo el artículo de CTSS de 1962, del que solo se han consultado los extractos que reproduce la IEEE Computer Society.
+Ahora todas las historias registradas están publicadas.
 
 Hay dos contenidos que caducan y conviene revisar en cada actualización: el estado de BB(6) en `problemas-indecidibles` y el capítulo «Hoy» de `puede-pensar-una-maquina`.
 
