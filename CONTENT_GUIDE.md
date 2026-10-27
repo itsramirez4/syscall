@@ -86,7 +86,7 @@ Las tres historias (`primer-computador`, `quien-invento-internet` y `ada-lovelac
 
 Las otras cuatro (`por-que-binario`, `clave-publica`, `problemas-indecidibles` y `puede-pensar-una-maquina`) están en **`published`** desde el 2026-10-27, en los dos idiomas, tras verificarlas con fuentes en línea (`docs/editorial/2026-10-27-auditoria-problemas-indecidibles.md` y `docs/editorial/2026-10-27-auditoria-pendientes.md`). Igual que con las tres primeras, quedan comprobaciones con el libro en mano, anotadas en sus `editorialNote`.
 
-`coma-flotante` («¿Por qué 0,1 + 0,2 no da 0,3?»), `cuanto-pesa-un-mensaje` («¿Cuánto pesa un mensaje?») y `llamadas-al-sistema` («¿Qué pasa cuando un programa le pide algo al sistema?») están en **`published`** desde el 2026-10-27, en los dos idiomas, tras la auditoría de ese día (`docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md`). En `cuanto-pesa-un-mensaje` quedan dos comprobaciones con la revista en mano: el perfil de Huffman de Stix (1991) y la paginación de las citas de Shannon. Están anotadas en su `editorialNote`.
+`coma-flotante` («¿Por qué 0,1 + 0,2 no da 0,3?»), `cuanto-pesa-un-mensaje` («¿Cuánto pesa un mensaje?») y `llamadas-al-sistema` («¿Qué pasa cuando un programa le pide algo al sistema?») están en **`published`** desde el 2026-10-27, en los dos idiomas, tras la auditoría de ese día (`docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md`). En `cuanto-pesa-un-mensaje`, el artículo de Stix (1991) sobre Huffman es de pago y se ha leído en una reproducción literal; está anotado en su `editorialNote`.
 
 Ahora todas las historias registradas están publicadas.
 

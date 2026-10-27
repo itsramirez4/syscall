@@ -56,3 +56,14 @@ Sin pendientes que impidan publicar.
 ## Publicación
 
 Tras esta auditoría, las tres historias pasaron a `published` el mismo día, en español y en inglés. Los dos pendientes de `cuanto-pesa-un-mensaje` siguen anotados en su `editorialNote`.
+
+## Revisión de los dos pendientes de `cuanto-pesa-un-mensaje`
+
+Se revisaron después de publicar.
+
+| Pendiente | Resultado | Fuente |
+| --- | --- | --- |
+| Artículo de Stix (1991) | **Corregido.** El título no es «Profile: David A. Huffman», como lo cita Pivkina («Profile» es el nombre de la sección), sino «Encoding the "Neatness" of Ones and Zeroes», y ocupa las pp. 54–58, no «54 y 58». Se añade el DOI. El texto es de pago y no se ha podido leer: las citas siguen procediendo de la reproducción literal de Pivkina, que coincide con el resumen de Moffat | Crossref, 10.1038/scientificamerican0991-54; ficha de scientificamerican.com |
+| Paginación de las citas de Shannon | **Resuelto**, en el escaneo original de julio de 1948. La página *n* del PDF es la página 378 + *n* de la revista, comprobado en las cabeceras. Problema fundamental, aspectos semánticos y notas de Nyquist y Hartley: p. 379. «Bit» y Tukey: p. 380. Redundancia del 50 %: pp. 398–399. Crucigramas: p. 399. Método de Fano: p. 403. Ejemplo A, B, C, D: pp. 404–405. Redundancia contra el ruido: p. 414 | archive.org, bstj27-3-379 |
+
+El texto de la historia no cambia: solo la referencia de Stix y las notas editoriales.

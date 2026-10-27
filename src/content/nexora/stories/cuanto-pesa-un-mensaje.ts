@@ -28,7 +28,7 @@ export default defineContent(
           en: "Published in two parts, in July and October 1948. The link leads to a reprint with corrections.",
         },
         editorialNote:
-          "Crossref (2026-10-27): primera parte en el vol. 27, n.º 3, pp. 379–423, julio de 1948, DOI 10.1002/j.1538-7305.1948.tb01338.x. Leído el 2026-10-27 en la reedición enlazada. Introducción (p. 1): el problema fundamental, los aspectos semánticos «irrelevant to the engineering problem», el «bit» sugerido por J. W. Tukey, Nyquist (nota 1) y Hartley (nota 2). Apartado 7 (p. 14): redundancia del inglés «roughly 50%» y los crucigramas. Teorema 9 y p. 17: el método de Fano (nota 9). Apartado 10: el ejemplo A, B, C, D con 7/4 bits. P. 24: la redundancia ayuda contra el ruido. Pendiente: paginación en la revista original.",
+          "Crossref (2026-10-27): primera parte en el vol. 27, n.º 3, pp. 379–423, julio de 1948, DOI 10.1002/j.1538-7305.1948.tb01338.x. Leído el 2026-10-27 en la reedición enlazada. Introducción (p. 1): el problema fundamental, los aspectos semánticos «irrelevant to the engineering problem», el «bit» sugerido por J. W. Tukey, Nyquist (nota 1) y Hartley (nota 2). Apartado 7 (p. 14): redundancia del inglés «roughly 50%» y los crucigramas. Teorema 9 y p. 17: el método de Fano (nota 9). Apartado 10: el ejemplo A, B, C, D con 7/4 bits. P. 24: la redundancia ayuda contra el ruido. Paginación en la revista, comprobada el 2026-10-27 en el escaneo de archive.org (bstj27-3-379; cada página del PDF n es la página 378 + n, verificado en las cabeceras): problema fundamental, aspectos semánticos y notas de Nyquist y Hartley, p. 379; «bit» y Tukey, y el relé, p. 380; redundancia del 50 %, pp. 398–399; crucigramas, p. 399; método de Fano y nota 9, p. 403; ejemplo A, B, C, D, pp. 404–405; la redundancia contra el ruido, p. 414.",
       },
       {
         id: "shannon-1951",
@@ -136,19 +136,20 @@ export default defineContent(
       {
         id: "stix-1991",
         kind: "article",
-        title: "Profile: David A. Huffman",
+        title: "Encoding the “Neatness” of Ones and Zeroes",
         author: "Gary Stix",
         publisher: {
-          es: "Scientific American, vol. 265, n.º 3, pp. 54 y 58",
-          en: "Scientific American, vol. 265, no. 3, pp. 54 and 58",
+          es: "Scientific American, vol. 265, n.º 3, pp. 54–58",
+          en: "Scientific American, vol. 265, no. 3, pp. 54–58",
         },
         year: 1991,
+        url: "https://doi.org/10.1038/scientificamerican0991-54",
         note: {
-          es: "Septiembre de 1991. Es la fuente de la anécdota del trabajo de clase, contada por el propio Huffman.",
-          en: "September 1991. It is the source of the term-paper anecdote, told by Huffman himself.",
+          es: "Septiembre de 1991, en la sección «Profile». Es la fuente de la anécdota del trabajo de clase, contada por el propio Huffman. El original es de pago.",
+          en: "September 1991, in the “Profile” section. It is the source of the term-paper anecdote, told by Huffman himself. The original is paywalled.",
         },
         editorialNote:
-          "Texto leído en la reproducción literal de Pivkina (NMSU), no en el original. Otra fuente lo titula «Profile: Information Theorist David A. Huffman»: comprobar el título en la revista.",
+          "Corregido el 2026-10-27: el título no es «Profile: David A. Huffman» (así lo cita Pivkina; «Profile» es la sección) sino «Encoding the \"Neatness\" of Ones and Zeroes», y las páginas son 54–58, no «54 y 58». Comprobado en Crossref (DOI 10.1038/scientificamerican0991-54) y en la ficha de scientificamerican.com (Gary Stix, 1 de septiembre de 1991). El texto del original es de pago (isAccessibleForFree: false) y no se ha podido leer: las citas proceden de la reproducción literal de Pivkina, que coincide con el resumen de Moffat.",
       },
       {
         id: "pivkina",
@@ -230,7 +231,7 @@ export default defineContent(
         description:
           "Cómo midió Claude Shannon la información en bits, cómo un estudiante encontró en 1951 el código más corto posible y por qué ningún programa puede comprimirlo todo.",
         editorialNote:
-          "Publicada el 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Auditoría del 2026-10-27 (docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md): resueltos la bibliografía de Nyquist, Hartley, Huffman y Moffat (Crossref), la nota original de la UCSC y la entropía del español (Guerrero, 2012). Pendiente con el original en mano: el perfil de Stix (1991), del que solo se ha leído una reproducción, y su título exacto; y la paginación en la revista de las citas de Shannon. Las citas de Shannon y Huffman son traducciones propias.",
+          "Publicada el 2026-10-27; las afirmaciones se verificaron con fuentes en línea al escribir la historia. Auditoría del 2026-10-27 (docs/editorial/2026-10-27-auditoria-historias-sin-publicar.md): resueltos la bibliografía de Nyquist, Hartley, Huffman y Moffat (Crossref), la nota original de la UCSC y la entropía del español (Guerrero, 2012). Revisión del 2026-10-27: corregidos el título y las páginas del artículo de Stix (1991), y comprobada en el escaneo original la paginación de las citas de Shannon. Queda una limitación que no impide publicar: el texto de Stix es de pago y se ha leído en una reproducción literal. Las citas de Shannon y Huffman son traducciones propias.",
         chapters: [
           {
             id: "lo-que-pesa-un-mensaje",
