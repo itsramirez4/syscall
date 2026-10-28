@@ -37,12 +37,15 @@
 }
 
 .summaryCount {
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-accent);
 }
 
 .summaryTitle {
+  /* A flex item does not shrink below its content unless min-width is 0. */
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

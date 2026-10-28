@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { BitsBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import styles from "./BitExplorer.module.css";
 import { parseBits, placeValues, sumExpression } from "./bits";
+import { Choices, Intro, NoScriptNotice } from "./Interactive";
 
 export type BitsLabels = {
   legend: string;
@@ -17,8 +19,6 @@ export type BitsLabels = {
   noScript: string;
 };
 
-const subscribe = () => () => {};
-
 /**
  * A row of bits the reader switches on and off to see the number they make.
  *
@@ -28,7 +28,7 @@ const subscribe = () => () => {};
  * hydrated, so without JavaScript nothing looks interactive.
  */
 export function BitExplorer({ block, labels }: { block: BitsBlock; labels: BitsLabels }) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const [bits, setBits] = useState(() => parseBits(block.initial));
   const shown = hydrated ? bits : parseBits(block.initial);
   const places = placeValues(block.width);
@@ -39,12 +39,8 @@ export function BitExplorer({ block, labels }: { block: BitsBlock; labels: BitsL
 
   return (
     <div className={styles.bits}>
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       <div className={styles.panel} role="group" aria-label={labels.legend}>
         <ol className={styles.row} style={{ "--bits": block.width } as CSSProperties}>
@@ -87,16 +83,15 @@ export function BitExplorer({ block, labels }: { block: BitsBlock; labels: BitsL
       <p className={styles.range}>{format(labels.range, { width: block.width, count, max: count - 1 })}</p>
 
       {hydrated && block.presets && block.presets.length > 0 ? (
-        <div className={styles.presets} role="group" aria-label={labels.presets}>
-          <span className={styles.presetsLabel} aria-hidden="true">
-            {labels.presets}
-          </span>
-          {block.presets.map((preset) => (
-            <button key={preset.label} type="button" className={styles.preset} onClick={() => setBits(parseBits(preset.bits))}>
-              {preset.label}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={labels.presets}
+          items={block.presets.map((preset) => ({
+            key: preset.label,
+            label: preset.label,
+            pressed: shown.map((on) => (on ? "1" : "0")).join("") === preset.bits,
+            onClick: () => setBits(parseBits(preset.bits)),
+          }))}
+        />
       ) : null}
     </div>
   );

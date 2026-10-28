@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { TuringMachineBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import styles from "./TuringMachine.module.css";
 import { BLANK, initialConfiguration, ruleFor, run, step, symbolAt, tapeText, tapeWindow } from "./turing";
+import { Choices, interactive, Intro, NoScriptNotice } from "./Interactive";
 
 export type TuringLabels = {
   rules: string;
@@ -30,7 +32,6 @@ export type TuringLabels = {
   noScript: string;
 };
 
-const subscribe = () => () => {};
 const arrows = { L: "←", R: "→", N: "·" } as const;
 /** Odd, so the head sits in the middle cell; small enough for a phone. */
 const WINDOW = 11;
@@ -45,7 +46,7 @@ const TICK_MS = 350;
  * outcome for the first input. The controls appear once React has hydrated.
  */
 export function TuringMachine({ block, labels }: { block: TuringMachineBlock; labels: TuringLabels }) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const [inputIndex, setInputIndex] = useState(0);
   const [configuration, setConfiguration] = useState(() => initialConfiguration(block.inputs[0].tape, block.start));
   const [running, setRunning] = useState(false);
@@ -94,12 +95,8 @@ export function TuringMachine({ block, labels }: { block: TuringMachineBlock; la
 
   return (
     <div className={styles.machine}>
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       <div className={styles.panel}>
         <p className={styles.tapeLabel}>{labels.tape}</p>
@@ -136,7 +133,7 @@ export function TuringMachine({ block, labels }: { block: TuringMachineBlock; la
           <div className={styles.controls}>
             <button
               type="button"
-              className={styles.button}
+              className={interactive.button}
               disabled={stopped || isRunning}
               onClick={() => setConfiguration((current) => step(block.rules, current) ?? current)}
             >
@@ -144,14 +141,14 @@ export function TuringMachine({ block, labels }: { block: TuringMachineBlock; la
             </button>
             <button
               type="button"
-              className={styles.button}
+              className={interactive.button}
               data-primary
               disabled={stopped}
               onClick={() => setRunning(!isRunning)}
             >
               {isRunning ? labels.pause : labels.run}
             </button>
-            <button type="button" className={styles.button} onClick={() => load(inputIndex)}>
+            <button type="button" className={interactive.button} onClick={() => load(inputIndex)}>
               {labels.reset}
             </button>
           </div>
@@ -159,25 +156,18 @@ export function TuringMachine({ block, labels }: { block: TuringMachineBlock; la
       </div>
 
       {hydrated && block.inputs.length > 1 ? (
-        <div className={styles.inputs} role="group" aria-label={labels.input}>
-          <span className={styles.inputsLabel} aria-hidden="true">
-            {labels.input}
-          </span>
-          {block.inputs.map((input, index) => (
-            <button
-              key={`${index}-${input.tape}`}
-              type="button"
-              className={styles.input}
-              aria-pressed={index === inputIndex}
-              onClick={() => load(index)}
-            >
-              {input.label ?? input.tape}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={labels.input}
+          items={block.inputs.map((input, index) => ({
+            key: `${index}-${input.tape}`,
+            label: input.label ?? input.tape,
+            pressed: index === inputIndex,
+            onClick: () => load(index),
+          }))}
+        />
       ) : null}
 
-      <div className={styles.rulesWrap}>
+      <div className={`${interactive.scroll} ${styles.rulesWrap}`}>
       <table className={styles.rules}>
         <caption>{block.title ?? labels.rules}</caption>
         <thead>

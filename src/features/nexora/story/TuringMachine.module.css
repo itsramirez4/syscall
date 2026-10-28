@@ -3,17 +3,6 @@
   gap: var(--space-4);
 }
 
-.intro {
-  font-size: var(--text-md);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
-}
-
-.noScript {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 .panel {
   display: grid;
   gap: var(--space-3);
@@ -88,78 +77,8 @@
   gap: var(--space-2);
 }
 
-.button {
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.button[data-primary] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-}
-
-.button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.button:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.inputs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-}
-
-.inputsLabel {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-.input {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.input[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.input:hover {
-  border-color: var(--color-accent);
-}
-
-.input:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
+/* Scrolling comes from interactive.scroll (Interactive.module.css). */
 .rulesWrap {
-  overflow-x: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import { format } from "@/lib/i18n/format";
 import styles from "./FilteredList.module.css";
 
@@ -25,15 +26,13 @@ type FilteredListProps = {
   listClassName?: string;
 };
 
-const subscribe = () => () => {};
-
 /**
  * Client-side faceted filtering over server-rendered items.
  * Without JavaScript every item is listed and the filter bar is not shown,
  * so there are never buttons that do nothing.
  */
 export function FilteredList({ groups, items, labels, listClassName }: FilteredListProps) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const [active, setActive] = useState<Record<string, string | null>>({});
   const usefulGroups = groups.filter((group) => group.options.length > 1);
 

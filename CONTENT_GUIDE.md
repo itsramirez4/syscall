@@ -58,8 +58,8 @@ El tiempo de lectura se calcula automáticamente (unas 200 palabras por minuto) 
 Para crear un bloque narrativo nuevo:
 
 1. Añadir su esquema a `storyBlockSchema`.
-2. Crear el componente en `src/features/nexora/story/`.
-3. Añadir su `case` en `StoryBlocks.tsx`.
+2. Crear el componente en `src/features/nexora/story/`, con la lógica en una función pura aparte (en el mismo directorio o en `src/lib/math/`) y con las piezas compartidas de `Interactive.tsx` (`useHydrated`, `NoScriptNotice`, `Intro`, `Choices`, `interactive.button` e `interactive.scroll` para las tablas anchas). Ver «Mejora progresiva» en [ARCHITECTURE.md](ARCHITECTURE.md).
+3. Añadir su `case` en `StoryBlocks.tsx`, sus textos de interfaz en cada diccionario y pruebas unitarias y E2E (con y sin JavaScript, en móvil y en inglés).
 
 ## Notas de las fuentes
 

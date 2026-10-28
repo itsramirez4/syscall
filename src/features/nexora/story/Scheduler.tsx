@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { SchedulerBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import styles from "./Scheduler.module.css";
 import { schedule, type ProcessState, type SchedulerEvent } from "./scheduling";
+import { Choices, interactive, Intro, NoScriptNotice } from "./Interactive";
 
 export type SchedulerLabels = {
   quantum: string;
@@ -30,7 +32,6 @@ export type SchedulerLabels = {
   noScript: string;
 };
 
-const subscribe = () => () => {};
 const glyphs: Record<ProcessState, string> = { user: "▮", kernel: "K", ready: "·", blocked: "~", done: "" };
 const legendOrder: ProcessState[] = ["user", "kernel", "ready", "blocked"];
 
@@ -44,7 +45,7 @@ const legendOrder: ProcessState[] = ["user", "kernel", "ready", "blocked"];
  * summary; the buttons appear once React has hydrated.
  */
 export function Scheduler({ block, labels }: { block: SchedulerBlock; labels: SchedulerLabels }) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const [quantum, setQuantum] = useState(block.quanta[0]);
   /** Ticks shown; null shows the whole schedule. */
   const [shownTicks, setShownTicks] = useState<number | null>(null);
@@ -67,34 +68,23 @@ export function Scheduler({ block, labels }: { block: SchedulerBlock; labels: Sc
 
   return (
     <div className={styles.scheduler}>
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       {hydrated && block.quanta.length > 1 ? (
-        <div className={styles.quanta} role="group" aria-label={labels.quantum}>
-          <span className={styles.quantaLabel} aria-hidden="true">
-            {labels.quantum}
-          </span>
-          {block.quanta.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={styles.quantumButton}
-              aria-pressed={value === q}
-              onClick={() => pick(value)}
-            >
-              {quantumText(value)}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={labels.quantum}
+          items={block.quanta.map((value) => ({
+            key: String(value),
+            label: quantumText(value),
+            pressed: value === q,
+            onClick: () => pick(value),
+          }))}
+        />
       ) : null}
 
       <div className={styles.panel}>
-        <div className={styles.chartWrap}>
+        <div className={interactive.scroll}>
           <table className={styles.chart}>
             <caption>{block.title ?? labels.chart}</caption>
             <thead>
@@ -179,12 +169,12 @@ export function Scheduler({ block, labels }: { block: SchedulerBlock; labels: Sc
 
         {hydrated ? (
           <div className={styles.controls}>
-            <button type="button" className={styles.button} onClick={() => setShownTicks(1)} disabled={shown === 1}>
+            <button type="button" className={interactive.button} onClick={() => setShownTicks(1)} disabled={shown === 1}>
               {labels.first}
             </button>
             <button
               type="button"
-              className={styles.button}
+              className={interactive.button}
               disabled={shown <= 1}
               onClick={() => setShownTicks(Math.max(1, shown - 1))}
             >
@@ -192,14 +182,14 @@ export function Scheduler({ block, labels }: { block: SchedulerBlock; labels: Sc
             </button>
             <button
               type="button"
-              className={styles.button}
+              className={interactive.button}
               data-primary
               disabled={!stepping || shown >= total}
               onClick={() => setShownTicks(shown + 1)}
             >
               {labels.next}
             </button>
-            <button type="button" className={styles.button} disabled={!stepping} onClick={() => setShownTicks(null)}>
+            <button type="button" className={interactive.button} disabled={!stepping} onClick={() => setShownTicks(null)}>
               {labels.all}
             </button>
           </div>

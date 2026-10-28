@@ -55,9 +55,9 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 ## Renderizado
 
 - Todas las páginas se **generan estáticamente** (`generateStaticParams`) a partir del contenido visible.
-- **Cache Components está desactivado** (`cacheComponents: false`). Con él, `generateStaticParams` no admite listas vacías, y los catálogos pueden estar vacíos legítimamente: en producción no hay historias publicadas todavía. Para un sitio de contenido basado en archivos no aporta ventajas. Reevaluarlo cuando Next.js lo haga obligatorio.
+- **Cache Components está desactivado** (`cacheComponents: false`). Con él, `generateStaticParams` no admite listas vacías, y los catálogos pueden estar vacíos legítimamente: hoy lo están Vídeos, Clases y Recursos, que no tienen nada publicado. Para un sitio de contenido basado en archivos no aporta ventajas. Reevaluarlo cuando Next.js lo haga obligatorio.
 - Un slug desconocido llama a `notFound()` y muestra la 404 localizada (`app/[locale]/not-found.tsx`, que lee el idioma con `next/root-params`).
-- Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, `DefinitionExplorer` y la página de error.
+- Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, los siete bloques interactivos de las historias (`DefinitionExplorer`, `BitExplorer`, `KeyExchange`, `TuringMachine`, `FloatBits`, `Huffman` y `Scheduler`) y la página de error.
 - **A los componentes cliente se les pasan solo las propiedades que necesitan.** Todo lo que reciben se serializa en el payload que se entrega al navegador. Por ejemplo, `ChapterNav` recibe `{ id, title }` y no los capítulos completos, y `MainNav` recibe tres etiquetas y no el bloque `common` entero del diccionario.
 
 ## Contenido y visibilidad
@@ -73,7 +73,10 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - Revelado al hacer scroll: clase `.reveal` con `animation-timeline: view()`, solo CSS. Si el navegador no lo soporta o el usuario prefiere movimiento reducido, el contenido se muestra sin animar. Nunca se oculta contenido que dependa de JavaScript.
 - La barra de progreso de lectura y el cambio de la cabecera al hacer scroll usan `animation-timeline: scroll()`.
 - El capítulo activo se detecta con `IntersectionObserver` (sin *listeners* de scroll). Los capítulos son anclas normales.
-- El explorador interactivo usa checkboxes nativos y siempre incluye una tabla estática equivalente. Sigue el mismo patrón de mejora progresiva que `FilteredList` (`useSyncExternalStore`). Antes de la hidratación, o sin JavaScript, muestra los criterios como una lista sin controles, el resultado exigiendo todos los criterios, un aviso `<noscript>` y la tabla completa. Las casillas aparecen tras la hidratación, sin cambio de maquetación apreciable: CLS medido de 0,0005 en escritorio y 0,0012 en móvil. Los dos estados usan `evaluateMachine`, así que los veredictos tienen una única fuente.
+- **Mejora progresiva en los bloques interactivos.** Todos siguen el mismo patrón que `FilteredList`. `useHydrated()` (`components/hooks/useHydrated.ts`, basado en `useSyncExternalStore`) vale `false` en el servidor y en el primer render del cliente, así que el HTML del servidor y la hidratación siempre coinciden. Antes de hidratar, o sin JavaScript, cada bloque muestra un estado estático completo (el primer ejemplo con su resultado) y un aviso `<noscript>`. Los controles aparecen tras la hidratación. Los dos estados usan la misma función pura (`evaluateMachine`, `huffmanCode`, `schedule`…), así que el resultado tiene una única fuente.
+- **Piezas compartidas** (`features/nexora/story/Interactive.tsx` y `Interactive.module.css`): `NoScriptNotice`, `Intro`, `Choices` (fila de botones-píldora para cargar ejemplos o ajustes, con `aria-pressed`) y las clases `interactive.button` e `interactive.scroll`. Un bloque nuevo debe usarlas en lugar de copiar estilos.
+- **Tablas anchas en móvil.** Van dentro de `interactive.scroll`, que desplaza la tabla en su propia región y lleva `position: relative`: sin ella, las etiquetas `.visually-hidden` (posicionadas en absoluto) se escapan del recorte y ensanchan la página. La columna de la historia usa `minmax(0, 1fr)` también en móvil. Una prueba E2E recorre todas las historias del sitemap a 412 y 320 px y falla si alguna desborda.
+- El explorador de definiciones usa checkboxes nativos y siempre incluye una tabla estática equivalente. Sus casillas aparecen sin cambio de maquetación apreciable: CLS medido de 0,0005 en escritorio y 0,0012 en móvil.
 - `prefers-reduced-motion` anula duraciones y animaciones globalmente (`globals.css` y `tokens.css`).
 
 ## Seguridad y privacidad

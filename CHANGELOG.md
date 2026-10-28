@@ -12,6 +12,13 @@ Seguridad editorial, validación y accesibilidad (fase técnica 1). No cambia ni
 - Payload del cliente: `ChapterNav` y `MainNav` reciben solo los datos que usan.
 - Pruebas: 25 unitarias y 8 E2E nuevas (de 25 a 50 unitarias y de 39 a 47 E2E), incluidas las de vista previa en móvil y sin JavaScript.
 
+Revisión técnica de los bloques interactivos:
+
+- Corregido un desbordamiento horizontal en móvil: el resumen del índice de capítulos no se encogía con títulos largos y ensanchaba la página 38 px a 320 px (`/nexora/llamadas-al-sistema`). La columna de la historia usa ahora `minmax(0, 1fr)` también en móvil.
+- Nueva prueba E2E que recorre todas las historias del sitemap a 412 y 320 px y falla si alguna desborda.
+- Piezas compartidas para los bloques interactivos (`Interactive.tsx` y `Interactive.module.css`): `useHydrated`, `NoScriptNotice`, `Intro`, `Choices` y las clases `button` y `scroll`. Sustituyen el código y los estilos repetidos en los siete bloques y en `FilteredList` (unas 50 reglas CSS menos). Todas las tablas desplazables contienen ya sus etiquetas ocultas. Único cambio visible: los ejemplos del bloque de bits usan la letra monoespaciada y marcan el ejemplo activo, como los demás bloques.
+- `ARCHITECTURE.md` y `CONTENT_GUIDE.md` describen el patrón de mejora progresiva y las piezas compartidas; se corrige la lista de componentes cliente.
+
 Contenido:
 
 - `cuanto-pesa-un-mensaje`: se corrigen el título y las páginas del artículo de Stix (1991), que se citaba con el nombre de la sección («Profile»), y se comprueba en el escaneo original la paginación de las citas de Shannon.

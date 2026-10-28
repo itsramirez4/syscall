@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { DefinitionExplorerBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import styles from "./DefinitionExplorer.module.css";
 import { evaluateMachine, verdictFor, type Verdict } from "./explorer";
+import { interactive, Intro, NoScriptNotice } from "./Interactive";
 
 export type ExplorerLabels = {
   criteriaLegend: string;
@@ -21,8 +23,6 @@ export type ExplorerLabels = {
 
 const verdictIcons: Record<Verdict, string> = { yes: "●", partial: "◐", no: "○" };
 
-const subscribe = () => () => {};
-
 /**
  * Interactive "choose your definition" comparison built on native checkboxes.
  *
@@ -35,7 +35,7 @@ const subscribe = () => () => {};
  */
 export function DefinitionExplorer({ block, labels }: { block: DefinitionExplorerBlock; labels: ExplorerLabels }) {
   const allCriteria = block.criteria.map((criterion) => criterion.id);
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const [selected, setSelected] = useState<string[]>(allCriteria);
   const active = hydrated ? selected : allCriteria;
   const baseId = useId();
@@ -54,12 +54,8 @@ export function DefinitionExplorer({ block, labels }: { block: DefinitionExplore
     <div className={styles.explorer}>
       {/* First, so that without JavaScript the notice precedes the intro, which
           invites the reader to toggle criteria that are not available. */}
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       {hydrated ? (
         <fieldset className={styles.criteria}>
@@ -140,7 +136,7 @@ export function DefinitionExplorer({ block, labels }: { block: DefinitionExplore
         ))}
       </ul>
 
-      <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={labels.tableCaption}>
+      <div className={`${interactive.scroll} ${styles.tableWrap}`} tabIndex={0} role="region" aria-label={labels.tableCaption}>
         <table className={styles.table}>
           <caption>{labels.tableCaption}</caption>
           <thead>

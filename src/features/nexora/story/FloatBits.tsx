@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { FloatBitsBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import {
@@ -17,6 +18,7 @@ import {
   toHalfBits,
 } from "@/lib/math/half";
 import styles from "./FloatBits.module.css";
+import { Choices, Intro, NoScriptNotice } from "./Interactive";
 
 export type FloatLabels = {
   legend: string;
@@ -47,8 +49,6 @@ export type FloatLabels = {
   decimal: string;
 };
 
-const subscribe = () => () => {};
-
 /**
  * The 16 bits of a half-precision number: sign, exponent and fraction. The
  * reader loads a decimal and sees which value is really stored and how far it
@@ -59,7 +59,7 @@ const subscribe = () => () => {};
  * has hydrated.
  */
 export function FloatBits({ block, labels }: { block: FloatBitsBlock; labels: FloatLabels }) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const first = block.presets[0].value;
   const [state, setState] = useState<{ bits: number; target: string | null }>(() => ({
     bits: toHalfBits(Number(first)),
@@ -112,12 +112,8 @@ export function FloatBits({ block, labels }: { block: FloatBitsBlock; labels: Fl
 
   return (
     <div className={styles.float}>
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       <div className={styles.panel} role="group" aria-label={labels.legend}>
         <div className={styles.fields} aria-hidden="true">
@@ -175,22 +171,15 @@ export function FloatBits({ block, labels }: { block: FloatBitsBlock; labels: Fl
       </div>
 
       {hydrated && block.presets.length > 1 ? (
-        <div className={styles.presets} role="group" aria-label={labels.presets}>
-          <span className={styles.presetsLabel} aria-hidden="true">
-            {labels.presets}
-          </span>
-          {block.presets.map((preset) => (
-            <button
-              key={preset.value}
-              type="button"
-              className={styles.preset}
-              aria-pressed={target === preset.value}
-              onClick={() => setState({ bits: toHalfBits(Number(preset.value)), target: preset.value })}
-            >
-              {preset.label ?? formatInput(preset.value, separator)}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={labels.presets}
+          items={block.presets.map((preset) => ({
+            key: preset.value,
+            label: preset.label ?? formatInput(preset.value, separator),
+            pressed: target === preset.value,
+            onClick: () => setState({ bits: toHalfBits(Number(preset.value)), target: preset.value }),
+          }))}
+        />
       ) : null}
 
       {block.sum && sum ? (

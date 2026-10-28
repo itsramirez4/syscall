@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { KeyExchangeBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import { modPow } from "@/lib/math/modular";
 import styles from "./KeyExchange.module.css";
+import { Intro, NoScriptNotice } from "./Interactive";
 
 export type KeyExchangeLabels = {
   publicParams: string;
@@ -19,8 +21,6 @@ export type KeyExchangeLabels = {
 };
 
 type Side = { id: "alice" | "bob"; party: KeyExchangeBlock["alice"]; secret: number; sent: number; received: number };
-
-const subscribe = () => () => {};
 
 /** "5⁶ mod 23 = 8", with the exponent as a superscript. */
 function Power({ base, exponent, modulus, result }: { base: number; exponent: number; modulus: number; result: number }) {
@@ -43,7 +43,7 @@ function Power({ base, exponent, modulus, result }: { base: number; exponent: nu
  * is shown; the sliders appear once React has hydrated.
  */
 export function KeyExchange({ block, labels }: { block: KeyExchangeBlock; labels: KeyExchangeLabels }) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const [secrets, setSecrets] = useState({ alice: block.alice.secret, bob: block.bob.secret });
   const baseId = useId();
   const { prime: p, generator: g } = block;
@@ -52,7 +52,6 @@ export function KeyExchange({ block, labels }: { block: KeyExchangeBlock; labels
   const publicA = modPow(g, a, p);
   const publicB = modPow(g, b, p);
   const key = modPow(publicB, a, p);
-
 
   const renderParty = ({ id, party, secret, sent, received }: Side) => {
     const inputId = `${baseId}-${id}`;
@@ -98,12 +97,8 @@ export function KeyExchange({ block, labels }: { block: KeyExchangeBlock; labels
 
   return (
     <div className={styles.exchange}>
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       <p className={styles.params}>
         {labels.publicParams}: <strong>p = {p}</strong>, <strong>g = {g}</strong>

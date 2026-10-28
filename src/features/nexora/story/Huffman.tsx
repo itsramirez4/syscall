@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import type { HuffmanBlock } from "@/lib/content/schema";
 import { format } from "@/lib/i18n/format";
 import { characters, formatBits, huffmanCode, MAX_MESSAGE } from "@/lib/math/huffman";
 import styles from "./Huffman.module.css";
+import { Choices, interactive, Intro, NoScriptNotice } from "./Interactive";
 
 export type HuffmanLabels = {
   input: string;
@@ -31,7 +33,6 @@ export type HuffmanLabels = {
   decimal: string;
 };
 
-const subscribe = () => () => {};
 const SPACE = "␣";
 
 /**
@@ -44,7 +45,7 @@ const SPACE = "␣";
  * presets appear once React has hydrated.
  */
 export function Huffman({ block, labels }: { block: HuffmanBlock; labels: HuffmanLabels }) {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const first = block.presets[0].text;
   const [message, setMessage] = useState(first);
   const shown = hydrated ? message : first;
@@ -71,12 +72,8 @@ export function Huffman({ block, labels }: { block: HuffmanBlock; labels: Huffma
 
   return (
     <div className={styles.huffman}>
-      {hydrated ? null : (
-        <noscript>
-          <p className={styles.noScript}>{labels.noScript}</p>
-        </noscript>
-      )}
-      {block.intro ? <p className={styles.intro}>{block.intro}</p> : null}
+      <NoScriptNotice hydrated={hydrated} text={labels.noScript} />
+      <Intro text={block.intro} />
 
       <div className={styles.panel}>
         {hydrated ? (
@@ -143,26 +140,19 @@ export function Huffman({ block, labels }: { block: HuffmanBlock; labels: Huffma
       </div>
 
       {hydrated && block.presets.length > 1 ? (
-        <div className={styles.presets} role="group" aria-label={labels.presets}>
-          <span className={styles.presetsLabel} aria-hidden="true">
-            {labels.presets}
-          </span>
-          {block.presets.map((preset) => (
-            <button
-              key={preset.text}
-              type="button"
-              className={styles.preset}
-              aria-pressed={message === preset.text}
-              onClick={() => setMessage(preset.text)}
-            >
-              {preset.label ?? preset.text}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={labels.presets}
+          items={block.presets.map((preset) => ({
+            key: preset.text,
+            label: preset.label ?? preset.text,
+            pressed: message === preset.text,
+            onClick: () => setMessage(preset.text),
+          }))}
+        />
       ) : null}
 
       {empty ? null : (
-        <div className={styles.tableWrap}>
+        <div className={`${interactive.scroll} ${styles.tableWrap}`}>
           <table className={styles.table}>
             <caption>{block.title ?? labels.tableCaption}</caption>
             <thead>

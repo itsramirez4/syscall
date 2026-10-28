@@ -3,17 +3,6 @@
   gap: var(--space-4);
 }
 
-.intro {
-  font-size: var(--text-md);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
-}
-
-.noScript {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 .params {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
