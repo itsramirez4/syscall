@@ -12,6 +12,7 @@ export const siteConfig = {
   social: [
     { label: "YouTube", href: "https://www.youtube.com/@syscall.sc4" },
     { label: "Instagram", href: "https://www.instagram.com/_syscall_/" },
+    { label: "TikTok", href: "https://www.tiktok.com/@.syscall" },
   ] as ReadonlyArray<{ label: string; href: string }>,
 } as const;
 
