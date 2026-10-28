@@ -127,7 +127,7 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   transition:
-    opacity var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out),
     transform var(--duration-base) var(--ease-out);
 }
@@ -142,8 +142,13 @@
   border-style: dashed;
 }
 
+/* Recessed, not faded: opacity would drop the text below 4.5:1 contrast. */
 .machine[data-verdict="no"] {
-  opacity: 0.62;
+  background: var(--color-bg-alt);
+}
+
+.machine[data-verdict="no"] .machineName {
+  color: var(--color-text-muted);
 }
 
 .machineHead {

@@ -61,6 +61,7 @@ tests/unit, tests/e2e
 - [CONTENT_GUIDE.md](CONTENT_GUIDE.md) — cómo crear, validar y publicar contenido.
 - [I18N.md](I18N.md) — idiomas, URLs y traducciones.
 - [CHANGELOG.md](CHANGELOG.md)
+- [docs/](docs/) — auditorías editoriales (`docs/editorial/`) y técnicas (`docs/tecnica/`).
 
 ## Despliegue
 
@@ -72,11 +73,20 @@ El sitio necesita un servidor Node (o una plataforma compatible con Next.js, com
 
 Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW=true`: añade `noindex` a todas las páginas y `Disallow: /` en `robots.txt`. **No se ha realizado ningún despliegue todavía.**
 
+## Estado del contenido
+
+- **Nexora:** diez historias publicadas en español e inglés, con su feed Atom.
+- **Clases:** un curso de ejemplo (`redes`) en `draft`; el catálogo público está vacío.
+- **Vídeos:** sin contenido.
+- **Recursos:** cuatro en `review`, pendientes de aprobación; el catálogo público está vacío.
+
 ## Pendiente antes de publicar
 
-- Logotipo, mascota (perezoso pixel-art) y tipografías oficiales: no estaban en el repositorio. Se usa un logotipo provisional de solo texto (`src/components/brand/Wordmark.tsx`).
-- Verificar la historia piloto contra sus fuentes y pasarla a `published` (ver CONTENT_GUIDE.md).
-- Aprobar o retirar los recursos en estado `review`.
-- Páginas legales (aviso legal, privacidad) con los datos reales del titular.
+- Elegir el dominio y definir `NEXT_PUBLIC_SITE_URL`. Hasta entonces, las URL canónicas, el sitemap, el feed y las imágenes Open Graph apuntan a `http://localhost:3000`.
+- Elegir la plataforma de despliegue (ver «Despliegue»).
+- Páginas legales (aviso legal y privacidad) con los datos reales del titular.
+- Logotipo, mascota (perezoso pixel-art) y tipografías oficiales: no están en el repositorio. Se usa un logotipo provisional de solo texto (`src/components/brand/Wordmark.tsx`).
+- Aprobar o retirar los cuatro recursos en `review`.
 - URLs reales de redes sociales (`src/config/site.ts`), si las hay.
-- Traducción inglesa del contenido (la interfaz ya está traducida).
+- Comprobaciones de las historias con el libro en mano (páginas y ediciones), anotadas en el `editorialNote` de cada una y en `docs/editorial/`.
+- Repetir la auditoría de Lighthouse sobre el sitio desplegado y comparar con la local ([docs/tecnica/2026-10-28-auditoria-lighthouse.md](docs/tecnica/2026-10-28-auditoria-lighthouse.md)).

@@ -12,11 +12,16 @@
   background: var(--color-bg);
 }
 
-/* Field labels span the same 16 columns as the bits: 1 + 5 + 10. */
+/*
+ * Phones: the bits wrap into two rows of eight, so every button is at least
+ * 24px wide (WCAG 2.5.8), and the field labels become a legend; each bit's
+ * bottom border carries its field colour. From 30rem: one row of 16, with the
+ * labels spanning the same columns (1 + 5 + 10).
+ */
 .fields {
-  display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-  gap: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.05em;
@@ -48,11 +53,20 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (min-width: 30rem) {
+  .fields,
+  .row {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
 }
 
 .cell {
@@ -88,6 +102,22 @@ button.bit:focus-visible {
 .cell[data-on="true"] .bit {
   background: var(--color-accent-tint);
   color: var(--color-text);
+}
+
+.cell .bit {
+  border-bottom-width: 3px;
+}
+
+.cell[data-field="sign"] .bit {
+  border-bottom-color: var(--color-warning);
+}
+
+.cell[data-field="exponent"] .bit {
+  border-bottom-color: var(--color-accent);
+}
+
+.cell[data-field="fraction"] .bit {
+  border-bottom-color: var(--color-accent-soft);
 }
 
 .cell[data-field="sign"][data-on="true"] .bit {

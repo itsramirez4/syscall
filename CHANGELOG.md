@@ -12,6 +12,13 @@ Seguridad editorial, validación y accesibilidad (fase técnica 1). No cambia ni
 - Payload del cliente: `ChapterNav` y `MainNav` reciben solo los datos que usan.
 - Pruebas: 25 unitarias y 8 E2E nuevas (de 25 a 50 unitarias y de 39 a 47 E2E), incluidas las de vista previa en móvil y sin JavaScript.
 
+Auditoría de Lighthouse (local) y README:
+
+- Primera auditoría de Lighthouse sobre la compilación de producción en local, con doce páginas en móvil y dos en escritorio (`docs/tecnica/2026-10-28-auditoria-lighthouse.md`). Accesibilidad, buenas prácticas y SEO quedan en 100 en todas. El rendimiento en móvil queda pendiente de medir en producción.
+- Explorador de definiciones: las tarjetas que no cumplen ya no se atenúan con opacidad, que dejaba el texto en 2,63:1. Ahora se distinguen por el fondo y el color del título, con todos los textos por encima de 5:1.
+- Bloque `floatBits`: por debajo de 30rem, los 16 bits pasan a dos filas de 8, para que cada botón mida al menos 24 px (WCAG 2.5.8). Los nombres de los campos pasan a ser una leyenda y cada bit lleva el color de su campo en el borde inferior.
+- README: nueva sección con el estado del contenido y lista de pendientes al día. Se quitan la verificación de la historia piloto y la traducción inglesa, que ya están hechas.
+
 Feed de Nexora:
 
 - Feed Atom por idioma en `/feed.xml` y `/en/feed.xml`, con las historias publicadas de la más reciente a la más antigua (título, descripción, categoría y enlace). Nunca incluye borradores ni notas editoriales, tampoco en la vista previa.
