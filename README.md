@@ -79,7 +79,7 @@ Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW
 - **Clases:** un curso de ejemplo (`redes`) en `draft`; el catálogo público está vacío.
 - **Vídeos:** quince *shorts* del canal de YouTube, en español. Dos enlazan con historias de Nexora.
 - **Inglés:** solo Nexora (más la portada y «About»). Clases, Vídeos y Recursos no existen en inglés (ver [I18N.md](I18N.md)).
-- **Recursos:** cuatro en `review`, pendientes de aprobación; el catálogo público está vacío.
+- **Recursos:** diez documentos originales de las historias, en `review`, pendientes de aprobación. El catálogo público está vacío.
 
 ## Pendiente antes de publicar
 
@@ -87,6 +87,6 @@ Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW
 - Elegir la plataforma de despliegue (ver «Despliegue»).
 - Páginas legales (aviso legal y privacidad) con los datos reales del titular.
 - Logotipo, mascota (perezoso pixel-art) y tipografías oficiales: no están en el repositorio. Se usa un logotipo provisional de solo texto (`src/components/brand/Wordmark.tsx`).
-- Aprobar o retirar los cuatro recursos en `review`.
+- Aprobar los diez recursos en `review` ([auditoría](docs/editorial/2026-10-28-auditoria-documentos-originales.md)).
 - Comprobaciones de las historias con el libro en mano (páginas y ediciones), anotadas en el `editorialNote` de cada una y en `docs/editorial/`.
 - Repetir la auditoría de Lighthouse sobre el sitio desplegado y comparar con la local ([docs/tecnica/2026-10-28-auditoria-lighthouse.md](docs/tecnica/2026-10-28-auditoria-lighthouse.md)).

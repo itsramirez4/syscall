@@ -111,4 +111,7 @@ Se añaden en `src/content/recursos/index.ts`:
 
 - Un recurso solo aparece en los idiomas en los que tiene `description`.
 - `url` puede ser externa o un archivo de `/public` (por ejemplo, `/descargas/guia.pdf`).
-- Los cuatro recursos actuales (documentación oficial) están en `review` a la espera de aprobación editorial.
+- Recursos reúne los **documentos originales** en los que se basan las historias (tipo `original`), con una guía de lectura en español. Solo se añaden documentos que se pueden leer gratis en línea.
+- `relatedStoryId` enlaza el recurso con una historia: aparece al final de ella, en el bloque «Lee el original». La compilación falla si la historia no existe (lo mismo para los vídeos).
+- La descripción solo afirma lo que está verificado en las fuentes de la historia o en el propio documento.
+- Los diez recursos actuales están en `review` ([auditoría](docs/editorial/2026-10-28-auditoria-documentos-originales.md)).

@@ -135,6 +135,8 @@ const en: Dictionary = {
       backToCatalog: "Back to Nexora",
       updated: "Updated {date}",
       related: "Keep reading",
+      originals: "Read the original",
+      originalsLead: "The documents this story is based on, with a guide to reading them.",
     },
     callouts: {
       fact: "Documented fact",
@@ -357,6 +359,7 @@ const en: Dictionary = {
     license: "License: {license}",
     language: "Language: {language}",
     types: {
+      original: "Original document",
       guia: "Guide",
       referencia: "Reference",
       documentacion: "Documentation",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getResources, getVideos } from "@/lib/content/catalog";
+import { assertStoryLinksExist, getResources, getVideos } from "@/lib/content/catalog";
 import { getCourses, getLesson } from "@/lib/content/clases";
 import { assertRelatedStoriesExist, getRelatedStories, getStories, getStoryBySlug } from "@/lib/content/nexora";
 import { buildNexoraFeed, escapeXml, feedPath } from "@/lib/content/feed";
@@ -9,9 +9,11 @@ import {
   courseSchema,
   defineContent,
   storySchema,
+  type Resource,
   type Story,
   type Video,
 } from "@/lib/content/schema";
+import { resources } from "@/content/recursos";
 import { courses } from "@/content/clases";
 import { stories } from "@/content/nexora";
 import { isVisible } from "@/lib/content/visibility";
@@ -888,6 +890,33 @@ describe("related stories", () => {
     expect(() => assertRelatedStoriesExist([story("a", "hardware", { related: ["zz"] })])).toThrow(
       /«a» relaciona una historia que no existe: «zz»/,
     );
+  });
+
+  it("videos and resources can only link to registered stories", () => {
+    const resource: Resource = {
+      id: "doc",
+      status: "published",
+      type: "original",
+      category: "redes",
+      language: "en",
+      title: "Doc",
+      description: { es: "Desc" },
+      source: "Fuente",
+      url: "https://example.org/doc",
+      relatedStoryId: "zz",
+    };
+    expect(() => assertStoryLinksExist([], [resource], [story("a", "hardware")])).toThrow(
+      /«doc» enlaza una historia que no existe: «zz»/,
+    );
+    expect(() => assertStoryLinksExist([], [{ ...resource, relatedStoryId: "a" }], [story("a", "hardware")])).not.toThrow();
+  });
+
+  it("every resource links to a story and is described only in Spanish", () => {
+    const storyIds = new Set(stories.map((entry) => entry.id));
+    for (const resource of resources) {
+      expect(storyIds.has(resource.relatedStoryId ?? ""), resource.id).toBe(true);
+      expect(Object.keys(resource.description), resource.id).toEqual(["es"]);
+    }
   });
 
   it("every published story suggests three stories in each of its languages", () => {

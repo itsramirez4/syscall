@@ -1,8 +1,24 @@
 import type { Locale } from "@/config/locales";
+import { stories as registeredStories } from "@/content/nexora";
 import { resources as registeredResources } from "@/content/recursos";
 import { videos as registeredVideos } from "@/content/videos";
-import type { Resource, Video } from "./schema";
+import { ContentValidationError, type Resource, type Story, type Video } from "./schema";
 import { isPreviewEnabled, isVisible } from "./visibility";
+
+assertStoryLinksExist();
+
+/** Fails fast if a video or resource names a Nexora story that is not registered. */
+export function assertStoryLinksExist(
+  videos: readonly Video[] = registeredVideos,
+  resources: readonly Resource[] = registeredResources,
+  stories: readonly Story[] = registeredStories,
+): void {
+  const ids = new Set(stories.map((story) => story.id));
+  const problems = [...videos, ...resources]
+    .filter((entry) => entry.relatedStoryId !== undefined && !ids.has(entry.relatedStoryId))
+    .map((entry) => `✖ «${entry.id}» enlaza una historia que no existe: «${entry.relatedStoryId}»`);
+  if (problems.length > 0) throw new ContentValidationError("catalog", problems.join("\n"));
+}
 
 export type LocalizedVideo = Video & { localTitle: string; localDescription: string };
 export type LocalizedResource = Resource & { localDescription: string };

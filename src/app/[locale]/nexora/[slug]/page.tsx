@@ -10,8 +10,9 @@ import { buildPath } from "@/config/routes";
 import { ChapterNav } from "@/features/nexora/story/ChapterNav";
 import { StoryBlocks } from "@/features/nexora/story/StoryBlocks";
 import { StoryCard } from "@/features/nexora/StoryCard";
+import { ResourceCard } from "@/features/recursos/ResourceCard";
 import styles from "@/features/nexora/story/Story.module.css";
-import { getVideos, videoPlatformName } from "@/lib/content/catalog";
+import { getResources, getVideos, videoPlatformName } from "@/lib/content/catalog";
 import {
   getRelatedStories,
   getStories,
@@ -63,6 +64,7 @@ export default async function StoryPage(props: Props) {
   const copy = dict.nexora;
   const languages = getStoryLocales(story);
   const video = getVideos(locale).find((item) => item.relatedStoryId === story.id);
+  const originals = getResources(locale).filter((item) => item.relatedStoryId === story.id);
   const related = getRelatedStories({ story, locale, translation });
 
   return (
@@ -156,6 +158,24 @@ export default async function StoryPage(props: Props) {
                 <ButtonLink href={video.url} external={{ srHint: dict.common.externalLink }}>
                   {format(dict.videos.watch, { platform: videoPlatformName(video) })}
                 </ButtonLink>
+              </section>
+            ) : null}
+
+            {originals.length > 0 ? (
+              <section className={styles.related} aria-labelledby="lee-el-original">
+                <div>
+                  <h2 id="lee-el-original" className={styles.chapterTitle}>
+                    {copy.story.originals}
+                  </h2>
+                  <p>{copy.story.originalsLead}</p>
+                </div>
+                <ul className={styles.relatedList}>
+                  {originals.map((item) => (
+                    <li key={item.id}>
+                      <ResourceCard resource={item} dict={dict} headingLevel="h3" />
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
 

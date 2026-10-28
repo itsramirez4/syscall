@@ -4,7 +4,14 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import styles from "./Recursos.module.css";
 
-export function ResourceCard({ resource, dict }: { resource: LocalizedResource; dict: Dictionary }) {
+type ResourceCardProps = {
+  resource: LocalizedResource;
+  dict: Dictionary;
+  /** h3 when the card sits under another section heading (e.g. inside a story). */
+  headingLevel?: "h2" | "h3";
+};
+
+export function ResourceCard({ resource, dict, headingLevel: Heading = "h2" }: ResourceCardProps) {
   const copy = dict.recursos;
   const isExternal = /^https?:\/\//.test(resource.url);
   const languageName = new Intl.DisplayNames([resource.language], { type: "language" }).of(resource.language);
@@ -16,7 +23,7 @@ export function ResourceCard({ resource, dict }: { resource: LocalizedResource; 
         <Badge>{dict.categories[resource.category]}</Badge>
         {resource.status !== "published" ? <Badge tone="warning">{dict.common.status[resource.status]}</Badge> : null}
       </div>
-      <h2 className={styles.title}>
+      <Heading className={styles.title}>
         <a
           href={resource.url}
           className={styles.link}
@@ -30,7 +37,7 @@ export function ResourceCard({ resource, dict }: { resource: LocalizedResource; 
             </>
           ) : null}
         </a>
-      </h2>
+      </Heading>
       <p className={styles.text}>{resource.localDescription}</p>
       <ul className={styles.meta}>
         <li>{format(copy.by, { source: resource.source })}</li>

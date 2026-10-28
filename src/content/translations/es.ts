@@ -138,6 +138,8 @@ const es = {
       backToCatalog: "Volver a Nexora",
       updated: "Actualizado el {date}",
       related: "Sigue leyendo",
+      originals: "Lee el original",
+      originalsLead: "Los documentos en los que se basa esta historia, con una guía para leerlos.",
     },
     callouts: {
       fact: "Hecho documentado",
@@ -361,6 +363,7 @@ const es = {
     license: "Licencia: {license}",
     language: "Idioma: {language}",
     types: {
+      original: "Documento original",
       guia: "Guía",
       referencia: "Referencia",
       documentacion: "Documentación",

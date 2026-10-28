@@ -1,5 +1,7 @@
 # Auditoría de recursos
 
+> **Sustituida** por [2026-10-28-auditoria-documentos-originales.md](2026-10-28-auditoria-documentos-originales.md): MDN, Python y la portada del RFC Editor se retiraron.
+
 - **Archivo:** `src/content/recursos/index.ts`
 - **Estado actual de los cuatro recursos:** `review`. No se han publicado.
 - **Fecha de la auditoría:** 2026-10-16

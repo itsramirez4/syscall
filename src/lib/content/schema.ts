@@ -626,6 +626,7 @@ export type Video = z.infer<typeof videoSchema>;
 /* ---------- Resources ---------- */
 
 export const resourceTypes = [
+  "original",
   "guia",
   "referencia",
   "documentacion",
@@ -650,6 +651,8 @@ export const resourceSchema = z.object({
   url: z.union([z.url(), z.string().regex(/^\/[^\s]*$/)]),
   license: text.optional(),
   updatedAt: isoDate.optional(),
+  /** Nexora story this resource belongs to; it is listed at the end of that story. */
+  relatedStoryId: slugSchema.optional(),
 });
 export type Resource = z.infer<typeof resourceSchema>;
 

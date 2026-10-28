@@ -485,3 +485,17 @@ test("scheduler: the English version uses English labels", async ({ page }) => {
   await expect(block.getByText(/With turns of 2 ticks, the programs finish in 24 ticks/)).toBeVisible();
   await expect(block.getByRole("button", { name: "From the start" })).toBeVisible();
 });
+
+test("stories list their original documents in Spanish, with their review status", async ({ page }) => {
+  await page.goto("/nexora/clave-publica");
+  const originals = page.getByRole("region", { name: "Lee el original" });
+  await expect(originals.getByRole("heading", { level: 3 })).toHaveText([
+    /The Possibility of Secure Non-Secret Digital Encryption/,
+    /New Directions in Cryptography/,
+  ]);
+  await expect(originals.getByText("En revisión")).toHaveCount(2);
+  await expect(originals.getByRole("link").first()).toHaveAttribute("href", "https://www.cryptocellar.org/cesg/possnse.pdf");
+
+  await page.goto("/en/nexora/public-key-cryptography");
+  await expect(page.getByRole("region", { name: "Read the original" })).toHaveCount(0);
+});

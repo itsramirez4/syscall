@@ -95,3 +95,10 @@ Inglés solo con Nexora:
 - El selector de idioma lleva a la portada inglesa cuando la sección no existe en inglés.
 - Textos en inglés reescritos para hablar solo de Nexora: descripción del sitio, portada (incluido el terminal decorativo) y «About».
 
+Recursos: documentos originales:
+
+- Recursos pasa a reunir los documentos originales de las historias de Nexora, con una guía de lectura en español: Lovelace (1843), von Neumann (1945), Shannon (1948), Baran (1964), RFC 675 (1974), Ritchie y Thompson (1974), Ellis (1970), Diffie y Hellman (1976), Goldberg (1991) y la cronología del Computer History Museum. Los diez están en `review` (`docs/editorial/2026-10-28-auditoria-documentos-originales.md`).
+- Se retiran MDN, la documentación de Python y la portada del RFC Editor.
+- Nuevo tipo de recurso `original` y campo `relatedStoryId`. Cada historia muestra sus documentos al final, en el bloque «Lee el original».
+- La compilación falla si un vídeo o un recurso enlaza una historia que no existe.
+
