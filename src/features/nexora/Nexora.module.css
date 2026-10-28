@@ -147,6 +147,39 @@
   color: var(--color-text-subtle);
 }
 
+/* A horizontal row for reading columns. Phones show only the text; from 30rem the visual sits on the left. */
+.cardCompact {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+}
+
+.cardCompact .cardVisual {
+  display: none;
+  aspect-ratio: auto;
+  border-bottom: 0;
+  border-right: 1px solid var(--color-border);
+}
+
+.cardCompact .cardGlyph {
+  font-size: var(--text-xl);
+}
+
+.cardCompact .cardBody {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+@media (min-width: 30rem) {
+  .cardCompact {
+    grid-template-columns: clamp(4.5rem, 20%, 7rem) minmax(0, 1fr);
+  }
+
+  .cardCompact .cardVisual {
+    display: grid;
+  }
+}
+
 /* ---------- Categories overview ---------- */
 
 .categories {

@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "ada-lovelace-primera-programadora",
     category: "historia-informatica",
+    related: ["primer-computador", "puede-pensar-una-maquina", "problemas-indecidibles"],
     sources: [
       {
         id: "menabrea-lovelace-1843",

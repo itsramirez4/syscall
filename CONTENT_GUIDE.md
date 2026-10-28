@@ -30,6 +30,7 @@ Esquemas: [`src/lib/content/schema.ts`](src/lib/content/schema.ts).
 3. Campos principales:
    - `id`: identificador estable (no cambia aunque cambie el título).
    - `category`: una de `src/content/categories.ts`.
+   - `related?`: hasta tres `id` de otras historias, en orden, que se sugieren al final en «Sigue leyendo». Se rechazan los `id` que no existen, los repetidos y la propia historia. Si hay menos de tres, o alguna no es visible en ese idioma, se completa con historias de la misma categoría y después con las que siguen en el catálogo.
    - `sources[]`: fuentes con `id`, `kind`, `title` y, opcionalmente, `author`, `publisher`, `year`, `url`, `note` y `editorialNote`. Ver «Notas de las fuentes».
    - `translations.<locale>`: `status`, `slug` (kebab-case ASCII, estable), `title`, `description` (máx. 220 caracteres, se usa en metadatos), `subtitle?`, `updatedAt?` (AAAA-MM-DD), `editorialNote?` (solo visible en vista previa) y `chapters[]`.
 4. Cada capítulo tiene `id` (ancla), `title`, `kicker?` y `blocks[]`.

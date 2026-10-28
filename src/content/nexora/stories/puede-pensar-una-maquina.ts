@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "puede-pensar-una-maquina",
     category: "ia",
+    related: ["problemas-indecidibles", "ada-lovelace-primera-programadora", "cuanto-pesa-un-mensaje"],
     sources: [
       {
         id: "turing-1950",

@@ -137,6 +137,7 @@ const es = {
       sourcesEmpty: "Esta historia todavía no tiene fuentes configuradas.",
       backToCatalog: "Volver a Nexora",
       updated: "Actualizado el {date}",
+      related: "Sigue leyendo",
     },
     callouts: {
       fact: "Hecho documentado",

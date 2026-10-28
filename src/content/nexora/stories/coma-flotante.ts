@@ -10,6 +10,7 @@ export default defineContent(
   {
     id: "coma-flotante",
     category: "programacion",
+    related: ["por-que-binario", "cuanto-pesa-un-mensaje", "llamadas-al-sistema"],
     sources: [
       {
         id: "python-floating-point",

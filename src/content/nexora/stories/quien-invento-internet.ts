@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "quien-invento-internet",
     category: "redes",
+    related: ["clave-publica", "llamadas-al-sistema", "primer-computador"],
     sources: [
       {
         id: "abbate-1999",

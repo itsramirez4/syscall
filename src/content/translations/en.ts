@@ -135,6 +135,7 @@ const en: Dictionary = {
       sourcesEmpty: "This story has no sources configured yet.",
       backToCatalog: "Back to Nexora",
       updated: "Updated {date}",
+      related: "Keep reading",
     },
     callouts: {
       fact: "Documented fact",

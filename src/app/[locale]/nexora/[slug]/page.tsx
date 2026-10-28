@@ -9,9 +9,17 @@ import { localeLabels } from "@/config/locales";
 import { buildPath } from "@/config/routes";
 import { ChapterNav } from "@/features/nexora/story/ChapterNav";
 import { StoryBlocks } from "@/features/nexora/story/StoryBlocks";
+import { StoryCard } from "@/features/nexora/StoryCard";
 import styles from "@/features/nexora/story/Story.module.css";
 import { getVideos } from "@/lib/content/catalog";
-import { getStories, getStoryBySlug, getStoryLocales, storyMinutes, storyPath } from "@/lib/content/nexora";
+import {
+  getRelatedStories,
+  getStories,
+  getStoryBySlug,
+  getStoryLocales,
+  storyMinutes,
+  storyPath,
+} from "@/lib/content/nexora";
 import { isPreviewEnabled, isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format, formatDate } from "@/lib/i18n/format";
@@ -55,6 +63,7 @@ export default async function StoryPage(props: Props) {
   const copy = dict.nexora;
   const languages = getStoryLocales(story);
   const video = getVideos(locale).find((item) => item.relatedStoryId === story.id);
+  const related = getRelatedStories({ story, locale, translation });
 
   return (
     <article className={styles.story}>
@@ -158,6 +167,21 @@ export default async function StoryPage(props: Props) {
               sources={story.sources}
               editorialNotes={{ show: isPreviewEnabled(), label: dict.common.editorialNote }}
             />
+
+            {related.length > 0 ? (
+              <section className={styles.related} aria-labelledby="sigue-leyendo">
+                <h2 id="sigue-leyendo" className={styles.chapterTitle}>
+                  {copy.story.related}
+                </h2>
+                <ul className={styles.relatedList}>
+                  {related.map((item) => (
+                    <li key={item.story.id}>
+                      <StoryCard entry={item} dict={dict} compact />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             <ButtonLink href={buildPath(locale, "nexora")} variant="ghost">
               {copy.story.backToCatalog}

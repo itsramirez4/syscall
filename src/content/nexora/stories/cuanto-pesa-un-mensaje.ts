@@ -10,6 +10,7 @@ export default defineContent(
   {
     id: "cuanto-pesa-un-mensaje",
     category: "ciencia",
+    related: ["por-que-binario", "clave-publica", "coma-flotante"],
     sources: [
       {
         id: "shannon-1948",

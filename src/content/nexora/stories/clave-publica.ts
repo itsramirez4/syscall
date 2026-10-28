@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "clave-publica",
     category: "ciberseguridad",
+    related: ["quien-invento-internet", "cuanto-pesa-un-mensaje", "por-que-binario"],
     sources: [
       {
         id: "diffie-hellman-1976",

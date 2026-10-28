@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "problemas-indecidibles",
     category: "ciencia",
+    related: ["puede-pensar-una-maquina", "ada-lovelace-primera-programadora", "primer-computador"],
     sources: [
       {
         id: "hilbert-ackermann-1928",

@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "por-que-binario",
     category: "hardware",
+    related: ["coma-flotante", "cuanto-pesa-un-mensaje", "primer-computador"],
     sources: [
       {
         id: "leibniz-1703",

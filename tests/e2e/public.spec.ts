@@ -265,3 +265,26 @@ test("skip link moves focus to the main content", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("main#contenido")).toBeFocused();
 });
+
+test("each story ends with three related stories in its own language", async ({ page, request }) => {
+  for (const [path, heading, prefix] of [
+    ["/nexora/llamadas-al-sistema", "Sigue leyendo", "/nexora/"],
+    ["/en/nexora/system-calls", "Keep reading", "/en/nexora/"],
+  ] as const) {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: heading });
+    const links = section.getByRole("link");
+    await expect(links).toHaveCount(3);
+    for (const href of await links.evaluateAll((items) => items.map((a) => a.getAttribute("href") ?? ""))) {
+      expect(href, path).toMatch(new RegExp(`^${prefix}[a-z0-9-]+$`));
+      expect(href, path).not.toBe(path);
+      expect((await request.get(href)).status(), href).toBe(200);
+    }
+  }
+  // The editor's first pick comes first.
+  await page.goto("/nexora/llamadas-al-sistema");
+  await expect(page.getByRole("region", { name: "Sigue leyendo" }).getByRole("link").first()).toHaveAttribute(
+    "href",
+    "/nexora/primer-computador",
+  );
+});

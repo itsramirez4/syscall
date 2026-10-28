@@ -9,6 +9,7 @@ export default defineContent(
   {
     id: "primer-computador",
     category: "historia-informatica",
+    related: ["ada-lovelace-primera-programadora", "por-que-binario", "quien-invento-internet"],
     sources: [
       {
         id: "chm-timeline",

@@ -185,3 +185,16 @@
   border-radius: var(--radius-lg);
   background: var(--color-bg-alt);
 }
+
+.related {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.relatedList {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

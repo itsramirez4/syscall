@@ -10,6 +10,7 @@ export default defineContent(
   {
     id: "llamadas-al-sistema",
     category: "sistemas-operativos",
+    related: ["primer-computador", "quien-invento-internet", "coma-flotante"],
     sources: [
       {
         id: "man-syscalls",

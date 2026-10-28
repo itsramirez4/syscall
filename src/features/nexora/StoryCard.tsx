@@ -8,10 +8,11 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import styles from "./Nexora.module.css";
 
-export function StoryCard({ entry, dict }: { entry: StoryEntry; dict: Dictionary }) {
+/** `compact`: a horizontal row for narrow columns, such as the related stories at the end of a story. */
+export function StoryCard({ entry, dict, compact = false }: { entry: StoryEntry; dict: Dictionary; compact?: boolean }) {
   const { story, locale, translation } = entry;
   return (
-    <Link href={storyPath(locale, translation)} className={styles.card}>
+    <Link href={storyPath(locale, translation)} className={compact ? `${styles.card} ${styles.cardCompact}` : styles.card}>
       <span className={styles.cardVisual} aria-hidden="true">
         {story.cover ? (
           <Image
@@ -19,7 +20,7 @@ export function StoryCard({ entry, dict }: { entry: StoryEntry; dict: Dictionary
             alt=""
             width={story.cover.width}
             height={story.cover.height}
-            sizes="(min-width: 72rem) 24rem, (min-width: 48rem) 50vw, 100vw"
+            sizes={compact ? "7rem" : "(min-width: 72rem) 24rem, (min-width: 48rem) 50vw, 100vw"}
             className={styles.cardImage}
           />
         ) : (

@@ -484,10 +484,23 @@ export const storySchema = z
     id: slugSchema,
     category: categorySchema,
     cover: imageSchema.optional(),
+    /** Up to three story ids suggested at the end, in order. Unknown ids are caught in lib/content/nexora. */
+    related: z.array(slugSchema).max(3, "Máximo tres historias relacionadas").optional(),
     translations: localized(storyTranslationSchema),
     sources: z.array(sourceSchema),
   })
   .superRefine((story, ctx) => {
+    const relatedIds = new Set<string>();
+    story.related?.forEach((id, index) => {
+      if (id === story.id || relatedIds.has(id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["related", index],
+          message: id === story.id ? "Una historia no puede relacionarse consigo misma" : `Historia relacionada duplicada «${id}»`,
+        });
+      }
+      relatedIds.add(id);
+    });
     const sourceIds = checkUniqueSourceIds(story.sources, ctx);
     checkSourceLocales(story.sources, Object.keys(story.translations), ctx);
     for (const [locale, translation] of Object.entries(story.translations)) {

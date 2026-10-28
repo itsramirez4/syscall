@@ -12,6 +12,12 @@ Seguridad editorial, validación y accesibilidad (fase técnica 1). No cambia ni
 - Payload del cliente: `ChapterNav` y `MainNav` reciben solo los datos que usan.
 - Pruebas: 25 unitarias y 8 E2E nuevas (de 25 a 50 unitarias y de 39 a 47 E2E), incluidas las de vista previa en móvil y sin JavaScript.
 
+Historias relacionadas:
+
+- Cada historia termina con «Sigue leyendo» («Keep reading» en inglés): tres historias del mismo idioma, en tarjetas compactas (`StoryCard` con `compact`) que caben en la columna de lectura y a 320 px.
+- Nuevo campo opcional `related` en las historias: hasta tres `id` elegidos a mano. Se completan con la misma categoría y después con el resto del catálogo a partir de la historia, porque ocho de las diez categorías tienen una sola historia. Las diez historias tienen ya su selección.
+- Validación: se rechazan las historias relacionadas que no existen, las repetidas y la propia historia. Pruebas unitarias del orden y la visibilidad, y una E2E que comprueba los enlaces en español e inglés.
+
 Revisión técnica de los bloques interactivos:
 
 - Corregido un desbordamiento horizontal en móvil: el resumen del índice de capítulos no se encogía con títulos largos y ensanchaba la página 38 px a 320 px (`/nexora/llamadas-al-sistema`). La columna de la historia usa ahora `minmax(0, 1fr)` también en móvil.

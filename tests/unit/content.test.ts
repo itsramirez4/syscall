@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getResources, getVideos } from "@/lib/content/catalog";
 import { getCourses, getLesson } from "@/lib/content/clases";
-import { getStories, getStoryBySlug } from "@/lib/content/nexora";
+import { assertRelatedStoriesExist, getRelatedStories, getStories, getStoryBySlug } from "@/lib/content/nexora";
 import { assertUniqueEntries } from "@/lib/content/registry";
 import {
   ContentValidationError,
@@ -830,5 +830,59 @@ describe("dictionaries", () => {
   }
   it("every locale has the same keys", () => {
     expect(keys(en).sort()).toEqual(keys(es).sort());
+  });
+});
+
+describe("related stories", () => {
+  function story(id: string, category: string, extra: Record<string, unknown> = {}) {
+    const translation = { status: "published", slug: id, title: id, description: "Desc", chapters: [chapter] };
+    return defineContent(
+      storySchema,
+      makeStory({ id, category, translations: { es: translation, en: { ...translation, slug: `${id}-en` } }, ...extra }),
+      id,
+    ) as Story;
+  }
+  const catalog = [
+    story("a", "hardware", { related: ["e"] }),
+    story("b", "redes"),
+    story("c", "hardware"),
+    story("d", "ia"),
+    story("e", "ia"),
+  ];
+  const entryFor = (id: string, source = catalog) => getStories("es", false, source).find((entry) => entry.story.id === id)!;
+  const ids = (entries: { story: Story }[]) => entries.map((entry) => entry.story.id);
+
+  it("puts the editor's picks first, then the same category, then the catalog after the story", () => {
+    expect(ids(getRelatedStories(entryFor("a"), 3, false, catalog))).toEqual(["e", "c", "b"]);
+    // No picks: same category (wrapping around the catalog), then the stories that follow.
+    expect(ids(getRelatedStories(entryFor("c"), 3, false, catalog))).toEqual(["a", "d", "e"]);
+    expect(ids(getRelatedStories(entryFor("e"), 4, false, catalog))).toEqual(["d", "a", "b", "c"]);
+  });
+
+  it("never suggests the story itself or one not visible in that locale", () => {
+    const hidden = story("e", "ia", { translations: { es: { status: "draft", slug: "e", title: "e", description: "Desc", chapters: [chapter] } } });
+    const source = [...catalog.slice(0, 4), hidden];
+    const related = getRelatedStories(entryFor("a", source), 10, false, source);
+    expect(ids(related)).toEqual(["c", "b", "d"]);
+    expect(related.every((entry) => entry.locale === "es")).toBe(true);
+  });
+
+  it("rejects self-references, duplicates, more than three picks and unknown ids", () => {
+    expect(() => story("a", "hardware", { related: ["a"] })).toThrow(/consigo misma/);
+    expect(() => story("a", "hardware", { related: ["b", "b"] })).toThrow(/duplicada «b»/);
+    expect(() => story("a", "hardware", { related: ["b", "c", "d", "e"] })).toThrow(/Máximo tres/);
+    expect(() => assertRelatedStoriesExist([story("a", "hardware", { related: ["zz"] })])).toThrow(
+      /«a» relaciona una historia que no existe: «zz»/,
+    );
+  });
+
+  it("every published story suggests three stories in each of its languages", () => {
+    for (const locale of ["es", "en"] as const) {
+      for (const entry of getStories(locale, false)) {
+        const related = getRelatedStories(entry, 3, false);
+        expect(related, entry.story.id).toHaveLength(3);
+        expect(ids(related).slice(0, entry.story.related?.length ?? 0), entry.story.id).toEqual(entry.story.related ?? []);
+      }
+    }
   });
 });
