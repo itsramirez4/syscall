@@ -5,27 +5,28 @@ import { ContentBlockView } from "@/components/content/ContentBlocks";
 import { PreviewBanner } from "@/components/content/PreviewBanner";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
-import { buildPath } from "@/config/routes";
+import { buildPath, isRouteAvailable } from "@/config/routes";
 import styles from "@/features/clases/Clases.module.css";
 import { getAlternateTable } from "@/lib/content/alternates";
 import { coursePath, flattenLessons, getCourses, getLesson } from "@/lib/content/clases";
 import { isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
-import { resolveLocale } from "@/lib/i18n/params";
+import { resolveLocale, resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 
 type Props = PageProps<"/[locale]/clases/[curso]/[leccion]">;
 
 export function generateStaticParams({ params }: { params: { locale: string; curso: string } }) {
   const locale = resolveLocale(params.locale);
+  if (!isRouteAvailable(locale, "clases")) return [];
   const entry = getCourses(locale).find((item) => item.translation.slug === params.curso);
   return entry ? flattenLessons(entry.translation).map((item) => ({ leccion: item.lesson.slug })) : [];
 }
 
 async function loadEntry(props: Props) {
   const { locale: rawLocale, curso, leccion } = await props.params;
-  const locale = resolveLocale(rawLocale);
+  const locale = resolveSectionLocale(rawLocale, "clases");
   const entry = getLesson(locale, curso, leccion);
   if (!entry) notFound();
   return entry;

@@ -87,3 +87,11 @@ Vídeos y redes sociales:
 - Catálogo de vídeos con los quince *shorts* del canal de YouTube (`@syscall.sc4`), en español. Los títulos son los del canal, sin emojis ni hashtags. Los de la primera computadora y la WWW se muestran en las historias «primer-computador» y «quien-invento-internet».
 - El pie de página enlaza a YouTube e Instagram.
 - El botón del vídeo complementario en las historias muestra el nombre de la plataforma («YouTube») en lugar de su identificador interno («youtube»).
+
+Inglés solo con Nexora:
+
+- Clases, Vídeos y Recursos existen solo en español. En inglés devuelven 404 y desaparecen de la navegación, el pie, la página 404, el sitemap, los `hreflang` y las imágenes OG. La tabla está en `sectionLocales` (`src/config/routes.ts`).
+- La portada inglesa ya no muestra el botón de Clases ni los bloques de Clases, «Videos and resources» y «One ecosystem».
+- El selector de idioma lleva a la portada inglesa cuando la sección no existe en inglés.
+- Textos en inglés reescritos para hablar solo de Nexora: descripción del sitio, portada (incluido el terminal decorativo) y «About».
+

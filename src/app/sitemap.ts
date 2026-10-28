@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/config/locales";
 import { mainNavigation } from "@/config/navigation";
-import { buildPath } from "@/config/routes";
+import { buildPath, isRouteAvailable } from "@/config/routes";
 import { absoluteUrl } from "@/config/site";
 import { getAlternateTable, type AlternateEntry } from "@/lib/content/alternates";
 
@@ -12,7 +12,9 @@ import { getAlternateTable, type AlternateEntry } from "@/lib/content/alternates
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: AlternateEntry[] = [
     ...mainNavigation.map((route) =>
-      Object.fromEntries(locales.map((locale) => [locale, buildPath(locale, route)])) as AlternateEntry,
+      Object.fromEntries(
+        locales.filter((locale) => isRouteAvailable(locale, route)).map((locale) => [locale, buildPath(locale, route)]),
+      ) as AlternateEntry,
     ),
     ...getAlternateTable(false),
   ];

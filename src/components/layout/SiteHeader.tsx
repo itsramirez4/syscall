@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitcher } from "@/components/navigation/LanguageSwitcher";
 import { MainNav } from "@/components/navigation/MainNav";
 import type { Locale } from "@/config/locales";
-import { mainNavigation } from "@/config/navigation";
+import { navigationFor } from "@/config/navigation";
 import { buildPath } from "@/config/routes";
 import type { AlternateEntry } from "@/lib/content/alternates";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -16,7 +16,7 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ locale, dict, alternates }: SiteHeaderProps) {
-  const items = mainNavigation.map((key) => ({
+  const items = navigationFor(locale).map((key) => ({
     key,
     href: buildPath(locale, key),
     label: dict.nav[key],

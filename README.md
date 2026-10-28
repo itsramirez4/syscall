@@ -77,7 +77,8 @@ Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW
 
 - **Nexora:** diez historias publicadas en español e inglés, con su feed Atom.
 - **Clases:** un curso de ejemplo (`redes`) en `draft`; el catálogo público está vacío.
-- **Vídeos:** quince *shorts* del canal de YouTube, solo en español (la página en inglés sigue vacía). Dos enlazan con historias de Nexora.
+- **Vídeos:** quince *shorts* del canal de YouTube, en español. Dos enlazan con historias de Nexora.
+- **Inglés:** solo Nexora (más la portada y «About»). Clases, Vídeos y Recursos no existen en inglés (ver [I18N.md](I18N.md)).
 - **Recursos:** cuatro en `review`, pendientes de aprobación; el catálogo público está vacío.
 
 ## Pendiente antes de publicar

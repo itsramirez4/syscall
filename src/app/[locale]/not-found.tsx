@@ -2,7 +2,7 @@ import { locale as rootLocale } from "next/root-params";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { defaultLocale, isLocale } from "@/config/locales";
-import { mainNavigation } from "@/config/navigation";
+import { navigationFor } from "@/config/navigation";
 import { buildPath } from "@/config/routes";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { StatusPage } from "@/components/layout/StatusPage";
@@ -11,7 +11,7 @@ export default async function NotFound() {
   const value = await rootLocale();
   const locale = isLocale(value) ? value : defaultLocale;
   const dict = getDictionary(locale);
-  const sections = mainNavigation.filter((key) => key !== "home");
+  const sections = navigationFor(locale).filter((key) => key !== "home");
 
   return (
     <Container>

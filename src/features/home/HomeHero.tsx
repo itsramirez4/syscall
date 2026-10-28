@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { Locale } from "@/config/locales";
-import { buildPath } from "@/config/routes";
+import { buildPath, isRouteAvailable } from "@/config/routes";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { HeroVisual } from "./HeroVisual";
 import styles from "./Home.module.css";
@@ -19,9 +19,11 @@ export function HomeHero({ locale, dict }: { locale: Locale; dict: Dictionary })
           <p className={styles.heroLead}>{hero.lead}</p>
           <div className={styles.actions}>
             <ButtonLink href={buildPath(locale, "nexora")}>{hero.ctaNexora}</ButtonLink>
-            <ButtonLink href={buildPath(locale, "clases")} variant="secondary">
-              {hero.ctaClases}
-            </ButtonLink>
+            {isRouteAvailable(locale, "clases") ? (
+              <ButtonLink href={buildPath(locale, "clases")} variant="secondary">
+                {hero.ctaClases}
+              </ButtonLink>
+            ) : null}
           </div>
         </div>
         <HeroVisual hero={hero} />

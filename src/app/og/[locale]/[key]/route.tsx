@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { locales } from "@/config/locales";
+import { isRouteAvailable } from "@/config/routes";
 import { getStories } from "@/lib/content/nexora";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { resolveLocale } from "@/lib/i18n/params";
@@ -27,7 +28,9 @@ function getCopy(locale: (typeof locales)[number], key: string): ImageCopy | und
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => [
-    ...["home", "nexora", "clases", "videos", "recursos", "sobre"].map((key) => ({ locale, key })),
+    ...(["home", "nexora", "clases", "videos", "recursos", "sobre"] as const)
+      .filter((key) => isRouteAvailable(locale, key))
+      .map((key) => ({ locale, key })),
     ...getStories(locale).map((entry) => ({ locale, key: `story-${entry.story.id}` })),
   ]);
 }

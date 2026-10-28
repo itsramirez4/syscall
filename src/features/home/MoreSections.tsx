@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import type { Locale } from "@/config/locales";
-import { buildPath } from "@/config/routes";
+import { buildPath, isRouteAvailable } from "@/config/routes";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import styles from "./Home.module.css";
@@ -18,7 +18,8 @@ export function MoreSections({ locale, dict, videoCount, resourceCount }: MoreSe
   const cards = [
     { route: "videos" as const, title: copy.videosTitle, text: copy.videosText, count: videoCount, glyph: "▶" },
     { route: "recursos" as const, title: copy.recursosTitle, text: copy.recursosText, count: resourceCount, glyph: "{ }" },
-  ];
+  ].filter((card) => isRouteAvailable(locale, card.route));
+  if (cards.length === 0) return null;
 
   return (
     <section className={`${styles.section} reveal`} aria-labelledby="home-more">

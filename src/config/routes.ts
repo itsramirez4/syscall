@@ -20,6 +20,20 @@ export type RouteKey = keyof typeof routeSegments;
 
 const routeKeys = Object.keys(routeSegments) as RouteKey[];
 
+/**
+ * Sections published only in some locales; the rest exist in every locale.
+ * In English, Syscall is only Nexora (plus the home and about pages).
+ */
+const sectionLocales: Partial<Record<RouteKey, readonly Locale[]>> = {
+  clases: ["es"],
+  videos: ["es"],
+  recursos: ["es"],
+};
+
+export function isRouteAvailable(locale: Locale, route: RouteKey): boolean {
+  return sectionLocales[route]?.includes(locale) ?? true;
+}
+
 export function localePrefix(locale: Locale): string {
   return locale === defaultLocale ? "" : `/${locale}`;
 }

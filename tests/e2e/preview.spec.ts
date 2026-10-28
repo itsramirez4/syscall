@@ -149,10 +149,11 @@ test("language switch on a translated story goes to its English slug", async ({ 
   expect((await page.request.get("/en/nexora/primer-computador")).status()).toBe(404);
 });
 
-test("language switch on untranslated content falls back to the section", async ({ page }) => {
+test("language switch on a section that does not exist in English falls back to the home page", async ({ page }) => {
   await page.goto("/clases/redes");
   await page.getByRole("navigation", { name: "Cambiar idioma" }).getByRole("link", { name: /EN/ }).click();
-  await expect(page).toHaveURL(/\/en\/classes$/);
+  await expect(page).toHaveURL(/\/en$/);
+  expect((await page.request.get("/en/classes")).status()).toBe(404);
 });
 
 test("draft appears in the preview catalog with its status", async ({ page }) => {

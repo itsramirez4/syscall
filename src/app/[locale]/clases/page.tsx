@@ -11,11 +11,11 @@ import styles from "@/features/clases/Clases.module.css";
 import { countLessons, coursePath, getCourses } from "@/lib/content/clases";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
-import { resolveLocale } from "@/lib/i18n/params";
+import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata, sectionAlternates } from "@/lib/metadata/build";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/clases">): Promise<Metadata> {
-  const locale = resolveLocale((await params).locale);
+  const locale = resolveSectionLocale((await params).locale, "clases");
   const dict = getDictionary(locale);
   return buildMetadata({
     locale,
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/clases">
 }
 
 export default async function ClasesPage({ params }: PageProps<"/[locale]/clases">) {
-  const locale = resolveLocale((await params).locale);
+  const locale = resolveSectionLocale((await params).locale, "clases");
   const dict = getDictionary(locale);
   const copy = dict.clases;
   const courses = getCourses(locale);

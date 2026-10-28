@@ -1,11 +1,12 @@
 import type { Locale } from "@/config/locales";
-import { buildPath, parsePublicPath } from "@/config/routes";
+import { buildPath, isRouteAvailable, parsePublicPath } from "@/config/routes";
 import type { AlternateEntry } from "@/lib/content/alternates";
 
 /**
  * Computes where the language switcher should send the user so they stay on
  * the equivalent page. Never returns a path that does not exist: content
- * missing in the target locale falls back to its section index.
+ * missing in the target locale falls back to its section index, and a
+ * section missing in the target locale falls back to the home page.
  */
 export function getSwitchTarget(pathname: string, target: Locale, table: readonly AlternateEntry[]): string {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -16,5 +17,6 @@ export function getSwitchTarget(pathname: string, target: Locale, table: readonl
     if (entry?.[target]) return entry[target]!;
   }
 
-  return buildPath(target, parsed.route ?? "home");
+  const route = parsed.route ?? "home";
+  return buildPath(target, isRouteAvailable(target, route) ? route : "home");
 }

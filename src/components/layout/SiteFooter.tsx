@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { localeLabels, locales, type Locale } from "@/config/locales";
-import { mainNavigation } from "@/config/navigation";
+import { navigationFor } from "@/config/navigation";
 import { buildPath } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { feedPath } from "@/lib/content/feed";
@@ -34,7 +34,7 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
             {dict.footer.sections}
           </h2>
           <ul className={styles.list}>
-            {mainNavigation.map((key) => (
+            {navigationFor(locale).map((key) => (
               <li key={key}>
                 <Link href={buildPath(locale, key)}>{dict.nav[key]}</Link>
               </li>

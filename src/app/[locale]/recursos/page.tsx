@@ -9,11 +9,11 @@ import styles from "@/features/recursos/Recursos.module.css";
 import { getResources } from "@/lib/content/catalog";
 import { resourceTypes } from "@/lib/content/schema";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { resolveLocale } from "@/lib/i18n/params";
+import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata, sectionAlternates } from "@/lib/metadata/build";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/recursos">): Promise<Metadata> {
-  const locale = resolveLocale((await params).locale);
+  const locale = resolveSectionLocale((await params).locale, "recursos");
   const dict = getDictionary(locale);
   return buildMetadata({
     locale,
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/recursos
 }
 
 export default async function RecursosPage({ params }: PageProps<"/[locale]/recursos">) {
-  const locale = resolveLocale((await params).locale);
+  const locale = resolveSectionLocale((await params).locale, "recursos");
   const dict = getDictionary(locale);
   const copy = dict.recursos;
   const resources = getResources(locale);

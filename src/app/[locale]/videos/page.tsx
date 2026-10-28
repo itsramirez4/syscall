@@ -10,11 +10,11 @@ import { getVideos, videoPlatformName } from "@/lib/content/catalog";
 import { getStories, storyPath } from "@/lib/content/nexora";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format, formatDate } from "@/lib/i18n/format";
-import { resolveLocale } from "@/lib/i18n/params";
+import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata, sectionAlternates } from "@/lib/metadata/build";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/videos">): Promise<Metadata> {
-  const locale = resolveLocale((await params).locale);
+  const locale = resolveSectionLocale((await params).locale, "videos");
   const dict = getDictionary(locale);
   return buildMetadata({
     locale,
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/videos">
 }
 
 export default async function VideosPage({ params }: PageProps<"/[locale]/videos">) {
-  const locale = resolveLocale((await params).locale);
+  const locale = resolveSectionLocale((await params).locale, "videos");
   const dict = getDictionary(locale);
   const copy = dict.videos;
   const videos = getVideos(locale);

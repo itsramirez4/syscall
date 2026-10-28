@@ -12,9 +12,6 @@ const mainRoutes = [
   { path: "/sobre-syscall", h1: /Sobre Syscall/ },
   { path: "/en", h1: /Understand technology/ },
   { path: "/en/nexora", h1: /Stories of technology/ },
-  { path: "/en/classes", h1: /^Classes$/ },
-  { path: "/en/videos", h1: /^Videos$/ },
-  { path: "/en/resources", h1: /^Resources$/ },
   { path: "/en/about", h1: /About Syscall/ },
 ];
 
@@ -75,12 +72,32 @@ test("header navigation marks the active section", async ({ page }) => {
 });
 
 test("language switcher keeps the equivalent section", async ({ page }) => {
-  await page.goto("/clases");
+  await page.goto("/sobre-syscall");
   await page.getByRole("navigation", { name: "Cambiar idioma" }).getByRole("link", { name: /EN/ }).click();
-  await expect(page).toHaveURL(/\/en\/classes$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Classes");
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("About Syscall");
   await page.getByRole("navigation", { name: "Change language" }).getByRole("link", { name: /ES/ }).click();
-  await expect(page).toHaveURL(/\/clases$/);
+  await expect(page).toHaveURL(/\/sobre-syscall$/);
+});
+
+test("English only publishes Nexora: other sections are hidden and return 404", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of ["/en/classes", "/en/videos", "/en/resources"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+    expect(sitemap).not.toContain(path);
+  }
+  expect(sitemap).toContain("/en/nexora");
+
+  await page.goto("/videos");
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Cambiar idioma" }).getByRole("link", { name: /EN/ }).click();
+  await expect(page).toHaveURL(/\/en$/);
+
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Nexora" })).toBeVisible();
+  for (const name of ["Classes", "Videos", "Resources"]) {
+    await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
+  await expect(page.getByRole("main")).not.toContainText(/classes|courses|resources|videos/i);
 });
 
 test("locale redirects", async ({ request }) => {
@@ -134,7 +151,6 @@ test("published stories are public; drafts are not", async ({ page, request }) =
   expect((await request.get("/clases/redes")).status()).toBe(404);
   expect((await request.get("/clases/redes/modelo-osi")).status()).toBe(404);
   expect(sitemap).not.toContain("/clases/redes");
-  expect(sitemap).toContain("/en/classes");
 
   await page.goto("/nexora");
   await expect(page.getByText("Las primeras historias están en preparación")).toHaveCount(0);
@@ -192,17 +208,18 @@ test("404 page keeps identity and offers real routes", async ({ page }) => {
 });
 
 test("metadata, robots and security headers", async ({ page, request }) => {
-  const response = await page.goto("/clases");
+  const response = await page.goto("/nexora");
   expect(response?.headers()["content-security-policy"]).toContain("default-src 'self'");
   expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/clases$/);
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/classes$/);
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/es\/clases$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/nexora$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/nexora$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/es\/nexora$/);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
   const og = await request.get("/og/es/clases");
   expect(og.status()).toBe(200);
   expect(og.headers()["content-type"]).toContain("image/png");
+  expect((await request.get("/og/en/clases")).status()).toBe(404);
 
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Allow: /");

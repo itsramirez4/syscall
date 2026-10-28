@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPath, parsePublicPath, resolveRequestPath } from "@/config/routes";
+import { buildPath, isRouteAvailable, parsePublicPath, resolveRequestPath } from "@/config/routes";
 import { getSwitchTarget } from "@/lib/i18n/switch";
 
 describe("buildPath", () => {
@@ -58,7 +58,11 @@ describe("parsePublicPath", () => {
 });
 
 describe("getSwitchTarget", () => {
-  const table = [{ es: "/nexora/primer-computador", en: "/en/nexora/first-computer" }, { es: "/clases/redes" }];
+  const table = [
+    { es: "/nexora/primer-computador", en: "/en/nexora/first-computer" },
+    { es: "/nexora/solo-en-espanol" },
+    { es: "/clases/redes" },
+  ];
 
   it("keeps the user on the equivalent page", () => {
     expect(getSwitchTarget("/nexora/primer-computador", "en", table)).toBe("/en/nexora/first-computer");
@@ -66,15 +70,35 @@ describe("getSwitchTarget", () => {
   });
 
   it("maps section indexes", () => {
-    expect(getSwitchTarget("/clases", "en", table)).toBe("/en/classes");
+    expect(getSwitchTarget("/nexora", "en", table)).toBe("/en/nexora");
     expect(getSwitchTarget("/en/about", "es", table)).toBe("/sobre-syscall");
   });
 
   it("falls back to the section index when there is no translation", () => {
-    expect(getSwitchTarget("/clases/redes", "en", table)).toBe("/en/classes");
+    expect(getSwitchTarget("/nexora/solo-en-espanol", "en", table)).toBe("/en/nexora");
+  });
+
+  it("falls back to home when the section does not exist in the target locale", () => {
+    expect(getSwitchTarget("/clases", "en", table)).toBe("/en");
+    expect(getSwitchTarget("/clases/redes", "en", table)).toBe("/en");
+    expect(getSwitchTarget("/videos", "en", table)).toBe("/en");
+    expect(getSwitchTarget("/recursos", "en", table)).toBe("/en");
   });
 
   it("falls back to home for unknown pages", () => {
     expect(getSwitchTarget("/no-existe", "en", table)).toBe("/en");
+  });
+});
+
+describe("isRouteAvailable", () => {
+  it("publishes only Nexora, home and about in English", () => {
+    for (const route of ["home", "nexora", "sobre"] as const) expect(isRouteAvailable("en", route)).toBe(true);
+    for (const route of ["clases", "videos", "recursos"] as const) expect(isRouteAvailable("en", route)).toBe(false);
+  });
+
+  it("publishes every section in Spanish", () => {
+    for (const route of ["home", "nexora", "clases", "videos", "recursos", "sobre"] as const) {
+      expect(isRouteAvailable("es", route)).toBe(true);
+    }
   });
 });

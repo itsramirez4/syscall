@@ -7,25 +7,26 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
-import { buildPath } from "@/config/routes";
+import { buildPath, isRouteAvailable } from "@/config/routes";
 import styles from "@/features/clases/Clases.module.css";
 import { coursePath, flattenLessons, getCourseBySlug, getCourseLocales, getCourses } from "@/lib/content/clases";
 import { isPreviewEnabled, isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
-import { resolveLocale } from "@/lib/i18n/params";
+import { resolveLocale, resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 
 type Props = PageProps<"/[locale]/clases/[curso]">;
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale = resolveLocale(params.locale);
+  if (!isRouteAvailable(locale, "clases")) return [];
   return getCourses(locale).map((entry) => ({ curso: entry.translation.slug }));
 }
 
 async function loadEntry(props: Props) {
   const { locale: rawLocale, curso } = await props.params;
-  const locale = resolveLocale(rawLocale);
+  const locale = resolveSectionLocale(rawLocale, "clases");
   const entry = getCourseBySlug(locale, curso);
   if (!entry) notFound();
   return entry;

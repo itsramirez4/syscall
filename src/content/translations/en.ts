@@ -4,8 +4,7 @@ import type { Dictionary } from "./es";
 const en: Dictionary = {
   meta: {
     siteTitle: "Syscall — Understand technology",
-    siteDescription:
-      "Interactive stories, courses and resources to explore the world of computing.",
+    siteDescription: "Interactive stories that explore the history and the ideas of computing.",
   },
   common: {
     skipToContent: "Skip to content",
@@ -47,16 +46,16 @@ const en: Dictionary = {
     hero: {
       eyebrow: "A platform for understanding computing",
       title: "Understand technology. Discover what lies behind it.",
-      lead: "Interactive stories, courses and resources to explore the world of computing.",
+      lead: "Interactive stories that explore the history and the ideas of computing.",
       ctaNexora: "Explore Nexora",
       ctaClases: "Discover the classes",
-      terminalLabel: "Decorative terminal listing Syscall's sections",
+      terminalLabel: "Decorative terminal listing the topics of Nexora's stories",
       terminalCommand: "syscall --explore",
       terminalLines: [
         { key: "nexora", text: "interactive stories" },
-        { key: "clases", text: "structured learning" },
-        { key: "recursos", text: "technical library" },
-        { key: "videos", text: "video content" },
+        { key: "history", text: "the first computers" },
+        { key: "ideas", text: "bits, information, limits" },
+        { key: "systems", text: "how machines work" },
       ],
     },
     nexora: {
@@ -370,11 +369,11 @@ const en: Dictionary = {
     metaTitle: "About Syscall",
     metaDescription: "What Syscall is, how it is organised and the principles it follows.",
     title: "About Syscall",
-    lead: "Syscall is a modular technology platform that brings together computing outreach, interactive documentaries, courses and resources under one identity.",
+    lead: "Syscall is a computing outreach platform. In English, it publishes Nexora: interactive documentaries about computing.",
     sections: [
       {
         title: "What we do",
-        text: "We explain how technology works: from the history of the first computers to networks, operating systems and security. We do it through interactive stories (Nexora), courses (Classes), videos and a resource library.",
+        text: "We explain how technology works: from the history of the first computers to networks, operating systems and security. In English we do it through Nexora's interactive stories; videos and the other sections are only available in Spanish.",
       },
       {
         title: "Rigour",

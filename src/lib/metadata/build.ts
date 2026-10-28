@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { defaultLocale, locales, ogLocales, type Locale } from "@/config/locales";
-import { buildPath, type RouteKey } from "@/config/routes";
+import { buildPath, isRouteAvailable, type RouteKey } from "@/config/routes";
 import { absoluteUrl, siteConfig } from "@/config/site";
 import type { AlternateEntry } from "@/lib/content/alternates";
 import { feedPath, feedTitle } from "@/lib/content/feed";
@@ -64,7 +64,9 @@ export function buildMetadata(input: PageMetadataInput): Metadata {
   };
 }
 
-/** Alternates for a static section page that exists in every locale. */
+/** Alternates for a static section page, in the locales where it exists. */
 export function sectionAlternates(route: RouteKey): AlternateEntry {
-  return Object.fromEntries(locales.map((locale) => [locale, buildPath(locale, route)]));
+  return Object.fromEntries(
+    locales.filter((locale) => isRouteAvailable(locale, route)).map((locale) => [locale, buildPath(locale, route)]),
+  );
 }
