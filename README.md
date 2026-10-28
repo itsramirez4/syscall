@@ -77,7 +77,7 @@ Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW
 
 - **Nexora:** diez historias publicadas en español e inglés, con su feed Atom.
 - **Clases:** un curso de ejemplo (`redes`) en `draft`; el catálogo público está vacío.
-- **Vídeos:** sin contenido.
+- **Vídeos:** quince *shorts* del canal de YouTube, solo en español (la página en inglés sigue vacía). Dos enlazan con historias de Nexora.
 - **Recursos:** cuatro en `review`, pendientes de aprobación; el catálogo público está vacío.
 
 ## Pendiente antes de publicar
@@ -87,6 +87,5 @@ Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW
 - Páginas legales (aviso legal y privacidad) con los datos reales del titular.
 - Logotipo, mascota (perezoso pixel-art) y tipografías oficiales: no están en el repositorio. Se usa un logotipo provisional de solo texto (`src/components/brand/Wordmark.tsx`).
 - Aprobar o retirar los cuatro recursos en `review`.
-- URLs reales de redes sociales (`src/config/site.ts`), si las hay.
 - Comprobaciones de las historias con el libro en mano (páginas y ediciones), anotadas en el `editorialNote` de cada una y en `docs/editorial/`.
 - Repetir la auditoría de Lighthouse sobre el sitio desplegado y comparar con la local ([docs/tecnica/2026-10-28-auditoria-lighthouse.md](docs/tecnica/2026-10-28-auditoria-lighthouse.md)).

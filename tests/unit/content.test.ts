@@ -10,6 +10,7 @@ import {
   defineContent,
   storySchema,
   type Story,
+  type Video,
 } from "@/lib/content/schema";
 import { courses } from "@/content/clases";
 import { stories } from "@/content/nexora";
@@ -64,7 +65,19 @@ describe("visibility", () => {
     // The example course is a draft.
     expect(getCourses("es", false)).toEqual([]);
     expect(getResources("es", false)).toEqual([]);
-    expect(getVideos("es", false)).toEqual([]);
+    const draftVideo: Video = {
+      id: "demo",
+      status: "draft",
+      platform: "youtube",
+      url: "https://www.youtube.com/watch?v=demo",
+      publishedAt: "2026-01-01",
+      category: "redes",
+      languages: ["es"],
+      title: { es: "Demo" },
+      description: { es: "Desc" },
+    };
+    expect(getVideos("es", false, [draftVideo])).toEqual([]);
+    expect(getVideos("es", true, [draftVideo])).toHaveLength(1);
   });
 
   it("missing translations are not listed", () => {

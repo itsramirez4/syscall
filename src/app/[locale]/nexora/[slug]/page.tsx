@@ -11,7 +11,7 @@ import { ChapterNav } from "@/features/nexora/story/ChapterNav";
 import { StoryBlocks } from "@/features/nexora/story/StoryBlocks";
 import { StoryCard } from "@/features/nexora/StoryCard";
 import styles from "@/features/nexora/story/Story.module.css";
-import { getVideos } from "@/lib/content/catalog";
+import { getVideos, videoPlatformName } from "@/lib/content/catalog";
 import {
   getRelatedStories,
   getStories,
@@ -154,7 +154,7 @@ export default async function StoryPage(props: Props) {
                 </h2>
                 <p>{video.localDescription}</p>
                 <ButtonLink href={video.url} external={{ srHint: dict.common.externalLink }}>
-                  {format(dict.videos.watch, { platform: video.platformLabel ?? video.platform })}
+                  {format(dict.videos.watch, { platform: videoPlatformName(video) })}
                 </ButtonLink>
               </section>
             ) : null}

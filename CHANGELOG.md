@@ -81,3 +81,9 @@ Primera base funcional (fases 0–7 iniciales).
 - SEO: metadatos por página, canónicas, `hreflang`, Open Graph generado, sitemap y `robots.txt`.
 - Cabeceras de seguridad (CSP, HSTS…). Sin cookies ni seguimiento.
 - Pruebas: 25 unitarias (Vitest) y 39 E2E (Playwright: escritorio, móvil y vista previa).
+
+Vídeos y redes sociales:
+
+- Catálogo de vídeos con los quince *shorts* del canal de YouTube (`@syscall.sc4`), en español. Los títulos son los del canal, sin emojis ni hashtags. Los de la primera computadora y la WWW se muestran en las historias «primer-computador» y «quien-invento-internet».
+- El pie de página enlaza a YouTube e Instagram.
+- El botón del vídeo complementario en las historias muestra el nombre de la plataforma («YouTube») en lugar de su identificador interno («youtube»).

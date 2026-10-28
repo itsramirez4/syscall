@@ -7,6 +7,13 @@ import { isPreviewEnabled, isVisible } from "./visibility";
 export type LocalizedVideo = Video & { localTitle: string; localDescription: string };
 export type LocalizedResource = Resource & { localDescription: string };
 
+const platformNames = { youtube: "YouTube", vimeo: "Vimeo", other: "" } as const;
+
+/** Display name of the platform hosting a video. */
+export function videoPlatformName(video: Video): string {
+  return video.platformLabel ?? platformNames[video.platform];
+}
+
 /** Videos that are visible and have a title and description in this locale. */
 export function getVideos(
   locale: Locale,

@@ -6,14 +6,12 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "@/features/videos/Videos.module.css";
-import { getVideos } from "@/lib/content/catalog";
+import { getVideos, videoPlatformName } from "@/lib/content/catalog";
 import { getStories, storyPath } from "@/lib/content/nexora";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format, formatDate } from "@/lib/i18n/format";
 import { resolveLocale } from "@/lib/i18n/params";
 import { buildMetadata, sectionAlternates } from "@/lib/metadata/build";
-
-const platformNames = { youtube: "YouTube", vimeo: "Vimeo", other: "" } as const;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/videos">): Promise<Metadata> {
   const locale = resolveLocale((await params).locale);
@@ -45,7 +43,7 @@ export default async function VideosPage({ params }: PageProps<"/[locale]/videos
             <ul className={styles.list}>
               {videos.map((video) => {
                 const story = stories.find((entry) => entry.story.id === video.relatedStoryId);
-                const platform = video.platformLabel ?? platformNames[video.platform];
+                const platform = videoPlatformName(video);
                 return (
                   <li key={video.id} className={styles.card}>
                     <div className={styles.badges}>

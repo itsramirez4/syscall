@@ -9,7 +9,10 @@ export const siteConfig = {
    * Official social profiles. Leave empty until real URLs exist:
    * the footer only renders the ones defined here.
    */
-  social: [] as ReadonlyArray<{ label: string; href: string }>,
+  social: [
+    { label: "YouTube", href: "https://www.youtube.com/@syscall.sc4" },
+    { label: "Instagram", href: "https://www.instagram.com/_syscall_/" },
+  ] as ReadonlyArray<{ label: string; href: string }>,
 } as const;
 
 export function absoluteUrl(path: string): string {
