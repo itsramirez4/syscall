@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertStoryLinksExist, getResources, getVideos } from "@/lib/content/catalog";
+import { assertStoryLinksExist, getVideos } from "@/lib/content/catalog";
 import { getCourses, getLesson } from "@/lib/content/clases";
 import { assertRelatedStoriesExist, getRelatedStories, getStories, getStoryBySlug } from "@/lib/content/nexora";
 import { buildNexoraFeed, escapeXml, feedPath } from "@/lib/content/feed";
@@ -66,7 +66,6 @@ describe("visibility", () => {
     expect(getStoryBySlug("es", "demo", true, [draft])).toBeDefined();
     // The example course is a draft.
     expect(getCourses("es", false)).toEqual([]);
-    expect(getResources("es", false)).toEqual([]);
     const draftVideo: Video = {
       id: "demo",
       status: "draft",

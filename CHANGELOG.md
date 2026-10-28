@@ -101,4 +101,4 @@ Recursos: documentos originales:
 - Se retiran MDN, la documentación de Python y la portada del RFC Editor.
 - Nuevo tipo de recurso `original` y campo `relatedStoryId`. Cada historia muestra sus documentos al final, en el bloque «Lee el original».
 - La compilación falla si un vídeo o un recurso enlaza una historia que no existe.
-
+- Los diez recursos se aprueban y pasan a `published`: Recursos deja de estar vacío y cada historia muestra sus documentos originales.

@@ -340,8 +340,16 @@ test("the Nexora feed lists every published story in each language and is discov
   );
 });
 
-test("original documents stay out of the public build while they are in review", async ({ page }) => {
+test("published original documents are listed in Recursos and at the end of their story", async ({ page, request }) => {
+  await page.goto("/recursos");
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(10);
+  await expect(page.getByRole("main").getByText("Documento original").first()).toBeVisible();
+
   await page.goto("/nexora/clave-publica");
-  await expect(page.getByRole("region", { name: "Sigue leyendo" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Lee el original" })).toHaveCount(0);
+  const originals = page.getByRole("region", { name: "Lee el original" });
+  await expect(originals.getByRole("heading", { level: 3 })).toHaveCount(2);
+  await expect(originals.getByText("En revisión")).toHaveCount(0);
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/recursos");
 });

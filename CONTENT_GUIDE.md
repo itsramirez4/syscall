@@ -114,4 +114,4 @@ Se añaden en `src/content/recursos/index.ts`:
 - Recursos reúne los **documentos originales** en los que se basan las historias (tipo `original`), con una guía de lectura en español. Solo se añaden documentos que se pueden leer gratis en línea.
 - `relatedStoryId` enlaza el recurso con una historia: aparece al final de ella, en el bloque «Lee el original». La compilación falla si la historia no existe (lo mismo para los vídeos).
 - La descripción solo afirma lo que está verificado en las fuentes de la historia o en el propio documento.
-- Los diez recursos actuales están en `review` ([auditoría](docs/editorial/2026-10-28-auditoria-documentos-originales.md)).
+- Los diez recursos actuales están publicados ([auditoría](docs/editorial/2026-10-28-auditoria-documentos-originales.md)).

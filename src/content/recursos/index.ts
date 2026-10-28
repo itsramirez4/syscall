@@ -6,14 +6,14 @@ import { z } from "zod";
  * read online, each with a short reading guide in Spanish. Every link and the
  * facts in each description were checked on 2026-10-28
  * (docs/editorial/2026-10-28-auditoria-documentos-originales.md).
- * They stay in "review" until the editorial team approves them.
+ * Approved and published on 2026-10-28.
  */
 export const resources = defineContent(
   z.array(resourceSchema),
   [
     {
       id: "sketch-maquina-analitica-1843",
-      status: "review",
+      status: "published",
       type: "original",
       category: "historia-informatica",
       language: "en",
@@ -27,7 +27,7 @@ export const resources = defineContent(
     },
     {
       id: "first-draft-edvac-1945",
-      status: "review",
+      status: "published",
       type: "original",
       category: "hardware",
       language: "en",
@@ -41,7 +41,7 @@ export const resources = defineContent(
     },
     {
       id: "shannon-1948",
-      status: "review",
+      status: "published",
       type: "original",
       category: "ciencia",
       language: "en",
@@ -55,7 +55,7 @@ export const resources = defineContent(
     },
     {
       id: "baran-1964",
-      status: "review",
+      status: "published",
       type: "original",
       category: "redes",
       language: "en",
@@ -69,7 +69,7 @@ export const resources = defineContent(
     },
     {
       id: "rfc-675",
-      status: "review",
+      status: "published",
       type: "original",
       category: "redes",
       language: "en",
@@ -83,7 +83,7 @@ export const resources = defineContent(
     },
     {
       id: "unix-time-sharing-system-1974",
-      status: "review",
+      status: "published",
       type: "original",
       category: "sistemas-operativos",
       language: "en",
@@ -97,7 +97,7 @@ export const resources = defineContent(
     },
     {
       id: "ellis-1970",
-      status: "review",
+      status: "published",
       type: "original",
       category: "ciberseguridad",
       language: "en",
@@ -111,7 +111,7 @@ export const resources = defineContent(
     },
     {
       id: "diffie-hellman-1976",
-      status: "review",
+      status: "published",
       type: "original",
       category: "ciberseguridad",
       language: "en",
@@ -125,7 +125,7 @@ export const resources = defineContent(
     },
     {
       id: "goldberg-1991",
-      status: "review",
+      status: "published",
       type: "guia",
       category: "programacion",
       language: "en",
@@ -139,7 +139,7 @@ export const resources = defineContent(
     },
     {
       id: "chm-timeline",
-      status: "review",
+      status: "published",
       type: "referencia",
       category: "historia-informatica",
       language: "en",

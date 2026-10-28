@@ -2,7 +2,7 @@
 
 - **Archivo:** `src/content/recursos/index.ts`
 - **Fecha:** 2026-10-28
-- **Estado de los diez recursos:** `review`. No se han publicado.
+- **Estado de los diez recursos:** `published` (aprobados el 2026-10-28).
 - **Sustituye a:** la selección de [2026-10-16-auditoria-recursos.md](2026-10-16-auditoria-recursos.md).
 
 ## Criterio
@@ -49,8 +49,7 @@ Estos documentos encajarían, pero sus enlaces devuelven 403 al acceso automáti
 
 También se descartó Corbató et al. (1962) sobre CTSS: la transcripción solo está disponible por `http` en un puerto no estándar, y la historia de llamadas al sistema ya tiene el artículo de UNIX.
 
-## Pendiente antes de publicar
+## Pendiente
 
-- Aprobar o corregir las descripciones (cambiar `status` a `published`).
 - Sketch (1843): la fuente de la historia pide verificar la transcripción contra un facsímil. No afecta al enlace, pero conviene saberlo antes de citarla.
 - Comprobar a mano los cuatro descartados por si alguno se puede leer gratis.
