@@ -30,6 +30,7 @@
 | cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
 | `/og/{locale}/{key}` | | Imágenes Open Graph (PNG estático) |
 | `/sitemap.xml`, `/robots.txt` | | `app/sitemap.ts`, `app/robots.ts` |
+| `/feed.xml` | `/en/feed.xml` | `app/[locale]/feed.xml/route.ts`: feed Atom de Nexora. Tiene extensión, así que el `matcher` de `proxy.ts` lo incluye de forma explícita |
 
 `src/proxy.ts` traduce la URL pública a la ruta interna (`/en/classes` → `/en/clases`) usando `config/routes.ts`. Ver [I18N.md](I18N.md).
 
@@ -64,7 +65,7 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 
 - Los estados editoriales son `draft | review | published | archived`. Solo `published` es público.
 - `isPreviewEnabled()`: está activa en `next dev`, o en cualquier entorno con `SYSCALL_CONTENT_PREVIEW=true`. En vista previa se muestra el contenido no publicado con un aviso, y todo el sitio queda en `noindex`.
-- El sitemap usa siempre `preview = false`.
+- El sitemap y el feed Atom usan siempre `preview = false`. El feed solo lleva el título, la descripción y la categoría de cada historia, nunca el texto ni las notas editoriales. Todas las páginas lo anuncian con `<link rel="alternate" type="application/atom+xml">` (`buildMetadata`), y el pie de página lo enlaza.
 - **Notas editoriales:** con `preview = false`, `getStories` y `getCourses` devuelven copias profundas sin ninguna propiedad `editorialNote`, a cualquier profundidad (`lib/content/editorial.ts`). La copia recorre solo arrays y objetos planos, que son los únicos que produce Zod, y no muta el original. Las páginas públicas no reciben esas notas, así que no pueden mostrarlas aunque un componente lo intente. Además, `SourcesList` solo las pinta si la página lo pide de forma explícita (`isPreviewEnabled()`).
 - Ver [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
 

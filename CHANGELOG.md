@@ -12,6 +12,13 @@ Seguridad editorial, validación y accesibilidad (fase técnica 1). No cambia ni
 - Payload del cliente: `ChapterNav` y `MainNav` reciben solo los datos que usan.
 - Pruebas: 25 unitarias y 8 E2E nuevas (de 25 a 50 unitarias y de 39 a 47 E2E), incluidas las de vista previa en móvil y sin JavaScript.
 
+Feed de Nexora:
+
+- Feed Atom por idioma en `/feed.xml` y `/en/feed.xml`, con las historias publicadas de la más reciente a la más antigua (título, descripción, categoría y enlace). Nunca incluye borradores ni notas editoriales, tampoco en la vista previa.
+- Todas las páginas lo anuncian en el `<head>` para que los navegadores y los lectores de feeds lo detecten, y el pie de página lo enlaza.
+- `updatedAt` pasa a ser obligatorio en las historias publicadas, porque fecha cada entrada. Las diez ya lo tenían.
+- Pruebas: unitarias del XML (orden, escape, rutas por idioma) y del enrutado, y una E2E que comprueba los dos feeds, la redirección de `/es/feed.xml` y los enlaces de descubrimiento.
+
 Historias relacionadas:
 
 - Cada historia termina con «Sigue leyendo» («Keep reading» en inglés): tres historias del mismo idioma, en tarjetas compactas (`StoryCard` con `compact`) que caben en la columna de lectura y a 320 px.

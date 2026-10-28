@@ -29,6 +29,12 @@ describe("resolveRequestPath (proxy)", () => {
     expect(resolveRequestPath("/en/about")).toEqual({ type: "rewrite", pathname: "/en/sobre-syscall" });
   });
 
+  it("routes the localized feed (see the proxy matcher)", () => {
+    expect(resolveRequestPath("/feed.xml")).toEqual({ type: "rewrite", pathname: "/es/feed.xml" });
+    expect(resolveRequestPath("/en/feed.xml")).toEqual({ type: "rewrite", pathname: "/en/feed.xml" });
+    expect(resolveRequestPath("/es/feed.xml")).toEqual({ type: "redirect", pathname: "/feed.xml" });
+  });
+
   it("redirects the explicit default prefix to the canonical URL", () => {
     expect(resolveRequestPath("/es")).toEqual({ type: "redirect", pathname: "/" });
     expect(resolveRequestPath("/es/nexora")).toEqual({ type: "redirect", pathname: "/nexora" });

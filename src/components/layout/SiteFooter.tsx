@@ -4,6 +4,7 @@ import { localeLabels, locales, type Locale } from "@/config/locales";
 import { mainNavigation } from "@/config/navigation";
 import { buildPath } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { feedPath } from "@/lib/content/feed";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import styles from "./SiteFooter.module.css";
@@ -21,6 +22,11 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
           </Link>
           <p className={styles.tagline}>{dict.footer.tagline}</p>
           <p className={styles.note}>{dict.footer.nexoraNote}</p>
+          <p className={styles.note}>
+            <a href={feedPath(locale)} type="application/atom+xml">
+              {dict.footer.feed}
+            </a>
+          </p>
         </div>
 
         <nav aria-labelledby="footer-sections" className={styles.column}>

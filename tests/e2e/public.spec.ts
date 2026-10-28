@@ -288,3 +288,37 @@ test("each story ends with three related stories in its own language", async ({ 
     "/nexora/primer-computador",
   );
 });
+
+test("the Nexora feed lists every published story in each language and is discoverable", async ({ page, request }) => {
+  const published = new Set(PUBLISHED_STORIES);
+  for (const [path, locale] of [
+    ["/feed.xml", "es"],
+    ["/en/feed.xml", "en"],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/atom+xml");
+    const xml = await response.text();
+    expect(xml).toContain(`xml:lang="${locale}"`);
+    const links = [...xml.matchAll(/<link rel="alternate" type="text\/html" href="https?:\/\/[^/"]+([^"]*)"\/>/g)]
+      .map((match) => match[1])
+      .filter((href) => href.includes("/nexora/"));
+    const expected = PUBLISHED_STORIES.filter((story) => story.startsWith("/en/") === (locale === "en"));
+    expect(links.sort(), path).toEqual([...expected].sort());
+    for (const href of links) expect(published.has(href), href).toBe(true);
+    for (const note of allEditorialNotes()) expect(xml).not.toContain(note);
+  }
+
+  const redirect = await request.get("/es/feed.xml", { maxRedirects: 0 });
+  expect(redirect.status()).toBe(308);
+  expect(redirect.headers().location).toMatch(/\/feed\.xml$/);
+
+  await page.goto("/en/nexora/system-calls");
+  await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute("href", /\/en\/feed\.xml$/);
+  await page.goto("/");
+  await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute("href", /[^n]\/feed\.xml$/);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Nuevas historias por RSS (Atom)" })).toHaveAttribute(
+    "href",
+    "/feed.xml",
+  );
+});

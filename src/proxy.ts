@@ -22,5 +22,8 @@ export const config = {
   matcher: [
     // Skip Next internals, the OG image endpoint and any path with a file extension.
     "/((?!_next|og/|.*[.].*).*)",
+    // The Nexora feed has an extension but is localized: /feed.xml → /es/feed.xml.
+    "/feed.xml",
+    "/:locale/feed.xml",
   ],
 };

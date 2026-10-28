@@ -3,6 +3,7 @@ import { defaultLocale, locales, ogLocales, type Locale } from "@/config/locales
 import { buildPath, type RouteKey } from "@/config/routes";
 import { absoluteUrl, siteConfig } from "@/config/site";
 import type { AlternateEntry } from "@/lib/content/alternates";
+import { feedPath, feedTitle } from "@/lib/content/feed";
 
 type PageMetadataInput = {
   locale: Locale;
@@ -41,6 +42,8 @@ export function buildMetadata(input: PageMetadataInput): Metadata {
     alternates: {
       canonical: absoluteUrl(path),
       languages: hasTranslations ? languages : undefined,
+      // Lets browsers and feed readers discover the Nexora feed from any page.
+      types: { "application/atom+xml": [{ url: absoluteUrl(feedPath(input.locale)), title: feedTitle }] },
     },
     openGraph: {
       type: input.type ?? "website",

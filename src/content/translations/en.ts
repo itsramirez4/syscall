@@ -392,6 +392,7 @@ const en: Dictionary = {
     languages: "Languages",
     project: "Project",
     nexoraNote: "Nexora is a Syscall project.",
+    feed: "New stories via RSS (Atom)",
     rights: "© {year} Syscall.",
   },
   notFound: {

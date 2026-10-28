@@ -42,6 +42,7 @@ src/
   app/[locale]/        Rutas públicas (raíz por idioma; ver I18N.md)
   app/og/              Imágenes Open Graph generadas en compilación
   app/sitemap.ts       Sitemap (solo contenido publicado)
+  app/[locale]/feed.xml/  Feed Atom de Nexora (/feed.xml, /en/feed.xml)
   app/robots.ts
   proxy.ts             Enrutado por idioma (antes "middleware")
   config/              Idiomas, rutas, navegación, datos del sitio

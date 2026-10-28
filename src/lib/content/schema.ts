@@ -504,6 +504,14 @@ export const storySchema = z
     const sourceIds = checkUniqueSourceIds(story.sources, ctx);
     checkSourceLocales(story.sources, Object.keys(story.translations), ctx);
     for (const [locale, translation] of Object.entries(story.translations)) {
+      // The Atom feed dates every entry with it.
+      if (translation?.status === "published" && !translation.updatedAt) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["translations", locale, "updatedAt"],
+          message: "Una historia publicada necesita `updatedAt` (se usa en el feed)",
+        });
+      }
       const chapterIds = new Set<string>();
       translation?.chapters.forEach((chapter, chapterIndex) => {
         if (chapterIds.has(chapter.id)) {

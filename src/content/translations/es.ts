@@ -395,6 +395,7 @@ const es = {
     languages: "Idiomas",
     project: "Proyecto",
     nexoraNote: "Nexora es un proyecto de Syscall.",
+    feed: "Nuevas historias por RSS (Atom)",
     rights: "© {year} Syscall.",
   },
   notFound: {

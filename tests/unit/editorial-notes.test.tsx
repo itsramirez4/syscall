@@ -22,6 +22,7 @@ const fixtureStory = defineContent(
     translations: {
       es: {
         status: "published",
+        updatedAt: "2026-10-01",
         slug: "fixture-notas",
         title: "Historia de prueba",
         description: "Solo para pruebas.",
@@ -30,6 +31,7 @@ const fixtureStory = defineContent(
       },
       en: {
         status: "published",
+        updatedAt: "2026-10-01",
         slug: "fixture-notes",
         title: "Test story",
         description: "Tests only.",

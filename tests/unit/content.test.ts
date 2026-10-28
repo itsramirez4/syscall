@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getResources, getVideos } from "@/lib/content/catalog";
 import { getCourses, getLesson } from "@/lib/content/clases";
 import { assertRelatedStoriesExist, getRelatedStories, getStories, getStoryBySlug } from "@/lib/content/nexora";
+import { buildNexoraFeed, escapeXml, feedPath } from "@/lib/content/feed";
 import { assertUniqueEntries } from "@/lib/content/registry";
 import {
   ContentValidationError,
@@ -36,7 +37,7 @@ function makeStory(overrides: Record<string, unknown> = {}) {
     category: "hardware",
     sources: [{ id: "s1", kind: "web", title: "Fuente" }],
     translations: {
-      es: { status: "published", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
+      es: { status: "published", updatedAt: "2026-10-01", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
     },
     ...overrides,
   };
@@ -97,8 +98,8 @@ describe("schema validation", () => {
 
   it("requires per-locale source fields in every translated locale", () => {
     const translations = {
-      es: { status: "published", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
-      en: { status: "published", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
+      es: { status: "published", updatedAt: "2026-10-01", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
+      en: { status: "published", updatedAt: "2026-10-01", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] },
     };
     const source = (publisher: unknown) => [{ id: "s1", kind: "web", title: "Source", publisher }];
     expect(() =>
@@ -835,7 +836,7 @@ describe("dictionaries", () => {
 
 describe("related stories", () => {
   function story(id: string, category: string, extra: Record<string, unknown> = {}) {
-    const translation = { status: "published", slug: id, title: id, description: "Desc", chapters: [chapter] };
+    const translation = { status: "published", updatedAt: "2026-10-01", slug: id, title: id, description: "Desc", chapters: [chapter] };
     return defineContent(
       storySchema,
       makeStory({ id, category, translations: { es: translation, en: { ...translation, slug: `${id}-en` } }, ...extra }),
@@ -884,5 +885,60 @@ describe("related stories", () => {
         expect(ids(related).slice(0, entry.story.related?.length ?? 0), entry.story.id).toEqual(entry.story.related ?? []);
       }
     }
+  });
+});
+
+describe("nexora feed", () => {
+  function story(id: string, updatedAt: string, extra: Record<string, unknown> = {}) {
+    return defineContent(
+      storySchema,
+      makeStory({
+        id,
+        translations: {
+          es: { status: "published", updatedAt, slug: id, title: `Título de ${id}`, description: "Desc", chapters: [chapter] },
+        },
+        ...extra,
+      }),
+      id,
+    ) as Story;
+  }
+
+  it("lists stories newest first, with absolute links and dated entries", () => {
+    const source = [story("vieja", "2026-01-02"), story("nueva", "2026-03-04"), story("media", "2026-02-03")];
+    const xml = buildNexoraFeed("es", getStories("es", false, source), es);
+    expect([...xml.matchAll(/<entry>\s*<id>[^<]*\/nexora\/([a-z-]+)<\/id>/g)].map((match) => match[1])).toEqual([
+      "nueva",
+      "media",
+      "vieja",
+    ]);
+    expect(xml).toMatch(/^<\?xml version="1.0" encoding="utf-8"\?>\n<feed xmlns="http:\/\/www.w3.org\/2005\/Atom" xml:lang="es">/);
+    expect(xml).toContain("<updated>2026-03-04T00:00:00Z</updated>");
+    expect(xml).toMatch(/<link rel="self" type="application\/atom\+xml" href="https?:\/\/[^"]+\/feed.xml"\/>/);
+    expect(xml).toContain(`label="${es.categories.hardware}"`);
+  });
+
+  it("escapes XML and uses the English paths and labels", () => {
+    const tricky = story("x", "2026-01-01", {
+      translations: {
+        en: { status: "published", updatedAt: "2026-01-01", slug: "x-en", title: "A < B & \"C\"", description: "It's <b>", chapters: [chapter] },
+      },
+    });
+    const xml = buildNexoraFeed("en", getStories("en", false, [tricky]), en);
+    expect(xml).toContain("<title>A &lt; B &amp; &quot;C&quot;</title>");
+    expect(xml).toContain("<summary>It&apos;s &lt;b&gt;</summary>");
+    expect(xml).toMatch(/\/en\/nexora\/x-en<\/id>/);
+    expect(xml).toMatch(/\/en\/feed.xml"\/>/);
+    expect(escapeXml("<&>")).toBe("&lt;&amp;&gt;");
+  });
+
+  it("requires updatedAt on published stories, not on drafts", () => {
+    const missing = { status: "published", slug: "demo", title: "Demo", description: "Desc", chapters: [chapter] };
+    expect(() => defineContent(storySchema, makeStory({ translations: { es: missing } }), "demo")).toThrow(/updatedAt/);
+    expect(() => defineContent(storySchema, makeStory({ translations: { es: { ...missing, status: "draft" } } }), "demo")).not.toThrow();
+  });
+
+  it("feed paths follow the locale prefix", () => {
+    expect(feedPath("es")).toBe("/feed.xml");
+    expect(feedPath("en")).toBe("/en/feed.xml");
   });
 });
