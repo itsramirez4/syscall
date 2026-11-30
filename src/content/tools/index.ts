@@ -14,7 +14,8 @@ export const tools = defineContent(
     {
       id: "entrenador-subnetting",
       status: "published",
-      availability: "proximamente",
+      availability: "beta",
+      url: "/tools/subnetting",
       type: "practica",
       category: "redes",
       audience: "estudiantes",

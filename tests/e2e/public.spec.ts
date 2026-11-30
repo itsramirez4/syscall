@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import en from "@/content/translations/en";
 import es from "@/content/translations/es";
 import { allEditorialNotes } from "./editorial";
+import { generateExercise, seededRandom, solve } from "@/features/tools/subnetting/exercises";
 
 const mainRoutes = [
   { path: "/", h1: /Entiende la tecnología/ },
@@ -360,8 +361,9 @@ test("Syscall Tools lists every tool and only links the ones that can be used", 
   const main = page.getByRole("main");
   await expect(main.getByRole("article")).toHaveCount(10);
   await expect(main.getByText("Próximamente").first()).toBeVisible();
-  // Upcoming tools have no page yet, so their cards carry no link.
-  await expect(main.getByRole("article").getByRole("link")).toHaveCount(0);
+  // Only usable tools link to their page; upcoming ones have no link.
+  await expect(main.getByRole("article").getByRole("link")).toHaveCount(1);
+  await expect(main.getByRole("link", { name: "Entrenador de subnetting" })).toHaveAttribute("href", "/tools/subnetting");
   await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Tools" })).toHaveAttribute(
     "href",
     "/tools",
@@ -375,5 +377,47 @@ test("Syscall Tools lists every tool and only links the ones that can be used", 
   expect((await request.get("/en/tools")).status()).toBe(404);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/tools");
+  expect(sitemap).toContain("/tools/subnetting");
   expect(sitemap).not.toContain("/en/tools");
+});
+
+test("the subnetting trainer checks answers, explains them and keeps session stats", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/tools/subnetting");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entrenador de subnetting");
+
+  // The first exercise is seeded, so its solution is known here too.
+  const solution = solve(generateExercise("subred", "facil", seededRandom(2026)));
+  await page.getByLabel("Dirección de red").fill(solution.network);
+  await page.getByLabel("Broadcast").fill(solution.broadcast);
+  await page.getByLabel("Primer host").fill(solution.firstHost);
+  await page.getByLabel("Último host").fill("192.168.0");
+  await page.getByLabel("Hosts útiles").fill(solution.hosts);
+  await page.getByRole("button", { name: "Comprobar" }).click();
+
+  await expect(page.getByRole("status")).toHaveText(/Casi/);
+  await expect(page.getByText(`Formato no válido · solución: ${solution.lastHost}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cómo se resuelve" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Siguiente ejercicio/ })).toBeFocused();
+
+  // Same-subnet questions are answered with one click.
+  await page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: "¿Misma subred?" }).click();
+  await page.getByRole("button", { name: "Ver la solución" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Esta es la solución/);
+
+  const stats = page.getByRole("complementary", { name: "Tu sesión" });
+  await expect(stats.getByText("Datos de una subred")).toBeVisible();
+  await expect(stats.getByText("¿Misma subred?")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("without JavaScript the trainer shows a solved example", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/tools/subnetting");
+  const solution = solve(generateExercise("subred", "facil", seededRandom(2026)));
+  await expect(page.getByText(solution.broadcast, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cómo se resuelve" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Comprobar" })).toHaveCount(0);
+  await context.close();
 });

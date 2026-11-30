@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+Entrenador de subnetting (Syscall Tools, beta):
+
+- Nueva página `/tools/subnetting` con ejercicios infinitos de cuatro tipos (datos de una subred, máscara y prefijo, dimensionar por hosts o por subredes, y «¿misma subred?») en tres niveles. Cada respuesta se corrige campo a campo (correcta, incorrecta, formato no válido o sin responder) y se explica paso a paso con el método del tamaño de bloque y una vista en binario.
+- Estadísticas de la sesión en memoria (racha, mejor racha, aciertos por tipo y el tipo que más cuesta), sin almacenamiento ni envío de datos.
+- Sin JavaScript muestra un ejemplo resuelto. En el catálogo pasa a «Beta», con enlace, y entra en el sitemap.
+- Pruebas: 12 unitarias (cálculo IPv4, generación de 2.400 ejercicios, corrección, explicación y textos en los dos diccionarios) y 2 E2E (flujo completo y versión sin JavaScript).
+
 Syscall Tools:
 
 - Nueva sección `/tools` (solo en español) con el catálogo de herramientas gratuitas: diez herramientas, todas como «Próximamente», con filtros por tipo y tema. Las próximas se dibujan con borde discontinuo y sin enlace.

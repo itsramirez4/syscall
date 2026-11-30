@@ -27,6 +27,7 @@
 | `/videos` | `/en/videos` | `app/[locale]/videos/page.tsx` |
 | `/recursos` | `/en/resources` | `app/[locale]/recursos/page.tsx` |
 | `/tools` | — (solo español) | `app/[locale]/tools/page.tsx`: catálogo de Syscall Tools |
+| `/tools/subnetting` | — (solo español) | `app/[locale]/tools/subnetting/page.tsx`: entrenador de subnetting |
 | `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |
 | cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
 | `/og/{locale}/{key}` | | Imágenes Open Graph (PNG estático) |
@@ -59,7 +60,7 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - Todas las páginas se **generan estáticamente** (`generateStaticParams`) a partir del contenido visible.
 - **Cache Components está desactivado** (`cacheComponents: false`). Con él, `generateStaticParams` no admite listas vacías, y los catálogos pueden estar vacíos legítimamente: hoy lo están Vídeos, Clases y Recursos, que no tienen nada publicado. Para un sitio de contenido basado en archivos no aporta ventajas. Reevaluarlo cuando Next.js lo haga obligatorio.
 - Un slug desconocido llama a `notFound()` y muestra la 404 localizada (`app/[locale]/not-found.tsx`, que lee el idioma con `next/root-params`).
-- Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, los siete bloques interactivos de las historias (`DefinitionExplorer`, `BitExplorer`, `KeyExchange`, `TuringMachine`, `FloatBits`, `Huffman` y `Scheduler`) y la página de error.
+- Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, los siete bloques interactivos de las historias (`DefinitionExplorer`, `BitExplorer`, `KeyExchange`, `TuringMachine`, `FloatBits`, `Huffman` y `Scheduler`), el entrenador de subnetting (`SubnettingTrainer`) y la página de error.
 - **A los componentes cliente se les pasan solo las propiedades que necesitan.** Todo lo que reciben se serializa en el payload que se entrega al navegador. Por ejemplo, `ChapterNav` recibe `{ id, title }` y no los capítulos completos, y `MainNav` recibe tres etiquetas y no el bloque `common` entero del diccionario.
 
 ## Contenido y visibilidad

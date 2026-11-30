@@ -1,6 +1,8 @@
 import { locales, type Locale } from "@/config/locales";
+import { isRouteAvailable } from "@/config/routes";
 import { courses } from "@/content/clases";
 import { stories } from "@/content/nexora";
+import { getTools } from "./catalog";
 import { coursePath, flattenLessons, getCourseLocales } from "./clases";
 import { getStoryLocales, storyPath } from "./nexora";
 import { isPreviewEnabled } from "./visibility";
@@ -44,6 +46,13 @@ export function getAlternateTable(preview = isPreviewEnabled()): AlternateEntry[
         }
       }
       table.push(lessonEntry);
+    }
+  }
+
+  // Syscall Tools pages that can be used. Their `url` is the path in the default locale.
+  for (const locale of locales.filter((item) => isRouteAvailable(item, "tools"))) {
+    for (const tool of getTools(locale, preview)) {
+      if (tool.url && tool.availability !== "proximamente") table.push({ [locale]: tool.url });
     }
   }
 

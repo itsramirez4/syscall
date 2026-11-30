@@ -22,7 +22,7 @@ test("mobile menu opens, closes with Escape and navigates", async ({ page }) => 
   await expect(nav.getByRole("link", { name: "Recursos" })).toBeHidden();
 });
 
-for (const path of ["/", "/nexora", "/clases", "/recursos", "/tools", "/en", "/esta-no-existe"]) {
+for (const path of ["/", "/nexora", "/clases", "/recursos", "/tools", "/tools/subnetting", "/en", "/esta-no-existe"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(
