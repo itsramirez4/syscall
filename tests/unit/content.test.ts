@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertStoryLinksExist, getVideos } from "@/lib/content/catalog";
+import { assertStoryLinksExist, getTools, getVideos } from "@/lib/content/catalog";
 import { getCourses, getLesson } from "@/lib/content/clases";
 import { assertRelatedStoriesExist, getRelatedStories, getStories, getStoryBySlug } from "@/lib/content/nexora";
 import { buildNexoraFeed, escapeXml, feedPath } from "@/lib/content/feed";
@@ -9,11 +9,13 @@ import {
   courseSchema,
   defineContent,
   storySchema,
+  toolListSchema,
   type Resource,
   type Story,
   type Video,
 } from "@/lib/content/schema";
 import { resources } from "@/content/recursos";
+import { tools } from "@/content/tools";
 import { courses } from "@/content/clases";
 import { stories } from "@/content/nexora";
 import { isVisible } from "@/lib/content/visibility";
@@ -981,5 +983,54 @@ describe("nexora feed", () => {
   it("feed paths follow the locale prefix", () => {
     expect(feedPath("es")).toBe("/feed.xml");
     expect(feedPath("en")).toBe("/en/feed.xml");
+  });
+});
+
+describe("syscall tools", () => {
+  const base = {
+    status: "published",
+    availability: "proximamente",
+    type: "practica",
+    category: "redes",
+    audience: "estudiantes",
+    glyph: "/24",
+    title: { es: "Herramienta" },
+    description: { es: "Descripción." },
+  };
+
+  it("needs a url once a tool can be used, and none before", () => {
+    expect(() => defineContent(toolListSchema, [{ ...base, id: "a" }], "tools")).not.toThrow();
+    expect(() => defineContent(toolListSchema, [{ ...base, id: "a", availability: "disponible" }], "tools")).toThrow(/url/);
+    expect(() => defineContent(toolListSchema, [{ ...base, id: "a", url: "/tools/a" }], "tools")).toThrow(/url/);
+    expect(() =>
+      defineContent(toolListSchema, [{ ...base, id: "a", availability: "beta", url: "/tools/a" }], "tools"),
+    ).not.toThrow();
+  });
+
+  it("rejects duplicated ids", () => {
+    expect(() => defineContent(toolListSchema, [{ ...base, id: "a" }, { ...base, id: "a" }], "tools")).toThrow(/«a»/);
+  });
+
+  it("lists available tools first, keeps content order and hides drafts and untranslated tools", () => {
+    const source = defineContent(
+      toolListSchema,
+      [
+        { ...base, id: "soon-1" },
+        { ...base, id: "ready", availability: "disponible", url: "/tools/ready" },
+        { ...base, id: "draft", status: "draft" },
+        { ...base, id: "soon-2" },
+        { ...base, id: "beta", availability: "beta", url: "/tools/beta" },
+        { ...base, id: "english-only", title: { en: "Tool" }, description: { en: "Text." } },
+      ],
+      "tools",
+    );
+    expect(getTools("es", false, source).map((tool) => tool.id)).toEqual(["ready", "beta", "soon-1", "soon-2"]);
+    expect(getTools("es", true, source).map((tool) => tool.id)).toContain("draft");
+    expect(getTools("en", false, source).map((tool) => tool.id)).toEqual(["english-only"]);
+  });
+
+  it("the published catalog is valid and in Spanish", () => {
+    expect(tools.length).toBeGreaterThan(0);
+    expect(getTools("es", false)).toHaveLength(tools.filter((tool) => tool.status === "published").length);
   });
 });

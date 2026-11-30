@@ -19,6 +19,7 @@ function getCopy(locale: (typeof locales)[number], key: string): ImageCopy | und
     clases: { eyebrow: `SYSCALL · ${dict.nav.clases.toUpperCase()}`, title: dict.clases.hero.lead },
     videos: { eyebrow: "SYSCALL", title: dict.videos.hero.title },
     recursos: { eyebrow: "SYSCALL", title: dict.recursos.hero.title },
+    tools: { eyebrow: "SYSCALL TOOLS", title: dict.tools.ogTitle },
     sobre: { eyebrow: "SYSCALL", title: dict.about.title },
   };
   if (Object.hasOwn(sections, key)) return sections[key];
@@ -28,7 +29,7 @@ function getCopy(locale: (typeof locales)[number], key: string): ImageCopy | und
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => [
-    ...(["home", "nexora", "clases", "videos", "recursos", "sobre"] as const)
+    ...(["home", "nexora", "clases", "videos", "recursos", "tools", "sobre"] as const)
       .filter((key) => isRouteAvailable(locale, key))
       .map((key) => ({ locale, key })),
     ...getStories(locale).map((entry) => ({ locale, key: `story-${entry.story.id}` })),

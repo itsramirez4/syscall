@@ -115,3 +115,14 @@ Se añaden en `src/content/recursos/index.ts`:
 - `relatedStoryId` enlaza el recurso con una historia: aparece al final de ella, en el bloque «Lee el original». La compilación falla si la historia no existe (lo mismo para los vídeos).
 - La descripción solo afirma lo que está verificado en las fuentes de la historia o en el propio documento.
 - Los diez recursos actuales están publicados ([auditoría](docs/editorial/2026-10-28-auditoria-documentos-originales.md)).
+
+## Syscall Tools
+
+Se añaden en `src/content/tools/index.ts` y se listan en `/tools`:
+
+- Todas las herramientas son **gratuitas y sin registro**. No se añaden muros de pago.
+- `status` es el estado editorial (solo `published` aparece en el catálogo). `availability` dice si la herramienta se puede usar: `disponible`, `beta` o `proximamente`.
+- Una herramienta `disponible` o `beta` necesita `url` (la ruta de su página, por ejemplo `/tools/subnetting`). Una `proximamente` no lleva `url`, para que no haya enlaces rotos. La compilación falla si no se cumple.
+- El catálogo ordena primero las disponibles, luego las beta y al final las próximas, respetando el orden del archivo dentro de cada grupo.
+- `glyph` es el código corto que se dibuja en la tarjeta (máximo 6 caracteres).
+- Para publicar una herramienta: crea su página en `src/app/[locale]/tools/<slug>/page.tsx`, y después cambia su `availability` y añade su `url`.

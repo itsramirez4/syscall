@@ -13,6 +13,7 @@ export const routeSegments = {
   clases: { es: "clases", en: "classes" },
   videos: { es: "videos", en: "videos" },
   recursos: { es: "recursos", en: "resources" },
+  tools: { es: "tools", en: "tools" },
   sobre: { es: "sobre-syscall", en: "about" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
@@ -28,6 +29,7 @@ const sectionLocales: Partial<Record<RouteKey, readonly Locale[]>> = {
   clases: ["es"],
   videos: ["es"],
   recursos: ["es"],
+  tools: ["es"],
 };
 
 export function isRouteAvailable(locale: Locale, route: RouteKey): boolean {

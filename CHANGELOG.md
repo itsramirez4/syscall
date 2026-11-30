@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+Syscall Tools:
+
+- Nueva sección `/tools` (solo en español) con el catálogo de herramientas gratuitas: diez herramientas, todas como «Próximamente», con filtros por tipo y tema. Las próximas se dibujan con borde discontinuo y sin enlace.
+- Nuevo contenido `src/content/tools` y esquema `toolSchema`: estado editorial, disponibilidad (`disponible`, `beta`, `proximamente`), tipo, tema, público y `url` obligatoria solo cuando la herramienta se puede usar.
+- «Tools» en la navegación y el pie, imagen Open Graph y entrada en el sitemap.
+- Portada: sección propia de Syscall Tools (después de Clases y antes de «Vídeos y recursos»), con cuatro herramientas destacadas y el enlace al catálogo. Las disponibles salen primero.
+- Pruebas: unitarias del esquema y del orden del catálogo, y una E2E de la sección.
+
 Seguridad editorial, validación y accesibilidad (fase técnica 1). No cambia ningún veredicto histórico ni estado editorial.
 
 - Fuentes: nuevo campo `editorialNote`, separado de `note`. Los cargadores públicos eliminan las notas editoriales de los datos de forma recursiva, sin mutar el original. Las tres notas internas de la historia piloto pasan a `editorialNote`, sin cambios de texto.

@@ -83,6 +83,7 @@ describe("getSwitchTarget", () => {
     expect(getSwitchTarget("/clases/redes", "en", table)).toBe("/en");
     expect(getSwitchTarget("/videos", "en", table)).toBe("/en");
     expect(getSwitchTarget("/recursos", "en", table)).toBe("/en");
+    expect(getSwitchTarget("/tools", "en", table)).toBe("/en");
   });
 
   it("falls back to home for unknown pages", () => {
@@ -93,11 +94,11 @@ describe("getSwitchTarget", () => {
 describe("isRouteAvailable", () => {
   it("publishes only Nexora, home and about in English", () => {
     for (const route of ["home", "nexora", "sobre"] as const) expect(isRouteAvailable("en", route)).toBe(true);
-    for (const route of ["clases", "videos", "recursos"] as const) expect(isRouteAvailable("en", route)).toBe(false);
+    for (const route of ["clases", "videos", "recursos", "tools"] as const) expect(isRouteAvailable("en", route)).toBe(false);
   });
 
   it("publishes every section in Spanish", () => {
-    for (const route of ["home", "nexora", "clases", "videos", "recursos", "sobre"] as const) {
+    for (const route of ["home", "nexora", "clases", "videos", "recursos", "tools", "sobre"] as const) {
       expect(isRouteAvailable("es", route)).toBe(true);
     }
   });
