@@ -126,3 +126,11 @@ Se añaden en `src/content/tools/index.ts` y se listan en `/tools`:
 - El catálogo ordena primero las disponibles, luego las beta y al final las próximas, respetando el orden del archivo dentro de cada grupo.
 - `glyph` es el código corto que se dibuja en la tarjeta (máximo 6 caracteres).
 - Para publicar una herramienta: crea su página en `src/app/[locale]/tools/<slug>/page.tsx`, y después cambia su `availability` y añade su `url`.
+
+### Entrenador de subnetting
+
+`/tools/subnetting` (`features/tools/subnetting`). Cuatro tipos de ejercicio (datos de una subred, máscara y prefijo, dimensionar y «¿misma subred?») en tres niveles: fácil (/24 a /30), medio (/16 a /30) y difícil (/8 a /30).
+
+- La lógica es pura y está probada: el cálculo IPv4 en `lib/math/ipv4.ts`, y la generación, la corrección y la explicación en `exercises.ts`. La explicación es una lista de claves de `tools.subnetting.explain`, así que los textos viven en los diccionarios.
+- El primer ejercicio sale de una semilla fija, de modo que el servidor y el navegador muestran el mismo. Sin JavaScript se ve ese ejemplo resuelto.
+- Las estadísticas de la sesión solo están en memoria: no se guarda ni se envía nada.
