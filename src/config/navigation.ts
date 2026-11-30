@@ -8,6 +8,7 @@ export const mainNavigation = [
   "clases",
   "videos",
   "recursos",
+  "tools",
   "sobre",
 ] as const satisfies readonly RouteKey[];
 

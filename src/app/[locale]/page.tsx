@@ -4,8 +4,9 @@ import { Ecosystem } from "@/features/home/Ecosystem";
 import { HomeHero } from "@/features/home/HomeHero";
 import { MoreSections } from "@/features/home/MoreSections";
 import { NexoraShowcase } from "@/features/home/NexoraShowcase";
+import { ToolsShowcase } from "@/features/home/ToolsShowcase";
 import { isRouteAvailable } from "@/config/routes";
-import { getResources, getVideos } from "@/lib/content/catalog";
+import { getResources, getTools, getVideos } from "@/lib/content/catalog";
 import { getCourses } from "@/lib/content/clases";
 import { getStories } from "@/lib/content/nexora";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -37,6 +38,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {isRouteAvailable(locale, "clases") ? (
         <ClasesShowcase locale={locale} dict={dict} courseCount={getCourses(locale).length} />
       ) : null}
+      {isRouteAvailable(locale, "tools") ? <ToolsShowcase locale={locale} dict={dict} tools={getTools(locale)} /> : null}
       <MoreSections
         locale={locale}
         dict={dict}

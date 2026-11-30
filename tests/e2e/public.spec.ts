@@ -9,6 +9,7 @@ const mainRoutes = [
   { path: "/clases", h1: /^Clases$/ },
   { path: "/videos", h1: /^Vídeos$/ },
   { path: "/recursos", h1: /^Recursos$/ },
+  { path: "/tools", h1: /^Syscall Tools$/ },
   { path: "/sobre-syscall", h1: /Sobre Syscall/ },
   { path: "/en", h1: /Understand technology/ },
   { path: "/en/nexora", h1: /Stories of technology/ },
@@ -352,4 +353,27 @@ test("published original documents are listed in Recursos and at the end of thei
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/recursos");
+});
+
+test("Syscall Tools lists every tool and only links the ones that can be used", async ({ page, request }) => {
+  await page.goto("/tools");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("article")).toHaveCount(10);
+  await expect(main.getByText("Próximamente").first()).toBeVisible();
+  // Upcoming tools have no page yet, so their cards carry no link.
+  await expect(main.getByRole("article").getByRole("link")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Tools" })).toHaveAttribute(
+    "href",
+    "/tools",
+  );
+
+  await page.goto("/");
+  const homeTools = page.getByRole("region", { name: "Practica redes y sistemas con herramientas gratuitas." });
+  await expect(homeTools.getByRole("listitem")).toHaveCount(4);
+  await expect(homeTools.getByRole("link", { name: "Ver todas las herramientas" })).toHaveAttribute("href", "/tools");
+
+  expect((await request.get("/en/tools")).status()).toBe(404);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/tools");
+  expect(sitemap).not.toContain("/en/tools");
 });

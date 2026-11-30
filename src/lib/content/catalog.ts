@@ -1,8 +1,9 @@
 import type { Locale } from "@/config/locales";
 import { stories as registeredStories } from "@/content/nexora";
 import { resources as registeredResources } from "@/content/recursos";
+import { tools as registeredTools } from "@/content/tools";
 import { videos as registeredVideos } from "@/content/videos";
-import { ContentValidationError, type Resource, type Story, type Video } from "./schema";
+import { ContentValidationError, toolAvailabilities, type Resource, type Story, type Tool, type Video } from "./schema";
 import { isPreviewEnabled, isVisible } from "./visibility";
 
 assertStoryLinksExist();
@@ -58,4 +59,31 @@ export function getResources(
       const localDescription = resource.description[locale];
       return localDescription ? [{ ...resource, localDescription }] : [];
     });
+}
+
+export type LocalizedTool = Tool & { localTitle: string; localDescription: string };
+
+/**
+ * Tools that are visible and have a title and description in this locale:
+ * available first, then beta, then upcoming; content order within each group.
+ */
+export function getTools(
+  locale: Locale,
+  preview = isPreviewEnabled(),
+  source: readonly Tool[] = registeredTools,
+): LocalizedTool[] {
+  return source
+    .filter((tool) => isVisible(tool.status, preview))
+    .flatMap((tool) => {
+      const localTitle = tool.title[locale];
+      const localDescription = tool.description[locale];
+      return localTitle && localDescription ? [{ ...tool, localTitle, localDescription }] : [];
+    })
+    .map((tool, index) => ({ tool, index }))
+    .sort(
+      (a, b) =>
+        toolAvailabilities.indexOf(a.tool.availability) - toolAvailabilities.indexOf(b.tool.availability) ||
+        a.index - b.index,
+    )
+    .map(({ tool }) => tool);
 }

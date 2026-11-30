@@ -26,6 +26,7 @@
 | `/clases/{curso}/{leccion}` | `/en/classes/…` | `app/[locale]/clases/[curso]/[leccion]/page.tsx` |
 | `/videos` | `/en/videos` | `app/[locale]/videos/page.tsx` |
 | `/recursos` | `/en/resources` | `app/[locale]/recursos/page.tsx` |
+| `/tools` | — (solo español) | `app/[locale]/tools/page.tsx`: catálogo de Syscall Tools |
 | `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |
 | cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
 | `/og/{locale}/{key}` | | Imágenes Open Graph (PNG estático) |

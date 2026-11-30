@@ -656,6 +656,50 @@ export const resourceSchema = z.object({
 });
 export type Resource = z.infer<typeof resourceSchema>;
 
+/* ---------- Tools (Syscall Tools) ---------- */
+
+export const toolTypes = ["practica", "utilidad", "simulador", "referencia"] as const;
+export const toolAudiences = ["estudiantes", "sysadmins", "todos"] as const;
+/** Ordered as listed: available tools first, then beta, then upcoming. */
+export const toolAvailabilities = ["disponible", "beta", "proximamente"] as const;
+
+export const toolSchema = z
+  .object({
+    id: slugSchema,
+    /** Editorial status: only `published` tools are listed. */
+    status: editorialStatusSchema,
+    /** Whether the tool itself can be used yet. */
+    availability: z.enum(toolAvailabilities),
+    type: z.enum(toolTypes),
+    category: categorySchema,
+    audience: z.enum(toolAudiences),
+    /** Short code drawn on the card, e.g. "/24". */
+    glyph: z.string().trim().min(1).max(6),
+    /** A tool is listed in a locale only if it has a title and a description in it. */
+    title: localized(text),
+    description: localized(text),
+    /** Internal path of the tool's page. Required once the tool can be used; forbidden before. */
+    url: z.string().regex(/^\/[^\s]*$/, "Ruta interna esperada (por ejemplo «/tools/subnetting»)").optional(),
+  })
+  .superRefine((tool, ctx) => {
+    if (tool.availability !== "proximamente" && !tool.url) {
+      ctx.addIssue({ code: "custom", path: ["url"], message: "Una herramienta disponible o en beta necesita `url`" });
+    }
+    if (tool.availability === "proximamente" && tool.url) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["url"],
+        message: "Una herramienta «próximamente» no lleva `url`: el enlace estaría roto",
+      });
+    }
+  });
+export type Tool = z.infer<typeof toolSchema>;
+
+export const toolListSchema = z.array(toolSchema).superRefine((tools, ctx) => {
+  const duplicated = duplicatesOf(tools.map((tool) => tool.id));
+  if (duplicated) ctx.addIssue({ code: "custom", message: `IDs de herramienta duplicados: ${duplicated}` });
+});
+
 /* ---------- Validation entry point ---------- */
 
 export class ContentValidationError extends Error {

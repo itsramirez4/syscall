@@ -42,6 +42,7 @@ const es = {
     clases: "Clases",
     videos: "Vídeos",
     recursos: "Recursos",
+    tools: "Tools",
     sobre: "Sobre Syscall",
   },
   home: {
@@ -78,6 +79,15 @@ const es = {
       emptyText: "Mientras tanto, puedes descubrir las historias de Nexora.",
       emptyCta: "Ir a Nexora",
       cta: "Ver todas las clases",
+    },
+    tools: {
+      eyebrow: "Syscall Tools · Gratis y sin registro",
+      title: "Practica redes y sistemas con herramientas gratuitas.",
+      text: "Entrenadores, simuladores y utilidades en español para aprobar el examen y ahorrar tiempo en el trabajo. Sin muros de pago: aprender no debería tener barreras.",
+      featuredLabel: "Algunas de las herramientas",
+      cta: "Ver todas las herramientas",
+      count: "{n} de {total} disponibles",
+      none: "Las primeras llegan muy pronto",
     },
     more: {
       title: "Vídeos y recursos",
@@ -371,6 +381,41 @@ const es = {
       diagrama: "Diagrama",
       descarga: "Descargable",
     },
+  },
+  tools: {
+    metaTitle: "Syscall Tools — Herramientas gratuitas de redes y sistemas",
+    ogTitle: "Herramientas gratuitas para aprender redes y sistemas",
+    metaDescription:
+      "Herramientas gratuitas para aprender redes y sistemas: subnetting, comandos, simuladores y laboratorios, en español y sin registro.",
+    hero: {
+      eyebrow: "Gratis · Sin registro · En español",
+      title: "Syscall Tools",
+      lead: "Herramientas para practicar redes y sistemas, aprobar el examen y ahorrar tiempo en el trabajo. Todas gratuitas, para que nada te frene al aprender.",
+    },
+    emptyTitle: "Las primeras herramientas están en preparación",
+    emptyText: "Muy pronto aparecerán aquí.",
+    categoryLabel: "Tema",
+    typeLabel: "Tipo",
+    open: "Abrir herramienta",
+    types: {
+      practica: "Práctica",
+      utilidad: "Utilidad",
+      simulador: "Simulador",
+      referencia: "Referencia",
+    },
+    audiences: {
+      estudiantes: "Estudiantes",
+      sysadmins: "Sysadmins",
+      todos: "Para todos",
+    },
+    availability: {
+      disponible: "Disponible",
+      beta: "Beta",
+      proximamente: "Próximamente",
+    },
+    suggestTitle: "¿Echas en falta alguna herramienta?",
+    suggestText: "Cuéntanoslo en los comentarios de cualquier vídeo de Syscall: las siguientes las decide la comunidad.",
+    suggestCta: "Ir al canal de YouTube",
   },
   about: {
     metaTitle: "Sobre Syscall",

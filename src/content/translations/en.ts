@@ -39,6 +39,7 @@ const en: Dictionary = {
     clases: "Classes",
     videos: "Videos",
     recursos: "Resources",
+    tools: "Tools",
     sobre: "About Syscall",
   },
   home: {
@@ -75,6 +76,15 @@ const en: Dictionary = {
       emptyText: "In the meantime, you can discover Nexora's stories.",
       emptyCta: "Go to Nexora",
       cta: "See all classes",
+    },
+    tools: {
+      eyebrow: "Syscall Tools · Free, no sign-up",
+      title: "Practise networking and systems with free tools.",
+      text: "Trainers, simulators and utilities to pass the exam and save time at work. No paywalls: learning should have no barriers.",
+      featuredLabel: "Some of the tools",
+      cta: "See all the tools",
+      count: "{n} of {total} available",
+      none: "The first ones are coming very soon",
     },
     more: {
       title: "Videos and resources",
@@ -367,6 +377,41 @@ const en: Dictionary = {
       diagrama: "Diagram",
       descarga: "Download",
     },
+  },
+  tools: {
+    metaTitle: "Syscall Tools — Free networking and systems tools",
+    ogTitle: "Free tools for learning networking and systems",
+    metaDescription:
+      "Free tools for learning networking and systems: subnetting, commands, simulators and labs, with no sign-up.",
+    hero: {
+      eyebrow: "Free · No sign-up",
+      title: "Syscall Tools",
+      lead: "Tools to practise networking and systems, pass the exam and save time at work. All free, so nothing gets in the way of learning.",
+    },
+    emptyTitle: "The first tools are in the works",
+    emptyText: "They will appear here very soon.",
+    categoryLabel: "Topic",
+    typeLabel: "Type",
+    open: "Open tool",
+    types: {
+      practica: "Practice",
+      utilidad: "Utility",
+      simulador: "Simulator",
+      referencia: "Reference",
+    },
+    audiences: {
+      estudiantes: "Students",
+      sysadmins: "Sysadmins",
+      todos: "Everyone",
+    },
+    availability: {
+      disponible: "Available",
+      beta: "Beta",
+      proximamente: "Coming soon",
+    },
+    suggestTitle: "Missing a tool?",
+    suggestText: "Tell us in the comments of any Syscall video: the community decides what comes next.",
+    suggestCta: "Go to the YouTube channel",
   },
   about: {
     metaTitle: "About Syscall",
