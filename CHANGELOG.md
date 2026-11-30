@@ -7,7 +7,11 @@ Entrenador de subnetting (Syscall Tools, beta):
 - Nueva página `/tools/subnetting` con ejercicios infinitos de cuatro tipos (datos de una subred, máscara y prefijo, dimensionar por hosts o por subredes, y «¿misma subred?») en tres niveles. Cada respuesta se corrige campo a campo (correcta, incorrecta, formato no válido o sin responder) y se explica paso a paso con el método del tamaño de bloque y una vista en binario.
 - Estadísticas de la sesión en memoria (racha, mejor racha, aciertos por tipo y el tipo que más cuesta), sin almacenamiento ni envío de datos.
 - Sin JavaScript muestra un ejemplo resuelto. En el catálogo pasa a «Beta», con enlace, y entra en el sitemap.
-- Pruebas: 12 unitarias (cálculo IPv4, generación de 2.400 ejercicios, corrección, explicación y textos en los dos diccionarios) y 2 E2E (flujo completo y versión sin JavaScript).
+- Respuestas tolerantes: se aceptan comas en lugar de puntos (los teclados numéricos en español del móvil a menudo solo ofrecen la coma), espacios alrededor de los puntos, ceros a la izquierda en los octetos y separadores de miles en el número de hosts.
+- Explicaciones revisadas: los prefijos que acaban en un octeto (/8, /16, /24) se explican sin «256 − 0»; se indica que los octetos de detrás valen 0 en la red y 255 en el broadcast; se justifica el mínimo de bits («con uno menos no llega»); la pregunta de dividir una red pide subredes «lo más grandes posible», para que tenga una sola respuesta, y ninguna frase dice «1 bits» o «1 hosts». El nivel difícil ya no genera direcciones 127.x (loopback).
+- La región que anuncia el resultado («¡Correcto!», «Casi») está siempre en la página, para que los lectores de pantalla la anuncien.
+- Pruebas: 13 unitarias (cálculo IPv4, generación, corrección tolerante, explicación y textos en los dos diccionarios) y 27 E2E. La suite `subnetting.public.spec.ts` resuelve 220 ejercicios de todos los tipos y niveles calculando las respuestas con aritmética propia, independiente del código del sitio, y prueba errores, doble clic, teclado, cambio de nivel, la vista en binario y móvil a 320 px.
+- Revisión fuera del repositorio: 180.000 ejercicios generados, con sus soluciones y cada paso de la explicación, contrastados con la biblioteca `ipaddress` de Python (0 discrepancias), y casi 500.000 frases renderizadas revisadas en busca de marcadores sin rellenar o concordancias erróneas, y auditoría de accesibilidad con axe (0 incidencias).
 
 Syscall Tools:
 
