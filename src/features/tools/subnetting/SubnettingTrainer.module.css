@@ -161,8 +161,10 @@
   font-weight: 600;
 }
 
+/* The live region stays in the page while empty (screen readers only announce
+   changes to a region that already exists); it just takes no room. */
 .verdict:empty {
-  display: none;
+  margin-top: calc(-1 * var(--space-5));
 }
 
 .verdict[data-state="correct"] {

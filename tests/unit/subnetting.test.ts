@@ -132,6 +132,26 @@ describe("subnetting exercises", () => {
     ).toEqual({ network: "correct", broadcast: "wrong", firstHost: "invalid", lastHost: "correct", hosts: "correct" });
   });
 
+  it("forgive commas, spaces around dots, leading zeros and thousands separators", () => {
+    const exercise: Exercise = { kind: "subred", ip: ip("10.1.2.3"), prefix: 16 };
+    expect(
+      check(exercise, {
+        network: "10,1,0,0",
+        broadcast: "010.001.255.255",
+        firstHost: "10. 1 .0.1",
+        lastHost: "10.1.255.254",
+        hosts: "65.534",
+      }),
+    ).toEqual({ network: "correct", broadcast: "correct", firstHost: "correct", lastHost: "correct", hosts: "correct" });
+    for (const hosts of ["65534", "65,534", "65 534"]) expect(check(exercise, { hosts }).hosts).toBe("correct");
+    expect(check(exercise, { hosts: "6.5534" }).hosts).toBe("invalid");
+    expect(check(exercise, { network: "10.1.0.0.0" }).network).toBe("invalid");
+    expect(check(exercise, { network: "0010.1.0.0" }).network).toBe("invalid");
+    const mask: Exercise = { kind: "mascara", prefix: 24, ask: "mask" };
+    expect(check(mask, { answer: "255,255,255,000" })).toEqual({ answer: "correct" });
+    expect(check(mask, { answer: "/24" })).toEqual({ answer: "invalid" });
+  });
+
   it("accept prefixes with or without the slash", () => {
     const exercise: Exercise = { kind: "dimensionar", need: "hosts", count: 50 };
     expect(check(exercise, { prefix: "26" })).toEqual({ prefix: "correct" });
@@ -147,6 +167,14 @@ describe("subnetting exercises", () => {
     expect(steps[1].values).toMatchObject({ octet: "4", maskOctet: 224, block: 32 });
     expect(steps[2].values).toMatchObject({ value: 130, start: 128, end: 159 });
     expect(explain({ kind: "mascara", prefix: 20, ask: "mask" })[2].values).toMatchObject({ ones: 4, value: 240 });
+    expect(explain({ kind: "subred", ip: ip("10.200.3.4"), prefix: 8 }).map((step) => step.key)).toEqual([
+      "mask",
+      "boundary",
+      "hostOctets",
+      "hosts",
+    ]);
+    expect(explain({ kind: "subred", ip: ip("172.20.77.9"), prefix: 19 }).map((step) => step.key)).toContain("afterOctets");
+    expect(explain({ kind: "mascara", prefix: 9, ask: "mask" }).map((step) => step.key)).toContain("maskPartialOne");
   });
 
   it("every explanation step has a text in both dictionaries", () => {
@@ -168,5 +196,10 @@ describe("trainer statistics", () => {
     expect(stats.byKind.subred).toEqual({ correct: 3, total: 4 });
     expect(weakestKind(stats)).toBe("mascara");
     expect(weakestKind(record(emptyStats(), "subred", false))).toBeNull();
+    // Doing well everywhere still points at the relatively weakest type.
+    let good = emptyStats();
+    for (const correct of [true, true, true, true]) good = record(good, "mascara", correct);
+    for (const correct of [true, true, false]) good = record(good, "dimensionar", correct);
+    expect(weakestKind(good)).toBe("dimensionar");
   });
 });

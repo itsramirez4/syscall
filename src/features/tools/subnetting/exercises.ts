@@ -85,7 +85,9 @@ function randomIp(random: Random, level: Level): number {
       ? fromOctets(172, int(random, 16, 31), int(random, 0, 255), int(random, 1, 254))
       : fromOctets(10, int(random, 0, 255), int(random, 0, 255), int(random, 1, 254));
   }
-  return fromOctets(int(random, 1, 223), int(random, 0, 255), int(random, 0, 255), int(random, 0, 255));
+  // Any unicast first octet (1–223) except 127, the loopback range.
+  const first = int(random, 1, 222);
+  return fromOctets(first >= 127 ? first + 1 : first, int(random, 0, 255), int(random, 0, 255), int(random, 0, 255));
 }
 
 /** A host address (not network, not broadcast) of the given subnet. */
@@ -107,7 +109,8 @@ export function generateExercise(kind: ExerciseKind, level: Level, random: Rando
       if (random() < 0.5) {
         // Smallest subnet for `count` hosts: the answer stays within the level's prefixes.
         const prefix = int(random, minPrefix, maxPrefix);
-        const count = int(random, usableHosts(prefix + 1) + 1, usableHosts(prefix));
+        // At least 2 hosts, so no prompt ever says "1 hosts".
+        const count = int(random, Math.max(2, usableHosts(prefix + 1) + 1), usableHosts(prefix));
         return { kind, need: "hosts", count };
       }
       const base = level === "facil" ? 24 : level === "medio" ? pick(random, [16, 20, 24]) : pick(random, [8, 12, 16, 20]);
@@ -192,13 +195,15 @@ function checkField(exercise: Exercise, field: FieldId, raw: string, expected: s
   const isAddress =
     exercise.kind === "subred" ? field !== "hosts" : exercise.kind === "mascara" && exercise.ask === "mask";
   if (isAddress) {
-    const value = parseIp(text);
+    const value = parseIp(normalizeAddress(text));
     if (value === null) return "invalid";
     return formatIp(value) === expected ? "correct" : "wrong";
   }
   if (field === "hosts") {
-    if (!/^\d+$/.test(text)) return "invalid";
-    return String(Number(text)) === expected ? "correct" : "wrong";
+    // Thousands separators are fine: "65.534", "65,534" or "65 534".
+    const digits = /^\d{1,3}([.,\s]\d{3})+$/.test(text) ? text.replace(/[.,\s]/g, "") : text;
+    if (!/^\d+$/.test(digits)) return "invalid";
+    return String(Number(digits)) === expected ? "correct" : "wrong";
   }
   if (field === "same") {
     if (text !== "true" && text !== "false") return "invalid";
@@ -207,6 +212,19 @@ function checkField(exercise: Exercise, field: FieldId, raw: string, expected: s
   const prefix = parsePrefix(text);
   if (prefix === null) return "invalid";
   return `/${prefix}` === expected ? "correct" : "wrong";
+}
+
+/**
+ * Forgiving reading of an address typed by a student: commas instead of dots
+ * (Spanish number keyboards on phones often only offer the comma), spaces
+ * around the separators and leading zeros ("192.168.001.010") are accepted.
+ */
+export function normalizeAddress(text: string): string {
+  return text
+    .replace(/\s*[.,]\s*/g, ".")
+    .split(".")
+    .map((part) => (/^\d{2,3}$/.test(part) ? part.replace(/^0+(?=\d)/, "") : part))
+    .join(".");
 }
 
 /* ---------- Explanation ---------- */
@@ -235,15 +253,26 @@ export function explain(exercise: Exercise): Step[] {
       const value = octets(ip)[index];
       const start = Math.floor(value / step) * step;
       const solution = solve(exercise);
+      const hosts: Step = {
+        key: "hosts",
+        values: { bits: 32 - prefix, hosts: solution.hosts, first: solution.firstHost, last: solution.lastHost },
+      };
+      // /8, /16 and /24 end exactly at an octet: no block to work out.
+      if (maskOctet === 0) {
+        return [
+          { key: "mask", values: { prefix, mask: formatIp(mask) } },
+          { key: "boundary", values: { prefix, mask: formatIp(mask) } },
+          { key: "hostOctets", values: { network: solution.network, broadcast: solution.broadcast } },
+          hosts,
+        ];
+      }
       return [
         { key: "mask", values: { prefix, mask: formatIp(mask) } },
         { key: "block", values: { octet: ordinals[index], maskOctet, block: step } },
         { key: "range", values: { value, start, end: start + step - 1, block: step } },
+        ...(index < 3 ? [{ key: "afterOctets", values: { count: 3 - index } }] : []),
         { key: "networkBroadcast", values: { network: solution.network, broadcast: solution.broadcast } },
-        {
-          key: "hosts",
-          values: { bits: 32 - prefix, hosts: solution.hosts, first: solution.firstHost, last: solution.lastHost },
-        },
+        hosts,
       ];
     }
     case "mascara": {
@@ -257,9 +286,11 @@ export function explain(exercise: Exercise): Step[] {
       ];
       if (prefix < 32) {
         steps.push(
-          ones > 0
-            ? { key: "maskPartial", values: { ones, sum: weights.join(" + "), value: weights.reduce((a, b) => a + b, 0) } }
-            : { key: "maskZero", values: {} },
+          ones === 0
+            ? { key: "maskZero", values: {} }
+            : ones === 1
+              ? { key: "maskPartialOne", values: {} }
+              : { key: "maskPartial", values: { ones, sum: weights.join(" + "), value: weights.reduce((a, b) => a + b, 0) } },
         );
       }
       steps.push({ key: "maskResult", values: { prefix, mask: formatIp(maskFromPrefix(prefix)) } });
@@ -271,13 +302,13 @@ export function explain(exercise: Exercise): Step[] {
         const bits = 32 - prefix;
         return [
           { key: "needHosts", values: { count: exercise.count, total: exercise.count + 2 } },
-          { key: "power", values: { bits, power: 2 ** bits, total: exercise.count + 2 } },
+          { key: "power", values: { bits, power: 2 ** bits, total: exercise.count + 2, fewer: bits - 1, fewerPower: 2 ** (bits - 1) } },
           { key: "hostPrefix", values: { bits, prefix, usable: usableHosts(prefix) } },
         ];
       }
       const bits = bitsForSubnets(exercise.count);
       return [
-        { key: "needSubnets", values: { count: exercise.count, bits, power: 2 ** bits } },
+        { key: "needSubnets", values: { count: exercise.count, bits, power: 2 ** bits, fewer: bits - 1, fewerPower: 2 ** (bits - 1) } },
         { key: "subnetPrefix", values: { base: exercise.base, bits, prefix, usable: usableHosts(prefix) } },
       ];
     }
