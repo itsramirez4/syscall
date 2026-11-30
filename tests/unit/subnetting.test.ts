@@ -196,5 +196,10 @@ describe("trainer statistics", () => {
     expect(stats.byKind.subred).toEqual({ correct: 3, total: 4 });
     expect(weakestKind(stats)).toBe("mascara");
     expect(weakestKind(record(emptyStats(), "subred", false))).toBeNull();
+    // Doing well everywhere still points at the relatively weakest type.
+    let good = emptyStats();
+    for (const correct of [true, true, true, true]) good = record(good, "mascara", correct);
+    for (const correct of [true, true, false]) good = record(good, "dimensionar", correct);
+    expect(weakestKind(good)).toBe("dimensionar");
   });
 });
