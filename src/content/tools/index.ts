@@ -22,7 +22,7 @@ export const tools = defineContent(
       glyph: "/24",
       title: { es: "Entrenador de subnetting" },
       description: {
-        es: "Ejercicios infinitos de subredes, VLSM, sumarización y binario, con la solución explicada paso a paso y estadísticas de tus fallos.",
+        es: "Ejercicios infinitos de subredes, máscaras, wildcards y VLSM, con la solución explicada paso a paso, estadísticas de tus fallos y modo examen.",
       },
     },
     {

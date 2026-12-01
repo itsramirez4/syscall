@@ -129,8 +129,13 @@ Se añaden en `src/content/tools/index.ts` y se listan en `/tools`:
 
 ### Entrenador de subnetting
 
-`/tools/subnetting` (`features/tools/subnetting`). Cuatro tipos de ejercicio (datos de una subred, máscara y prefijo, dimensionar y «¿misma subred?») en tres niveles: fácil (/24 a /30), medio (/16 a /30) y difícil (/8 a /30).
+`/tools/subnetting` (`features/tools/subnetting`). Seis tipos de ejercicio (datos de una subred, máscara y prefijo, wildcard, dimensionar, «¿misma subred?» y VLSM) en tres niveles: fácil (/24 a /30), medio (/16 a /30) y difícil (/8 a /30). Dos modos: práctica, con corrección y explicación al momento, y examen, con 10 preguntas sin corrección hasta el final, tiempo, revisión y una imagen del resultado para compartir.
+
+**Enlaces directos** (para las descripciones de los vídeos): `?tipo=` con `mezcla`, `subred`, `mascara`, `wildcard`, `dimensionar`, `misma-red` o `vlsm`; `&nivel=` con `facil`, `medio` o `dificil`, y `&modo=examen` para abrir el examen. Por ejemplo, `/tools/subnetting?tipo=vlsm&nivel=medio` o `/tools/subnetting?tipo=mezcla&nivel=dificil&modo=examen`. Los valores desconocidos se ignoran, y la barra de direcciones se actualiza al cambiar de tipo, de nivel o de modo, así que basta con copiarla.
+
+- **VLSM** tiene una única respuesta posible: cada petición necesita un tamaño de bloque distinto, y se asignan de mayor a menor desde la primera dirección.
 
 - La lógica es pura y está probada: el cálculo IPv4 en `lib/math/ipv4.ts`, y la generación, la corrección y la explicación en `exercises.ts`. La explicación es una lista de claves de `tools.subnetting.explain`, así que los textos viven en los diccionarios.
 - El primer ejercicio sale de una semilla fija, de modo que el servidor y el navegador muestran el mismo. Sin JavaScript se ve ese ejemplo resuelto.
 - Las estadísticas de la sesión solo están en memoria: no se guarda ni se envía nada.
+- La imagen del examen se dibuja en el navegador (1200×630, el tamaño de las vistas previas en redes) y no se sube a ningún sitio. Para compartirla se usa el menú de compartir del sistema si existe; si no, se copia el texto con el enlace.

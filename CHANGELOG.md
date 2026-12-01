@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+Entrenador de subnetting, ampliación:
+
+- Ejercicios de **VLSM**: una red y de 3 a 5 peticiones de hosts que hay que asignar de mayor a menor. Se responde una tabla (red, prefijo, primer y último host por subred) y la explicación ordena las peticiones y justifica cada bloque. Cada petición necesita un tamaño de bloque distinto, así que la respuesta es única.
+- Ejercicios de **máscara wildcard**: de una red a su wildcard para una ACL, y de una wildcard al prefijo, con la resta octeto a octeto y la vista en binario.
+- **Enlaces directos** `?tipo=…&nivel=…&modo=examen`, para enlazar cada vídeo con su práctica. La barra de direcciones se actualiza al cambiar de tipo, de nivel o de modo.
+- **Modo examen**: 10 preguntas sin corrección hasta el final, con cronómetro y barra de progreso; después, nota, tiempo, revisión pregunta a pregunta (tu respuesta, la solución y la explicación) e imagen de 1200×630 para compartir o descargar.
+- Corregido: el catálogo prometía «sumarización», que el entrenador no tiene.
+- Accesibilidad: las tablas que se desplazan en el móvil se pueden mover con el teclado y tienen un nombre propio, y la fila de las preguntas de sí o no tiene etiqueta. Ninguna columna del entrenador crece más que la pantalla (320 px).
+- Pruebas: 127 unitarias (incluida la verificación independiente de wildcard y VLSM) y 126 E2E. La suite del entrenador cubre los seis tipos, los enlaces, el examen completo con su nota, el menú de compartir y la imagen descargada. Fuera del repositorio: 216.000 ejercicios contrastados con Python (0 discrepancias), unas 990.000 frases revisadas, axe sin incidencias en todas las pantallas a 1280 y 320 px, y una prueba de mutación en la que los tests detectan 88 de 90 errores (los otros 2 no cambian ninguna respuesta).
+
 Entrenador de subnetting (Syscall Tools, beta):
 
 - Nueva página `/tools/subnetting` con ejercicios infinitos de cuatro tipos (datos de una subred, máscara y prefijo, dimensionar por hosts o por subredes, y «¿misma subred?») en tres niveles. Cada respuesta se corrige campo a campo (correcta, incorrecta, formato no válido o sin responder) y se explica paso a paso con el método del tamaño de bloque y una vista en binario.

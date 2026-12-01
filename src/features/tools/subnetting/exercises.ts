@@ -20,7 +20,7 @@ import {
  * explanation is a list of dictionary keys with their values).
  */
 
-export const exerciseKinds = ["subred", "mascara", "dimensionar", "misma-red"] as const;
+export const exerciseKinds = ["subred", "mascara", "wildcard", "dimensionar", "misma-red", "vlsm"] as const;
 export type ExerciseKind = (typeof exerciseKinds)[number];
 
 export const levels = ["facil", "medio", "dificil"] as const;
@@ -32,18 +32,72 @@ export type SizingExercise =
   | { kind: "dimensionar"; need: "hosts"; count: number }
   | { kind: "dimensionar"; need: "subnets"; count: number; base: number; network: number };
 export type SameNetworkExercise = { kind: "misma-red"; a: number; b: number; prefix: number };
-export type Exercise = SubnetExercise | MaskExercise | SizingExercise | SameNetworkExercise;
+/** ACL wildcard: from a network to its wildcard, or from a wildcard back to the prefix. */
+export type WildcardExercise = { kind: "wildcard"; network: number; prefix: number; ask: "wildcard" | "prefix" };
+/**
+ * VLSM: carve subnets for `hosts` (in display order, A, B, C…) out of
+ * `network`/`base`, largest first from the first address. Every request needs
+ * a different block size, so the allocation, and the answer, is unique.
+ */
+export type VlsmExercise = { kind: "vlsm"; network: number; base: number; hosts: number[] };
+export type Exercise =
+  | SubnetExercise
+  | MaskExercise
+  | WildcardExercise
+  | SizingExercise
+  | SameNetworkExercise
+  | VlsmExercise;
 
-/** Answer fields of each kind, in display order. */
-export const fieldsByKind = {
-  subred: ["network", "broadcast", "firstHost", "lastHost", "hosts"],
-  mascara: ["answer"],
-  dimensionar: ["prefix"],
-  "misma-red": ["same"],
-} as const satisfies Record<ExerciseKind, readonly string[]>;
+/** What a field holds, which decides how the answer is read. */
+export type FieldType = "address" | "prefix" | "number" | "yesno";
+/**
+ * One answer field. `id` is unique within the exercise; `name` is the kind of
+ * value (it picks the label); `row` is the VLSM request it belongs to.
+ */
+export type Field = { id: string; name: string; type: FieldType; row?: number };
+export type Answers = Record<string, string>;
 
-export type FieldId = (typeof fieldsByKind)[ExerciseKind][number];
-export type Answers = Partial<Record<FieldId, string>>;
+export const vlsmFieldNames = ["network", "prefix", "firstHost", "lastHost"] as const;
+
+/** Answer fields of an exercise, in display order. */
+export function fieldsOf(exercise: Exercise): Field[] {
+  switch (exercise.kind) {
+    case "subred":
+      return [
+        { id: "network", name: "network", type: "address" },
+        { id: "broadcast", name: "broadcast", type: "address" },
+        { id: "firstHost", name: "firstHost", type: "address" },
+        { id: "lastHost", name: "lastHost", type: "address" },
+        { id: "hosts", name: "hosts", type: "number" },
+      ];
+    case "mascara":
+      return exercise.ask === "mask"
+        ? [{ id: "answer", name: "mask", type: "address" }]
+        : [{ id: "answer", name: "prefix", type: "prefix" }];
+    case "wildcard":
+      return exercise.ask === "wildcard"
+        ? [{ id: "answer", name: "wildcard", type: "address" }]
+        : [{ id: "answer", name: "prefix", type: "prefix" }];
+    case "dimensionar":
+      return [{ id: "prefix", name: "prefix", type: "prefix" }];
+    case "misma-red":
+      return [{ id: "same", name: "same", type: "yesno" }];
+    case "vlsm":
+      return exercise.hosts.flatMap((_, row) =>
+        vlsmFieldNames.map((name) => ({
+          id: `${row}.${name}`,
+          name,
+          type: name === "prefix" ? ("prefix" as const) : ("address" as const),
+          row,
+        })),
+      );
+  }
+}
+
+/** Letter of a VLSM request: A, B, C… */
+export function rowName(row: number): string {
+  return String.fromCharCode(65 + row);
+}
 
 /* ---------- Random numbers ---------- */
 
@@ -67,6 +121,21 @@ function int(random: Random, min: number, max: number): number {
 
 function pick<T>(random: Random, items: readonly T[]): T {
   return items[Math.floor(random() * items.length)];
+}
+
+/** Fisher–Yates on a copy. */
+function shuffle<T>(random: Random, items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/** Usable hosts that need exactly `hostBits` host bits (at least 2, never "1 hosts"). */
+function hostsNeeding(random: Random, hostBits: number): number {
+  return int(random, Math.max(2, 2 ** (hostBits - 1) - 1), 2 ** hostBits - 2);
 }
 
 /* ---------- Generation ---------- */
@@ -132,7 +201,42 @@ export function generateExercise(kind: ExerciseKind, level: Level, random: Rando
       const neighbour = network + size <= 0xffffffff - size + 1 ? network + size : network - size;
       return { kind, prefix, a, b: randomHost(random, neighbour >>> 0, prefix) };
     }
+    case "wildcard": {
+      const prefix = int(random, minPrefix, maxPrefix);
+      return { kind, prefix, network: networkOf(randomIp(random, level), prefix), ask: random() < 0.6 ? "wildcard" : "prefix" };
+    }
+    case "vlsm": {
+      const base = level === "facil" ? 24 : level === "medio" ? int(random, 22, 24) : int(random, 16, 22);
+      const requests = level === "facil" ? 3 : level === "medio" ? 4 : int(random, 4, 5);
+      // Distinct host-bit counts below the base's: their blocks always fit, since
+      // distinct powers of two below 2^n add up to less than 2^n.
+      const available = Array.from({ length: 32 - base - 2 }, (_, i) => i + 2);
+      const hostBits = shuffle(random, available).slice(0, Math.min(requests, available.length));
+      return {
+        kind,
+        base,
+        network: networkOf(randomIp(random, level), base),
+        hosts: hostBits.map((bits) => hostsNeeding(random, bits)),
+      };
+    }
   }
+}
+
+/** VLSM allocation: requests largest first, each block right after the previous one. */
+export function allocateVlsm(exercise: VlsmExercise): Array<{ row: number; hosts: number; prefix: number; network: number; broadcast: number }> {
+  const order = exercise.hosts.map((hosts, row) => ({ hosts, row })).sort((a, b) => b.hosts - a.hosts);
+  let next = exercise.network;
+  return order.map(({ hosts, row }) => {
+    const prefix = prefixForHosts(hosts);
+    const network = next;
+    const broadcast = (network + blockSize(prefix) - 1) >>> 0;
+    next = broadcast + 1;
+    return { row, hosts, prefix, network, broadcast };
+  });
+}
+
+export function wildcardOf(prefix: number): number {
+  return ~maskFromPrefix(prefix) >>> 0;
 }
 
 /* ---------- Solution ---------- */
@@ -160,6 +264,18 @@ export function solve(exercise: Exercise): Solution {
       return { prefix: `/${sizingPrefix(exercise)}` };
     case "misma-red":
       return { same: String(sameNetwork(exercise)) };
+    case "wildcard":
+      return { answer: exercise.ask === "wildcard" ? formatIp(wildcardOf(exercise.prefix)) : `/${exercise.prefix}` };
+    case "vlsm": {
+      const solution: Solution = {};
+      for (const block of allocateVlsm(exercise)) {
+        solution[`${block.row}.network`] = formatIp(block.network);
+        solution[`${block.row}.prefix`] = `/${block.prefix}`;
+        solution[`${block.row}.firstHost`] = formatIp(block.network + 1);
+        solution[`${block.row}.lastHost`] = formatIp(block.broadcast - 1);
+      }
+      return solution;
+    }
   }
 }
 
@@ -180,32 +296,35 @@ export type FieldResult = "correct" | "wrong" | "invalid" | "empty";
  * (for example "192.168.1" as an address), so the reader gets a format hint;
  * "empty" means the field was left blank.
  */
-export function check(exercise: Exercise, answers: Answers): Partial<Record<FieldId, FieldResult>> {
-  const result: Partial<Record<FieldId, FieldResult>> = {};
+export function check(exercise: Exercise, answers: Answers): Record<string, FieldResult> {
+  const result: Record<string, FieldResult> = {};
   const solution = solve(exercise);
-  for (const field of fieldsByKind[exercise.kind]) {
-    result[field] = checkField(exercise, field, answers[field] ?? "", solution[field]);
+  for (const field of fieldsOf(exercise)) {
+    result[field.id] = checkField(field.type, answers[field.id] ?? "", solution[field.id]);
   }
   return result;
 }
 
-function checkField(exercise: Exercise, field: FieldId, raw: string, expected: string): FieldResult {
+/** True when every field is right. */
+export function isCorrect(results: Record<string, FieldResult>): boolean {
+  return Object.values(results).every((result) => result === "correct");
+}
+
+function checkField(type: FieldType, raw: string, expected: string): FieldResult {
   const text = raw.trim();
   if (text === "") return "empty";
-  const isAddress =
-    exercise.kind === "subred" ? field !== "hosts" : exercise.kind === "mascara" && exercise.ask === "mask";
-  if (isAddress) {
+  if (type === "address") {
     const value = parseIp(normalizeAddress(text));
     if (value === null) return "invalid";
     return formatIp(value) === expected ? "correct" : "wrong";
   }
-  if (field === "hosts") {
+  if (type === "number") {
     // Thousands separators are fine: "65.534", "65,534" or "65 534".
     const digits = /^\d{1,3}([.,\s]\d{3})+$/.test(text) ? text.replace(/[.,\s]/g, "") : text;
     if (!/^\d+$/.test(digits)) return "invalid";
     return String(Number(digits)) === expected ? "correct" : "wrong";
   }
-  if (field === "same") {
+  if (type === "yesno") {
     if (text !== "true" && text !== "false") return "invalid";
     return text === expected ? "correct" : "wrong";
   }
@@ -323,6 +442,55 @@ export function explain(exercise: Exercise): Step[] {
         { key: sameNetwork(exercise) ? "same" : "different", values: {} },
       ];
     }
+    case "wildcard": {
+      const { prefix, network } = exercise;
+      const mask = formatIp(maskFromPrefix(prefix));
+      const wildcard = formatIp(wildcardOf(prefix));
+      const subtraction = octets(maskFromPrefix(prefix))
+        .map((octet) => `(255 − ${octet})`)
+        .join(".");
+      const steps: Step[] =
+        exercise.ask === "wildcard"
+          ? [
+              { key: "mask", values: { prefix, mask } },
+              { key: "wcSubtract", values: { subtraction, wildcard } },
+            ]
+          : [
+              {
+                key: "wcInvert",
+                values: { wildcard, subtraction: octets(wildcardOf(prefix)).map((octet) => `(255 − ${octet})`).join("."), mask },
+              },
+              { key: "wcPrefix", values: { mask, prefix } },
+            ];
+      steps.push({ key: "wcMeaning", values: { network: formatIp(network), wildcard, prefix } });
+      return steps;
+    }
+    case "vlsm": {
+      const blocks = allocateVlsm(exercise);
+      const order = blocks.map((block) => `${rowName(block.row)} (${block.hosts})`).join(", ");
+      const end = (exercise.network + blockSize(exercise.base) - 1) >>> 0;
+      const last = blocks[blocks.length - 1];
+      const steps: Step[] = [
+        { key: "vlsmSort", values: { order } },
+        { key: "vlsmWhy", values: {} },
+        ...blocks.map((block) => ({
+          key: "vlsmRow",
+          values: {
+            name: rowName(block.row),
+            hosts: block.hosts,
+            total: block.hosts + 2,
+            size: blockSize(block.prefix),
+            prefix: block.prefix,
+            network: formatIp(block.network),
+            broadcast: formatIp(block.broadcast),
+            first: formatIp(block.network + 1),
+            last: formatIp(block.broadcast - 1),
+          },
+        })),
+      ];
+      if (last.broadcast < end) steps.push({ key: "vlsmFree", values: { from: formatIp(last.broadcast + 1), to: formatIp(end) } });
+      return steps;
+    }
   }
 }
 
@@ -334,7 +502,7 @@ export function emptyStats(): Stats {
   return {
     streak: 0,
     best: 0,
-    byKind: { subred: { correct: 0, total: 0 }, mascara: { correct: 0, total: 0 }, dimensionar: { correct: 0, total: 0 }, "misma-red": { correct: 0, total: 0 } },
+    byKind: Object.fromEntries(exerciseKinds.map((kind) => [kind, { correct: 0, total: 0 }])) as Stats["byKind"],
   };
 }
 
@@ -362,4 +530,58 @@ export function weakestKind(stats: Stats): ExerciseKind | null {
     }
   }
   return weakest;
+}
+
+/* ---------- Direct links (?tipo=…&nivel=…&modo=examen) ---------- */
+
+export const kindChoices = ["mezcla", ...exerciseKinds] as const;
+export type KindChoice = (typeof kindChoices)[number];
+export const modes = ["practica", "examen"] as const;
+export type Mode = (typeof modes)[number];
+
+export type TrainerLink = { kind: KindChoice; level: Level; mode: Mode };
+export const defaultLink: TrainerLink = { kind: "subred", level: "facil", mode: "practica" };
+
+/** Reads a query string; unknown or missing values fall back to the defaults. */
+export function readLink(search: string): TrainerLink {
+  const params = new URLSearchParams(search);
+  const pickFrom = <T extends string>(values: readonly T[], value: string | null, fallback: T): T =>
+    value !== null && (values as readonly string[]).includes(value.trim().toLowerCase()) ? (value.trim().toLowerCase() as T) : fallback;
+  return {
+    kind: pickFrom(kindChoices, params.get("tipo"), defaultLink.kind),
+    level: pickFrom(levels, params.get("nivel"), defaultLink.level),
+    mode: pickFrom(modes, params.get("modo"), defaultLink.mode),
+  };
+}
+
+/** Query string for a link; practice mode is the default, so it is left out. */
+export function linkQuery({ kind, level, mode }: TrainerLink): string {
+  const params = new URLSearchParams({ tipo: kind, nivel: level });
+  if (mode === "examen") params.set("modo", "examen");
+  return `?${params.toString()}`;
+}
+
+/* ---------- Exam ---------- */
+
+export const EXAM_LENGTH = 10;
+
+export function examExercises(kind: KindChoice, level: Level, random: Random): Exercise[] {
+  return Array.from({ length: EXAM_LENGTH }, () =>
+    generateExercise(kind === "mezcla" ? pick(random, exerciseKinds) : kind, level, random),
+  );
+}
+
+/** Number of exercises with every field right. */
+export function examScore(exercises: readonly Exercise[], answers: readonly Answers[]): number {
+  return exercises.filter((exercise, index) => isCorrect(check(exercise, answers[index] ?? {}))).length;
+}
+
+/** "mm:ss" (or "h:mm:ss" past an hour). */
+export function formatDuration(milliseconds: number): string {
+  const total = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const mmss = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return hours > 0 ? `${hours}:${mmss}` : mmss;
 }

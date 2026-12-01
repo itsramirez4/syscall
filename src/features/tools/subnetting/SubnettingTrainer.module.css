@@ -1,5 +1,7 @@
+/* minmax(0, 1fr): the column never grows past the screen because of a long address or a table. */
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   margin-top: var(--space-7);
 }
@@ -370,4 +372,246 @@
 
 .back {
   margin-top: var(--space-8);
+}
+
+/* ---------- Exam layout (no stats column) ---------- */
+
+.examLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-7);
+  max-width: 52rem;
+}
+
+/* ---------- VLSM ---------- */
+
+.promptGroup {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.requests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.requests li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.vlsmRows {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.vlsmRow {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.vlsmLegend {
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+}
+
+.vlsmFields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .vlsmFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 72rem) {
+  .vlsmFields {
+    grid-template-columns: 1.3fr 0.7fr 1.3fr 1.3fr;
+  }
+}
+
+/* ---------- Exam ---------- */
+
+.examIntro {
+  color: var(--color-text-muted);
+  max-width: 60ch;
+}
+
+.examBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.timer {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  height: 4px;
+  margin-top: calc(-1 * var(--space-3));
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width var(--duration-fast);
+}
+
+.yesNoButton[data-selected] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-soft);
+}
+
+.resultTitle {
+  font-size: var(--text-lg);
+}
+
+.resultTitle:focus {
+  outline: none;
+}
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.scoreValue {
+  font-family: var(--font-pixel);
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.scoreTime {
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.shareMessage {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.shareMessage:empty {
+  margin-top: calc(-1 * var(--space-5));
+}
+
+.review {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.reviewItem {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+}
+
+.reviewItem[data-state="correct"] {
+  border-left-color: var(--color-success);
+}
+
+.reviewItem[data-state="wrong"] {
+  border-left-color: var(--color-danger);
+}
+
+.reviewHead {
+  font-size: var(--text-sm);
+}
+
+.reviewPrompt {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.reviewDetails summary {
+  cursor: pointer;
+  color: var(--color-accent-soft);
+  font-size: var(--text-sm);
+}
+
+.reviewDetails[open] {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.reviewDetails[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.answerTable {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.answerTable th,
+.answerTable td {
+  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.answerTable thead th {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.answerTable td {
+  font-family: var(--font-mono);
+}
+
+.answerTable tr[data-state="correct"] td:nth-child(2) {
+  color: var(--color-success);
+}
+
+.answerTable tr[data-state="wrong"] td:nth-child(2),
+.answerTable tr[data-state="invalid"] td:nth-child(2),
+.answerTable tr[data-state="empty"] td:nth-child(2) {
+  color: var(--color-danger);
+}
+
+/* Every single-column grid here shrinks to the screen: long addresses wrap and
+   wide tables scroll inside their own box instead of widening the page. */
+.trainer,
+.card,
+.form,
+.explanation,
+.review,
+.reviewItem,
+.reviewDetails[open],
+.promptGroup,
+.vlsmRows {
+  grid-template-columns: minmax(0, 1fr);
 }
