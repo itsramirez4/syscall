@@ -15,6 +15,28 @@ const maskOf = (p: number) => toIp(2 ** 32 - 2 ** (32 - p));
 type Expected = { fields?: Record<string, string>; same?: boolean };
 function solveFromPrompt(prompt: string): Expected {
   let m: RegExpMatchArray | null;
+  if ((m = prompt.match(/ACL para la red (\d+\.\d+\.\d+\.\d+)\/(\d+)\. ¿Qué wildcard/))) {
+    return { fields: { Wildcard: toIp(2 ** (32 - Number(m[2])) - 1) } };
+  }
+  if ((m = prompt.match(/con la wildcard (\d+\.\d+\.\d+\.\d+)\. ¿Qué prefijo/))) {
+    return { fields: { Prefijo: `/${32 - Math.log2(toInt(m[1]) + 1)}` } };
+  }
+  if ((m = prompt.match(/Tienes la red (\d+\.\d+\.\d+\.\d+)\/(\d+)\. Con VLSM/))) {
+    // Requests come after the question: "A: 60 hosts B: 2 hosts …". Largest first, back to back.
+    const requests = [...prompt.matchAll(/([A-E]): (\d+) hosts/g)].map((r) => ({ name: r[1], hosts: Number(r[2]) }));
+    const fields: Record<string, string> = {};
+    let next = toInt(m[1]);
+    for (const { name, hosts } of [...requests].sort((a, b) => b.hosts - a.hosts)) {
+      let size = 4;
+      while (size - 2 < hosts) size *= 2;
+      fields[`Dirección de red · ${name}`] = toIp(next);
+      fields[`Prefijo · ${name}`] = `/${32 - Math.log2(size)}`;
+      fields[`Primer host · ${name}`] = toIp(next + 1);
+      fields[`Último host · ${name}`] = toIp(next + size - 2);
+      next += size;
+    }
+    return { fields };
+  }
   if ((m = prompt.match(/El host (\d+\.\d+\.\d+\.\d+)\/(\d+)/))) {
     const ip = toInt(m[1]); const p = Number(m[2]); const n = net(ip, p); const b = n + 2 ** (32 - p) - 1;
     return { fields: { "Dirección de red": toIp(n), Broadcast: toIp(b), "Primer host": toIp(n + 1), "Último host": toIp(b - 1), "Hosts útiles": String(2 ** (32 - p) - 2) } };
@@ -45,7 +67,12 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-const prompt = (page: Page) => page.locator("#trainer-prompt").innerText();
+/** The question, plus the VLSM requests listed under it. */
+const prompt = async (page: Page) => {
+  const question = await page.locator("#trainer-prompt").innerText();
+  const requests = await page.locator("#trainer-prompt + ul li").allInnerTexts();
+  return [question, ...requests].join(" ");
+};
 const card = (page: Page) => page.locator("section[aria-labelledby=trainer-prompt]");
 
 async function answerCorrectly(page: Page) {
@@ -63,10 +90,11 @@ async function answerCorrectly(page: Page) {
   return expected;
 }
 
-const kinds = ["Datos de una subred", "Máscara y prefijo", "Dimensionar", "¿Misma subred?"];
+const kinds = ["Datos de una subred", "Máscara y prefijo", "Wildcard", "Dimensionar", "¿Misma subred?", "VLSM"];
 const levelNames = ["Fácil · /24 a /30", "Medio · /16 a /30", "Difícil · /8 a /30"];
 
-test.describe.configure({ mode: "parallel" });
+// VLSM rounds fill up to 20 fields each: give the whole file room when the machine is busy.
+test.describe.configure({ mode: "parallel", timeout: 120_000 });
 
 for (const kind of kinds) {
   for (const level of levelNames) {
@@ -89,19 +117,19 @@ for (const kind of kinds) {
   }
 }
 
-test("mix mode: 40 exercises in a row, all kinds appear", async ({ page }) => {
+test("mix mode: 60 exercises in a row, all kinds appear", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/tools/subnetting");
   await page.getByRole("button", { name: "Mezcla" }).click();
   await page.getByRole("button", { name: "Difícil · /8 a /30" }).click();
   const seen = new Set<string>();
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     seen.add((await card(page).locator("p").first().innerText()).split("·").pop()!.trim().toLowerCase());
     await answerCorrectly(page);
     await page.keyboard.press("Enter"); // focus is on "Siguiente ejercicio"
   }
-  expect(seen.size).toBe(4);
-  await expect(page.getByRole("complementary", { name: "Tu sesión" }).locator("dd").nth(1)).toHaveText("40");
+  expect(seen.size).toBe(6);
+  await expect(page.getByRole("complementary", { name: "Tu sesión" }).locator("dd").nth(1)).toHaveText("60");
   expect(errors).toEqual([]);
 });
 
@@ -215,4 +243,178 @@ test.describe("phone", () => {
       }
     });
   }
+});
+
+/* ---------- Direct links ---------- */
+
+test("direct links open the trainer on a type, level and mode, and the address bar follows the choices", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/tools/subnetting?tipo=wildcard&nivel=medio");
+  await expect(page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: "Wildcard" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("group", { name: "Nivel" }).getByRole("button", { name: "Medio · /16 a /30" })).toHaveAttribute("aria-pressed", "true");
+  await expect(card(page).locator("p").first()).toContainText("Wildcard");
+  await answerCorrectly(page);
+
+  await page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: "VLSM" }).click();
+  await expect(page).toHaveURL(/\/tools\/subnetting\?tipo=vlsm&nivel=medio$/);
+  await page.getByRole("group", { name: "Nivel" }).getByRole("button", { name: "Difícil · /8 a /30" }).click();
+  await expect(page).toHaveURL(/\?tipo=vlsm&nivel=dificil$/);
+  await page.reload();
+  await expect(card(page).locator("p").first()).toContainText("VLSM");
+  await answerCorrectly(page);
+
+  await page.goto("/tools/subnetting?tipo=mezcla&nivel=facil&modo=examen");
+  await expect(page.getByRole("group", { name: "Modo" }).getByRole("button", { name: "Examen" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Empezar examen" })).toBeVisible();
+
+  // Unknown values fall back to the defaults instead of breaking the page.
+  await page.goto("/tools/subnetting?tipo=<script>&nivel=99");
+  await expect(page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: "Datos de una subred" })).toHaveAttribute("aria-pressed", "true");
+  await answerCorrectly(page);
+  expect(errors).toEqual([]);
+});
+
+/* ---------- VLSM ---------- */
+
+test("VLSM: one wrong row is pointed out field by field, the explanation lists every block", async ({ page }) => {
+  await page.goto("/tools/subnetting?tipo=vlsm&nivel=facil");
+  const expected = solveFromPrompt(await prompt(page)).fields!;
+  const labels = Object.keys(expected);
+  for (const [label, value] of Object.entries(expected)) await card(page).getByLabel(label, { exact: true }).fill(value);
+  // Swap the two biggest blocks' networks: a classic mistake (not sorting).
+  const [netA, netB] = labels.filter((label) => label.startsWith("Dirección de red"));
+  await card(page).getByLabel(netA, { exact: true }).fill(expected[netB]);
+  await card(page).getByLabel(netB, { exact: true }).fill(expected[netA]);
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Casi/);
+  await expect(card(page).locator("input[aria-invalid=true]")).toHaveCount(2);
+  await expect(card(page).locator("input:not([aria-invalid])")).toHaveCount(labels.length - 2);
+  await expect(card(page).getByText(`Incorrecto · solución: ${expected[netA]}`)).toBeVisible();
+  await expect(card(page).locator("ol li").first()).toContainText("Ordena las peticiones de mayor a menor");
+  await expect(card(page).locator("ol li", { hasText: "necesita" })).toHaveCount(labels.length / 4);
+});
+
+/* ---------- Exam ---------- */
+
+async function answerExamQuestion(page: Page, right: boolean) {
+  const expected = solveFromPrompt(await prompt(page));
+  if (expected.same !== undefined) {
+    await card(page).getByRole("button", { name: expected.same === right ? "Sí, misma subred" : "No, subredes distintas" }).click();
+  } else {
+    const entries = Object.entries(expected.fields!);
+    for (const [i, [label, value]] of entries.entries()) {
+      await card(page).getByLabel(label, { exact: true }).fill(!right && i === 0 ? "" : value);
+    }
+  }
+  // No feedback during the exam.
+  await expect(page.getByText("¡Correcto! Todo bien.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Cómo se resuelve" })).toHaveCount(0);
+}
+
+test("exam: 10 questions without feedback, a score that matches, a review and a shareable result", async ({ page, context }) => {
+  const errors = watchErrors(page);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/tools/subnetting?tipo=mezcla&nivel=medio&modo=examen");
+  await page.getByRole("button", { name: "Empezar examen" }).click();
+  const pattern = [true, true, false, true, true, true, false, true, true, true];
+  for (let i = 0; i < 10; i++) {
+    await expect(card(page).locator("p").first()).toContainText(`Pregunta ${i + 1} de 10`);
+    await answerExamQuestion(page, pattern[i]);
+    if (i === 3) await page.waitForTimeout(1100); // let the clock tick at least once
+    await page.getByRole("button", { name: i < 9 ? /Siguiente pregunta/ : "Terminar y ver la nota" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Tu resultado" })).toBeFocused();
+  await expect(page.getByText("8 de 10", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^en \d\d:\d\d$/)).toBeVisible();
+  const items = page.locator("ol > li", { hasText: "Pregunta" });
+  await expect(items).toHaveCount(10);
+  await expect(items.filter({ hasText: "· Mal ·" })).toHaveCount(2);
+  await items.nth(2).getByText("Ver tu respuesta y la solución").click();
+  await expect(items.nth(2).getByRole("heading", { name: "Cómo se resuelve" })).toBeVisible();
+  await expect(items.nth(2).getByRole("table").first()).toBeVisible();
+
+  // Desktop Chrome has no file sharing here: the text is copied instead.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true });
+  });
+  await page.getByRole("button", { name: "Compartir resultado" }).click();
+  await expect(page.getByText("Texto copiado. Pégalo donde quieras.")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("He sacado 8/10 en el examen de subnetting de Syscall Tools (Mezcla, nivel medio)");
+  expect(copied).toMatch(/\/tools\/subnetting\?tipo=mezcla&nivel=medio&modo=examen$/);
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Descargar imagen" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("syscall-subnetting.png");
+  const path = await file.path();
+  const { readFileSync } = await import("node:fs");
+  const png = readFileSync(path);
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(630);
+  expect(errors).toEqual([]);
+});
+
+test("exam: native sharing gets the image, the text and the link", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { shared: unknown[] }).shared = [];
+    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data: { files?: File[]; text?: string; url?: string }) => {
+        (window as unknown as { shared: unknown[] }).shared.push({
+          files: data.files?.map((f) => ({ name: f.name, type: f.type, size: f.size })),
+          text: data.text,
+          url: data.url,
+        });
+      },
+    });
+  });
+  await page.goto("/tools/subnetting?tipo=mascara&nivel=facil&modo=examen");
+  await page.getByRole("button", { name: "Empezar examen" }).click();
+  for (let i = 0; i < 10; i++) {
+    await answerExamQuestion(page, true);
+    await page.getByRole("button", { name: i < 9 ? /Siguiente pregunta/ : "Terminar y ver la nota" }).click();
+  }
+  await expect(page.getByText("10 de 10", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Compartir resultado" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(1);
+  const [shared] = (await page.evaluate(() => (window as unknown as { shared: unknown[] }).shared)) as Array<{
+    files: Array<{ name: string; type: string; size: number }>;
+    text: string;
+    url: string;
+  }>;
+  expect(shared.files).toEqual([{ name: "syscall-subnetting.png", type: "image/png", size: expect.any(Number) }]);
+  expect(shared.files[0].size).toBeGreaterThan(5000);
+  expect(shared.text).toMatch(/^He sacado 10\/10 en el examen de subnetting de Syscall Tools \(Máscara y prefijo, nivel fácil\) en \d\d:\d\d\. ¿Me superas\?$/);
+  expect(shared.url).toMatch(/\/tools\/subnetting\?tipo=mascara&nivel=facil&modo=examen$/);
+});
+
+test("exam: yes/no questions are selected, not submitted; leaving the exam starts over", async ({ page }) => {
+  await page.goto("/tools/subnetting?tipo=misma-red&nivel=facil&modo=examen");
+  await page.getByRole("button", { name: "Empezar examen" }).click();
+  await card(page).getByRole("button", { name: "Sí, misma subred" }).click();
+  await expect(card(page).getByRole("button", { name: "Sí, misma subred" })).toHaveAttribute("aria-pressed", "true");
+  await card(page).getByRole("button", { name: "No, subredes distintas" }).click();
+  await expect(card(page).getByRole("button", { name: "Sí, misma subred" })).toHaveAttribute("aria-pressed", "false");
+  await expect(card(page).locator("p").first()).toContainText("Pregunta 1 de 10");
+  await page.getByRole("button", { name: /Siguiente pregunta/ }).click();
+  await expect(card(page).locator("p").first()).toContainText("Pregunta 2 de 10");
+  await page.getByRole("button", { name: "Abandonar el examen" }).click();
+  await expect(page.getByRole("button", { name: "Empezar examen" })).toBeVisible();
+});
+
+test("exam: blank answers score zero and the review says so", async ({ page }) => {
+  await page.goto("/tools/subnetting?tipo=subred&nivel=facil&modo=examen");
+  await page.getByRole("button", { name: "Empezar examen" }).click();
+  for (let i = 0; i < 10; i++) await page.keyboard.press("Enter");
+  await expect(page.getByText("0 de 10", { exact: true })).toBeVisible();
+  const first = page.locator("ol > li", { hasText: "Pregunta" }).first();
+  await first.getByText("Ver tu respuesta y la solución").click();
+  await expect(first.getByRole("cell", { name: /Sin responder/ })).toHaveCount(5);
+  await page.getByRole("button", { name: "Volver a practicar" }).click();
+  await expect(page.getByRole("group", { name: "Modo" }).getByRole("button", { name: "Práctica" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\?tipo=subred&nivel=facil$/);
 });

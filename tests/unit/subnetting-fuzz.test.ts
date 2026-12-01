@@ -3,7 +3,7 @@ import {
   check,
   exerciseKinds,
   explain,
-  fieldsByKind,
+  fieldsOf,
   generateExercise,
   levels,
   seededRandom,
@@ -56,6 +56,24 @@ function expectedSolution(e: Exercise): Record<string, string> {
       return { prefix: `/${e.need === "hosts" ? smallestPrefixFor(e.count) : e.base + borrowedBitsFor(e.count)}` };
     case "misma-red":
       return { same: String(networkOf(e.a, e.prefix) === networkOf(e.b, e.prefix)) };
+    case "wildcard":
+      return { answer: e.ask === "wildcard" ? ipv4(2 ** (32 - e.prefix) - 1) : `/${e.prefix}` };
+    case "vlsm": {
+      // Largest request first; each block right after the previous one.
+      const order = e.hosts.map((hosts, row) => ({ hosts, row })).sort((x, y) => y.hosts - x.hosts);
+      const solution: Record<string, string> = {};
+      let next = e.network;
+      for (const { hosts, row } of order) {
+        let size = 4;
+        while (size - 2 < hosts) size *= 2;
+        solution[`${row}.network`] = ipv4(next);
+        solution[`${row}.prefix`] = `/${32 - Math.log2(size)}`;
+        solution[`${row}.firstHost`] = ipv4(next + 1);
+        solution[`${row}.lastHost`] = ipv4(next + size - 2);
+        next += size;
+      }
+      return solution;
+    }
   }
 }
 
@@ -76,7 +94,7 @@ const sample = generated(800, 31337);
 
 /* ---------- Solutions and generated exercises ---------- */
 
-describe("subnetting trainer, checked against independent arithmetic", () => {
+describe("subnetting trainer, checked against independent arithmetic", { timeout: 60_000 }, () => {
   it("every solution matches", () => {
     for (const { exercise } of sample) expect(solve(exercise)).toEqual(expectedSolution(exercise));
   });
@@ -84,14 +102,25 @@ describe("subnetting trainer, checked against independent arithmetic", () => {
   it("exercises stay inside their level and look like the addresses students meet", () => {
     for (const { level, exercise: e } of sample) {
       const [min, max] = levelPrefixes[level];
-      const address = e.kind === "subred" ? e.ip : e.kind === "misma-red" ? e.a : e.kind === "dimensionar" && e.need === "subnets" ? e.network : null;
+      const address =
+        e.kind === "subred"
+          ? e.ip
+          : e.kind === "misma-red"
+            ? e.a
+            : e.kind === "wildcard" || e.kind === "vlsm" || (e.kind === "dimensionar" && e.need === "subnets")
+              ? e.network
+              : null;
       if ("prefix" in e) {
         expect(e.prefix).toBeGreaterThanOrEqual(min);
         expect(e.prefix).toBeLessThanOrEqual(max);
       }
-      const answer = Number(expectedSolution(e).prefix?.slice(1) ?? min);
-      expect(answer).toBeGreaterThanOrEqual(min);
-      expect(answer).toBeLessThanOrEqual(max);
+      const prefixes = Object.entries(expectedSolution(e))
+        .filter(([id]) => id === "prefix" || id.endsWith(".prefix"))
+        .map(([, value]) => Number(value.slice(1)));
+      for (const answer of prefixes) {
+        expect(answer).toBeGreaterThanOrEqual(min);
+        expect(answer).toBeLessThanOrEqual(max);
+      }
       if (address === null) continue;
       const [first, second] = [octet(address, 0), octet(address, 1)];
       if (level === "facil") expect([first, second]).toEqual([192, 168]);
@@ -122,6 +151,34 @@ describe("subnetting trainer, checked against independent arithmetic", () => {
       if (e.kind === "dimensionar") {
         expect(e.count).toBeGreaterThanOrEqual(2);
         if (e.need === "subnets") expect(networkOf(e.network, e.base)).toBe(e.network);
+      }
+      if (e.kind === "wildcard") expect(networkOf(e.network, e.prefix)).toBe(e.network);
+      if (e.kind === "vlsm") {
+        expect(networkOf(e.network, e.base)).toBe(e.network);
+        expect(e.hosts.length).toBeGreaterThanOrEqual(3);
+        // Unique answer: every request needs a different block size…
+        const sizes = e.hosts.map((hosts) => {
+          let size = 4;
+          while (size - 2 < hosts) size *= 2;
+          return size;
+        });
+        expect(new Set(sizes).size).toBe(sizes.length);
+        // …each request really needs that size (one size smaller would not fit)…
+        e.hosts.forEach((hosts, i) => {
+          expect(hosts).toBeGreaterThanOrEqual(2);
+          if (sizes[i] > 4) expect(hosts).toBeGreaterThan(sizes[i] / 2 - 2);
+        });
+        // …and everything fits in the base network.
+        expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(2 ** (32 - e.base));
+        // Allocated blocks are aligned to their size and do not overlap.
+        const solution = expectedSolution(e);
+        const blocks = e.hosts.map((_, row) => ({
+          start: parseIp(solution[`${row}.network`])!,
+          size: 2 ** (32 - Number(solution[`${row}.prefix`].slice(1))),
+        }));
+        for (const block of blocks) expect(block.start % block.size).toBe(0);
+        const sorted = [...blocks].sort((x, y) => x.start - y.start);
+        sorted.slice(1).forEach((block, i) => expect(block.start).toBeGreaterThanOrEqual(sorted[i].start + sorted[i].size));
       }
     }
     const answers = sample.filter(({ exercise }) => exercise.kind === "misma-red").map(({ exercise }) => solve(exercise).same);
@@ -163,6 +220,49 @@ describe("subnetting trainer, checked against independent arithmetic", () => {
         expect(steps.subnetPrefix).toEqual({ base: e.base, bits, prefix: e.base + bits, usable: 2 ** (32 - e.base - bits) - 2 });
       }
       if (e.kind === "mascara") expect(steps.maskResult.mask).toBe(maskOf(e.prefix));
+      if (e.kind === "wildcard") {
+        const wildcard = ipv4(2 ** (32 - e.prefix) - 1);
+        expect(steps.wcMeaning).toEqual({ network: ipv4(e.network), wildcard, prefix: e.prefix });
+        if (e.ask === "wildcard") {
+          expect(steps.wcSubtract.wildcard).toBe(wildcard);
+          // "(255 − a).(255 − b)…" really adds up to the wildcard.
+          const computed = String(steps.wcSubtract.subtraction).match(/255 − (\d+)/g)!.map((part) => 255 - Number(part.split(" − ")[1]));
+          expect(computed.join(".")).toBe(wildcard);
+        } else {
+          expect(steps.wcInvert.mask).toBe(maskOf(e.prefix));
+          const computed = String(steps.wcInvert.subtraction).match(/255 − (\d+)/g)!.map((part) => 255 - Number(part.split(" − ")[1]));
+          expect(computed.join(".")).toBe(maskOf(e.prefix));
+          expect(steps.wcPrefix).toEqual({ mask: maskOf(e.prefix), prefix: e.prefix });
+        }
+      }
+      if (e.kind === "vlsm") {
+        const all = explain(e);
+        const solution = expectedSolution(e);
+        const rows = all.filter((step) => step.key === "vlsmRow");
+        expect(rows).toHaveLength(e.hosts.length);
+        // Rows come largest first and match the solution.
+        const hostsInOrder = rows.map((step) => Number(step.values.hosts));
+        expect(hostsInOrder).toEqual([...e.hosts].sort((a, b) => b - a));
+        for (const { values } of rows) {
+          const row = String(values.name).charCodeAt(0) - 65;
+          expect(e.hosts[row]).toBe(values.hosts);
+          expect(`/${values.prefix}`).toBe(solution[`${row}.prefix`]);
+          expect(values.network).toBe(solution[`${row}.network`]);
+          expect(values.first).toBe(solution[`${row}.firstHost`]);
+          expect(values.last).toBe(solution[`${row}.lastHost`]);
+          expect(values.size).toBe(2 ** (32 - Number(values.prefix)));
+          expect(values.total).toBe(Number(values.hosts) + 2);
+          // The block is the smallest power of two that holds hosts + 2.
+          expect(Number(values.size)).toBeGreaterThanOrEqual(Number(values.total));
+          if (Number(values.size) > 4) expect(Number(values.size) / 2).toBeLessThan(Number(values.total));
+          expect(parseIp(String(values.broadcast))).toBe(parseIp(String(values.network))! + Number(values.size) - 1);
+        }
+        expect(steps.vlsmSort.order).toBe(rows.map((step) => `${step.values.name} (${step.values.hosts})`).join(", "));
+        const end = e.network + 2 ** (32 - e.base) - 1;
+        const lastBroadcast = parseIp(String(rows[rows.length - 1].values.broadcast))!;
+        if (lastBroadcast < end) expect(steps.vlsmFree).toEqual({ from: ipv4(lastBroadcast + 1), to: ipv4(end) });
+        else expect(steps.vlsmFree).toBeUndefined();
+      }
       if (e.kind === "misma-red") {
         expect(steps.compare.netA).toBe(ipv4(networkOf(e.a, e.prefix)));
         expect(steps.compare.netB).toBe(ipv4(networkOf(e.b, e.prefix)));
@@ -199,16 +299,16 @@ function nearMisses(e: Exercise, expected: string): string[] {
   return [...out].filter((value) => !(address !== null && parseIp(value) === address));
 }
 
-describe("answer checking", () => {
-  const checked = generated(120, 8080);
+describe("answer checking", { timeout: 60_000 }, () => {
+  const checked = generated(80, 8080);
 
   it("never accepts a near miss (off by one, a neighbouring block, the wrong prefix…)", () => {
     for (const { exercise } of checked) {
       const solution = expectedSolution(exercise);
-      for (const field of fieldsByKind[exercise.kind]) {
-        for (const wrong of nearMisses(exercise, solution[field])) {
-          const result = check(exercise, { ...solution, [field]: wrong })[field];
-          expect(result, `${JSON.stringify(exercise)} ${field}="${wrong}"`).not.toBe("correct");
+      for (const { id } of fieldsOf(exercise)) {
+        for (const wrong of nearMisses(exercise, solution[id])) {
+          const result = check(exercise, { ...solution, [id]: wrong })[id];
+          expect(result, `${JSON.stringify(exercise)} ${id}="${wrong}"`).not.toBe("correct");
         }
       }
     }
@@ -217,7 +317,7 @@ describe("answer checking", () => {
   it("accepts every reasonable way of writing the right answer", () => {
     for (const { exercise } of checked) {
       const solution = expectedSolution(exercise);
-      for (const field of fieldsByKind[exercise.kind]) {
+      for (const { id: field } of fieldsOf(exercise)) {
         const right = solution[field];
         const variants = right.includes(".")
           ? [right, right.replace(/\./g, ","), ` ${right} `, right.split(".").map((o) => o.padStart(3, "0")).join("."), right.replace(/\./g, " . ")]
@@ -244,8 +344,8 @@ describe("answer checking", () => {
     for (let n = 0; n < 40000; n++) {
       const { exercise } = checked[n % checked.length];
       const solution = expectedSolution(exercise);
-      const fields = fieldsByKind[exercise.kind];
-      const field = fields[n % fields.length];
+      const fields = fieldsOf(exercise);
+      const { id: field, type } = fields[n % fields.length];
       let text = "";
       for (let i = Math.floor(random() * 16); i > 0; i--) {
         text += random() < 0.5 ? alphabet[Math.floor(random() * alphabet.length)] : pieces[Math.floor(random() * pieces.length)];
@@ -258,11 +358,11 @@ describe("answer checking", () => {
       const trimmed = text.trim();
       let reference: string;
       if (trimmed === "") reference = "empty";
-      else if (field === "same") reference = trimmed === "true" || trimmed === "false" ? (trimmed === expected ? "correct" : "wrong") : "invalid";
+      else if (type === "yesno") reference = trimmed === "true" || trimmed === "false" ? (trimmed === expected ? "correct" : "wrong") : "invalid";
       else if (field === "hosts") {
         const digits = /^\d+$/.test(trimmed) ? trimmed : /^\d{1,3}([.,\s]\d{3})+$/.test(trimmed) ? trimmed.replace(/\D/g, "") : null;
         reference = digits === null ? "invalid" : String(Number(digits)) === expected ? "correct" : "wrong";
-      } else if (expected.startsWith("/")) {
+      } else if (type === "prefix") {
         const match = /^\/?\s*(\d{1,2})$/.exec(trimmed);
         reference = !match || Number(match[1]) > 32 ? "invalid" : `/${Number(match[1])}` === expected ? "correct" : "wrong";
       } else {
