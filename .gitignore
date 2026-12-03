@@ -57,3 +57,6 @@ desktop.ini
 
 # Deployment platforms
 .vercel
+
+# Generated at build time from oui-data (scripts/build-oui.mjs)
+/public/oui/

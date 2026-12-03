@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/layout/PageHero";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Container } from "@/components/ui/Container";
+import { buildPath } from "@/config/routes";
+import { Converters, MacLookup, PortList, SubnetCalculator } from "@/features/tools/red/NetworkToolkit";
+import styles from "@/features/tools/red/NetworkToolkit.module.css";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { resolveSectionLocale } from "@/lib/i18n/params";
+import { buildMetadata } from "@/lib/metadata/build";
+
+const sections = ["subredes", "mac", "puertos", "conversores"] as const;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/tools/navaja-suiza">): Promise<Metadata> {
+  const locale = resolveSectionLocale((await params).locale, "tools");
+  const copy = getDictionary(locale).tools.red;
+  return buildMetadata({
+    locale,
+    title: copy.metaTitle,
+    absoluteTitle: true,
+    description: copy.metaDescription,
+    alternates: { [locale]: buildPath(locale, "tools", "navaja-suiza") },
+    ogImageKey: "tools",
+  });
+}
+
+export default async function NetworkToolkitPage({ params }: PageProps<"/[locale]/tools/navaja-suiza">) {
+  const locale = resolveSectionLocale((await params).locale, "tools");
+  const dict = getDictionary(locale);
+  const copy = dict.tools.red;
+  const tools = {
+    subredes: <SubnetCalculator copy={copy} />,
+    mac: <MacLookup copy={copy} />,
+    puertos: <PortList copy={copy} />,
+    conversores: <Converters copy={copy} />,
+  };
+
+  return (
+    <>
+      <PageHero
+        eyebrow={copy.hero.eyebrow}
+        title={copy.hero.title}
+        lead={copy.hero.lead}
+        breadcrumbs={{
+          label: dict.common.breadcrumb,
+          items: [
+            { label: dict.nav.home, href: buildPath(locale, "home") },
+            { label: dict.nav.tools, href: buildPath(locale, "tools") },
+            { label: copy.hero.title },
+          ],
+        }}
+      />
+      <Container>
+        <div className={styles.page}>
+          <noscript>
+            <p className={styles.note}>{copy.noScript}</p>
+          </noscript>
+          <nav className={styles.jump} aria-label={copy.jump}>
+            <span className={styles.muted}>{copy.jump}:</span>
+            {sections.map((id) => (
+              <a key={id} href={`#${id}`}>
+                {copy.sections[id]}
+              </a>
+            ))}
+          </nav>
+          {sections.map((id) => (
+            <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+              <h2 id={`${id}-title`} className={styles.sectionTitle}>
+                {copy.sections[id]}
+              </h2>
+              <p className={styles.sectionLead}>{copy.sectionLeads[id]}</p>
+              {tools[id]}
+            </section>
+          ))}
+          <p>
+            <ButtonLink href={buildPath(locale, "tools", "subnetting")} variant="secondary">
+              {copy.trainerCta}
+            </ButtonLink>
+          </p>
+        </div>
+      </Container>
+    </>
+  );
+}

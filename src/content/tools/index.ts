@@ -28,14 +28,15 @@ export const tools = defineContent(
     {
       id: "navaja-suiza-red",
       status: "published",
-      availability: "proximamente",
+      availability: "beta",
+      url: "/tools/navaja-suiza",
       type: "utilidad",
       category: "redes",
       audience: "todos",
       glyph: "NET",
       title: { es: "Navaja suiza de red" },
       description: {
-        es: "Calculadora de subredes, fabricante de una MAC, lista de puertos, consultas DNS y WHOIS y conversores, todo en español y en una sola página.",
+        es: "Calculadora de subredes, fabricante de una MAC, puertos explicados y conversores entre decimal, binario y hexadecimal, todo en una sola página.",
       },
     },
     {
