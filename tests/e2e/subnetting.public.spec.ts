@@ -73,6 +73,16 @@ const prompt = async (page: Page) => {
   const requests = await page.locator("#trainer-prompt + ul li").allInnerTexts();
   return [question, ...requests].join(" ");
 };
+/**
+ * Opens the trainer and waits until it is interactive. Before hydration the page
+ * shows the fixed no-JS example, so reading the question too early would read that.
+ */
+async function open(page: Page, url: string) {
+  await page.goto(url);
+  await ready(page);
+}
+const ready = (page: Page) => expect(page.getByRole("group", { name: "Modo" })).toBeVisible();
+
 const card = (page: Page) => page.locator("section[aria-labelledby=trainer-prompt]");
 
 async function answerCorrectly(page: Page) {
@@ -100,7 +110,7 @@ for (const kind of kinds) {
   for (const level of levelNames) {
     test(`correct answers are accepted: ${kind} · ${level}`, async ({ page }) => {
       const errors = watchErrors(page);
-      await page.goto("/tools/subnetting");
+      await open(page, "/tools/subnetting");
       await page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: kind, exact: true }).click();
       await page.getByRole("group", { name: "Nivel" }).getByRole("button", { name: level }).click();
       for (let round = 0; round < 15; round++) {
@@ -119,7 +129,7 @@ for (const kind of kinds) {
 
 test("mix mode: 60 exercises in a row, all kinds appear", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   await page.getByRole("button", { name: "Mezcla" }).click();
   await page.getByRole("button", { name: "Difícil · /8 a /30" }).click();
   const seen = new Set<string>();
@@ -134,16 +144,17 @@ test("mix mode: 60 exercises in a row, all kinds appear", async ({ page }) => {
 });
 
 test("wrong, invalid and empty answers are marked and the solution shown; stats count a miss", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   const expected = solveFromPrompt(await prompt(page)).fields!;
   await card(page).getByLabel("Dirección de red", { exact: true }).fill("1.2.3.4");
   await card(page).getByLabel("Broadcast", { exact: true }).fill("300.1.1.1");
   await card(page).getByLabel("Primer host", { exact: true }).fill(expected["Primer host"].replace(/\./g, ","));
   await card(page).getByLabel("Hosts útiles", { exact: true }).fill(expected["Hosts útiles"]);
   await page.getByRole("button", { name: "Comprobar" }).click();
-  await expect(page.getByText(`Incorrecto · solución: ${expected["Dirección de red"]}`)).toBeVisible();
-  await expect(page.getByText(`Formato no válido · solución: ${expected.Broadcast}`)).toBeVisible();
-  await expect(page.getByText(`Sin responder · solución: ${expected["Último host"]}`)).toBeVisible();
+  const exactly = (text: string) => new RegExp(`${text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}$`);
+  await expect(page.getByText(exactly(`Incorrecto · solución: ${expected["Dirección de red"]}`))).toBeVisible();
+  await expect(page.getByText(exactly(`Formato no válido · solución: ${expected.Broadcast}`))).toBeVisible();
+  await expect(page.getByText(exactly(`Sin responder · solución: ${expected["Último host"]}`))).toBeVisible();
   await expect(card(page).locator("[data-state=correct]")).toHaveCount(2); // comma-typed first host + hosts
   await expect(card(page).getByLabel("Dirección de red", { exact: true })).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("status")).toHaveText(/Casi/);
@@ -153,7 +164,7 @@ test("wrong, invalid and empty answers are marked and the solution shown; stats 
 });
 
 test("same-subnet: a wrong click is marked and the right answer highlighted", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   await page.getByRole("button", { name: "¿Misma subred?", exact: true }).click();
   const { same } = solveFromPrompt(await prompt(page));
   await card(page).getByRole("button", { name: same ? "No, subredes distintas" : "Sí, misma subred" }).click();
@@ -163,7 +174,7 @@ test("same-subnet: a wrong click is marked and the right answer highlighted", as
 });
 
 test("keyboard only: type, Enter to check, Enter for next, focus lands on the first answer", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   const fields = solveFromPrompt(await prompt(page)).fields!;
   await card(page).getByLabel("Dirección de red", { exact: true }).focus();
   for (const value of Object.values(fields)) { await page.keyboard.type(value); await page.keyboard.press("Tab"); }
@@ -176,7 +187,7 @@ test("keyboard only: type, Enter to check, Enter for next, focus lands on the fi
 });
 
 test("double-clicking Comprobar does not skip the explanation", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   const first = await prompt(page);
   await page.getByRole("button", { name: "Comprobar" }).dblclick();
   await expect(page.getByRole("heading", { name: "Cómo se resuelve" })).toBeVisible();
@@ -185,7 +196,7 @@ test("double-clicking Comprobar does not skip the explanation", async ({ page })
 });
 
 test("double-clicking 'Ver la solución' and the yes/no buttons does not skip either", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   const first = await prompt(page);
   await page.getByRole("button", { name: "Ver la solución" }).dblclick();
   expect(await prompt(page)).toBe(first);
@@ -197,14 +208,14 @@ test("double-clicking 'Ver la solución' and the yes/no buttons does not skip ei
 });
 
 test("revealed solution fills every field with the right value", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   const fields = solveFromPrompt(await prompt(page)).fields!;
   await page.getByRole("button", { name: "Ver la solución" }).click();
   for (const [label, value] of Object.entries(fields)) await expect(card(page).getByLabel(label, { exact: true })).toHaveValue(value);
 });
 
 test("changing type or level mid-exercise starts a clean exercise and does not count", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   await card(page).getByLabel("Dirección de red", { exact: true }).fill("10.0.0.0");
   await page.getByRole("button", { name: "Medio · /16 a /30" }).click();
   await expect(card(page).getByLabel("Dirección de red", { exact: true })).toHaveValue("");
@@ -214,7 +225,7 @@ test("changing type or level mid-exercise starts a clean exercise and does not c
 });
 
 test("binary view matches the exercise", async ({ page }) => {
-  await page.goto("/tools/subnetting");
+  await open(page, "/tools/subnetting");
   const m = (await prompt(page)).match(/El host (\S+)\/(\d+)/)!;
   await page.getByRole("button", { name: "Ver la solución" }).click();
   const rows = card(page).locator("table tr");
@@ -233,7 +244,7 @@ test.describe("phone", () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
   for (const kind of kinds) {
     test(`no horizontal overflow at 320 px after the explanation: ${kind}`, async ({ page }) => {
-      await page.goto("/tools/subnetting");
+      await open(page, "/tools/subnetting");
       await page.getByRole("button", { name: kind, exact: true }).click();
       await page.getByRole("button", { name: "Difícil · /8 a /30" }).click();
       for (let i = 0; i < 5; i++) {
@@ -249,7 +260,7 @@ test.describe("phone", () => {
 
 test("direct links open the trainer on a type, level and mode, and the address bar follows the choices", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/tools/subnetting?tipo=wildcard&nivel=medio");
+  await open(page, "/tools/subnetting?tipo=wildcard&nivel=medio");
   await expect(page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: "Wildcard" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("group", { name: "Nivel" }).getByRole("button", { name: "Medio · /16 a /30" })).toHaveAttribute("aria-pressed", "true");
   await expect(card(page).locator("p").first()).toContainText("Wildcard");
@@ -260,15 +271,16 @@ test("direct links open the trainer on a type, level and mode, and the address b
   await page.getByRole("group", { name: "Nivel" }).getByRole("button", { name: "Difícil · /8 a /30" }).click();
   await expect(page).toHaveURL(/\?tipo=vlsm&nivel=dificil$/);
   await page.reload();
+  await ready(page);
   await expect(card(page).locator("p").first()).toContainText("VLSM");
   await answerCorrectly(page);
 
-  await page.goto("/tools/subnetting?tipo=mezcla&nivel=facil&modo=examen");
+  await open(page, "/tools/subnetting?tipo=mezcla&nivel=facil&modo=examen");
   await expect(page.getByRole("group", { name: "Modo" }).getByRole("button", { name: "Examen" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Empezar examen" })).toBeVisible();
 
   // Unknown values fall back to the defaults instead of breaking the page.
-  await page.goto("/tools/subnetting?tipo=<script>&nivel=99");
+  await open(page, "/tools/subnetting?tipo=<script>&nivel=99");
   await expect(page.getByRole("group", { name: "Ejercicio" }).getByRole("button", { name: "Datos de una subred" })).toHaveAttribute("aria-pressed", "true");
   await answerCorrectly(page);
   expect(errors).toEqual([]);
@@ -277,7 +289,7 @@ test("direct links open the trainer on a type, level and mode, and the address b
 /* ---------- VLSM ---------- */
 
 test("VLSM: one wrong row is pointed out field by field, the explanation lists every block", async ({ page }) => {
-  await page.goto("/tools/subnetting?tipo=vlsm&nivel=facil");
+  await open(page, "/tools/subnetting?tipo=vlsm&nivel=facil");
   const expected = solveFromPrompt(await prompt(page)).fields!;
   const labels = Object.keys(expected);
   for (const [label, value] of Object.entries(expected)) await card(page).getByLabel(label, { exact: true }).fill(value);
@@ -289,7 +301,9 @@ test("VLSM: one wrong row is pointed out field by field, the explanation lists e
   await expect(page.getByRole("status")).toHaveText(/Casi/);
   await expect(card(page).locator("input[aria-invalid=true]")).toHaveCount(2);
   await expect(card(page).locator("input:not([aria-invalid])")).toHaveCount(labels.length - 2);
-  await expect(card(page).getByText(`Incorrecto · solución: ${expected[netA]}`)).toBeVisible();
+  // Anchored: "solución: 10.0.0.12" must not also match "solución: 10.0.0.128".
+  const escaped = expected[netA].replace(/\./g, "\\.");
+  await expect(card(page).getByText(new RegExp(`Incorrecto · solución: ${escaped}$`))).toBeVisible();
   await expect(card(page).locator("ol li").first()).toContainText("Ordena las peticiones de mayor a menor");
   await expect(card(page).locator("ol li", { hasText: "necesita" })).toHaveCount(labels.length / 4);
 });
@@ -314,7 +328,7 @@ async function answerExamQuestion(page: Page, right: boolean) {
 test("exam: 10 questions without feedback, a score that matches, a review and a shareable result", async ({ page, context }) => {
   const errors = watchErrors(page);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/tools/subnetting?tipo=mezcla&nivel=medio&modo=examen");
+  await open(page, "/tools/subnetting?tipo=mezcla&nivel=medio&modo=examen");
   await page.getByRole("button", { name: "Empezar examen" }).click();
   const pattern = [true, true, false, true, true, true, false, true, true, true];
   for (let i = 0; i < 10; i++) {
@@ -372,7 +386,7 @@ test("exam: native sharing gets the image, the text and the link", async ({ page
       },
     });
   });
-  await page.goto("/tools/subnetting?tipo=mascara&nivel=facil&modo=examen");
+  await open(page, "/tools/subnetting?tipo=mascara&nivel=facil&modo=examen");
   await page.getByRole("button", { name: "Empezar examen" }).click();
   for (let i = 0; i < 10; i++) {
     await answerExamQuestion(page, true);
@@ -393,7 +407,7 @@ test("exam: native sharing gets the image, the text and the link", async ({ page
 });
 
 test("exam: yes/no questions are selected, not submitted; leaving the exam starts over", async ({ page }) => {
-  await page.goto("/tools/subnetting?tipo=misma-red&nivel=facil&modo=examen");
+  await open(page, "/tools/subnetting?tipo=misma-red&nivel=facil&modo=examen");
   await page.getByRole("button", { name: "Empezar examen" }).click();
   await card(page).getByRole("button", { name: "Sí, misma subred" }).click();
   await expect(card(page).getByRole("button", { name: "Sí, misma subred" })).toHaveAttribute("aria-pressed", "true");
@@ -407,7 +421,7 @@ test("exam: yes/no questions are selected, not submitted; leaving the exam start
 });
 
 test("exam: blank answers score zero and the review says so", async ({ page }) => {
-  await page.goto("/tools/subnetting?tipo=subred&nivel=facil&modo=examen");
+  await open(page, "/tools/subnetting?tipo=subred&nivel=facil&modo=examen");
   await page.getByRole("button", { name: "Empezar examen" }).click();
   for (let i = 0; i < 10; i++) await page.keyboard.press("Enter");
   await expect(page.getByText("0 de 10", { exact: true })).toBeVisible();
