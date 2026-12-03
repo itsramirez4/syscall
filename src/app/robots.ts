@@ -8,7 +8,8 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: { userAgent: "*", allow: "/" },
+    // The API and the private statistics panel are not for search engines.
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/tools/estadisticas"] },
     sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

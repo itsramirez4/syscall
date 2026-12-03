@@ -1,5 +1,17 @@
 import { timingSafeEqual } from "node:crypto";
-import { MAX_BODY_BYTES, commandsFor, monthKey, monthOf, parseHash, readConfig, statsEventSchema, summarize, totalKey } from "@/lib/stats/events";
+import {
+  MAX_BODY_BYTES,
+  commandsFor,
+  historyEntry,
+  monthKey,
+  monthOf,
+  parseHash,
+  previousMonths,
+  readConfig,
+  statsEventSchema,
+  summarize,
+  totalKey,
+} from "@/lib/stats/events";
 
 /**
  * Anonymous usage counter for Syscall Tools.
@@ -9,11 +21,15 @@ import { MAX_BODY_BYTES, commandsFor, monthKey, monthOf, parseHash, readConfig, 
  * identifier. Always answers 204 for a valid event, even when the counter is
  * off or Redis fails: the page never depends on it.
  *
- * GET ?month=YYYY-MM: the counts for a month and all time, only with
+ * GET ?month=YYYY-MM: the counts for a month, all time and the six months up
+ * to it, only with
  * `Authorization: Bearer <STATS_READ_TOKEN>` (or `?token=` from a browser).
  */
 
 export const dynamic = "force-dynamic";
+
+/** Months in the trend returned by GET, the requested one included. */
+const HISTORY_MONTHS = 6;
 
 const noStore = { "Cache-Control": "no-store" };
 
@@ -88,12 +104,20 @@ export async function GET(request: Request) {
   const requested = new URL(request.url).searchParams.get("month");
   const month = requested && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : monthOf(new Date());
   try {
-    const [monthly, total] = await redis(config, [
+    const months = previousMonths(month, HISTORY_MONTHS);
+    const [monthly, total, ...past] = await redis(config, [
       ["HGETALL", monthKey("subnetting", month)],
       ["HGETALL", totalKey("subnetting")],
+      ...months.map((m) => ["HGETALL", monthKey("subnetting", m)]),
     ]);
     return Response.json(
-      { tool: "subnetting", month, monthCounts: summarize(parseHash(monthly)), allTime: summarize(parseHash(total)) },
+      {
+        tool: "subnetting",
+        month,
+        monthCounts: summarize(parseHash(monthly)),
+        allTime: summarize(parseHash(total)),
+        history: months.map((m, i) => historyEntry(m, parseHash(past[i]))),
+      },
       { headers: noStore },
     );
   } catch (error) {

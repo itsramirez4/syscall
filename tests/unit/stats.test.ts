@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/api/stats/route";
-import { commandsFor, fieldsFor, parseHash, readConfig, statsEventSchema, summarize, type StatsEvent } from "@/lib/stats/events";
+import { commandsFor, fieldsFor, parseHash, previousMonths, readConfig, statsEventSchema, summarize, type StatsEvent } from "@/lib/stats/events";
 
 /* A tiny in-memory Redis that speaks the Upstash REST pipeline protocol. */
 function fakeRedis() {
@@ -80,6 +80,11 @@ describe("stats events", () => {
     expect(parseHash("nonsense")).toEqual({});
   });
 
+  it("lists the previous months across year boundaries", () => {
+    expect(previousMonths("2026-02", 4)).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"]);
+    expect(previousMonths("2026-12", 1)).toEqual(["2026-12"]);
+  });
+
   it("reads Vercel's Upstash variables and requires a long read token", () => {
     expect(readConfig({})).toBeNull();
     expect(readConfig({ KV_REST_API_URL: "http://insecure", KV_REST_API_TOKEN: "t" })).toBeNull();
@@ -118,6 +123,9 @@ describe("/api/stats", () => {
     expect(data.allTime.exams).toMatchObject({ started: 1, finished: 1, averageScore: 8 });
     expect(data.allTime.exams.byKind.mezcla).toBe(1);
     expect(Object.values(data.monthCounts.days)).toEqual([3]);
+    expect(data.history).toHaveLength(6);
+    expect(data.history.at(-1)).toEqual({ month: data.month, answered: 2, correct: 1, examsFinished: 1 });
+    expect(data.history.slice(0, 5).every((entry: { answered: number }) => entry.answered === 0)).toBe(true);
     // Nothing but counters was ever written.
     for (const hash of redis.hashes.values()) for (const field of hash.keys()) expect(field).toMatch(/^(practice|exam|day)[:a-z0-9-]*$/);
   });
