@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+Seguridad:
+
+- Next.js y `eslint-config-next` pasan de 16.4.2 a 16.4.6, que corrige varios avisos de seguridad de Next.js (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385 y GHSA-rhh4-g77r-r9qj).
+- `npm audit fix` en las dependencias de desarrollo (`cross-spawn`, `minimatch` y otras): `npm audit` pasa de 9 avisos (1 crítico) a 0.
+- Pruebas del entrenador: esperan a que la página esté interactiva antes de leer la pregunta (antes de hidratarse se ve el ejemplo fijo sin JavaScript) y comparan las soluciones de forma exacta. Así se evitan fallos intermitentes que no tenían que ver con la herramienta.
+
 Entrenador de subnetting, ampliación:
 
 - Ejercicios de **VLSM**: una red y de 3 a 5 peticiones de hosts que hay que asignar de mayor a menor. Se responde una tabla (red, prefijo, primer y último host por subred) y la explicación ordena las peticiones y justifica cada bloque. Cada petición necesita un tamaño de bloque distinto, así que la respuesta es única.
