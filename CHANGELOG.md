@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+Panel privado de estadísticas:
+
+- Nueva página `/tools/estadisticas`, protegida con `STATS_READ_TOKEN`. La contraseña solo vive en la pestaña; también se puede pasar como `#token=…`, que no llega al servidor y se borra de la barra de direcciones. Tiene `noindex`, está excluida en `robots.txt` (junto con `/api/`) y no aparece en el menú ni en el sitemap.
+- Cifras del mes elegido (ejercicios, aciertos, exámenes terminados y empezados, nota media) y del total; gráficas por día, por tipo (con porcentaje de aciertos), por nivel, de notas del examen y de los últimos seis meses, cada una con su tabla de datos; resumen para patrocinadores listo para copiar.
+- `GET /api/stats` devuelve también los seis meses hasta el elegido.
+- Gráficas de una sola serie en `#0aa2c4` (el cian de la web, un paso más profundo; validado contra el fondo oscuro), con barras de extremos redondeados, tooltip al pasar el ratón y etiquetas en HTML para que su tamaño no cambie con el ancho.
+- Pruebas: 1 unitaria (meses anteriores, incluido el cambio de año) y 2 E2E (privacidad del panel y token en el enlace). Fuera del repositorio: panel probado con un servidor que imita Upstash y tres meses de datos (cifras, cambio de mes, tooltip, copiar resumen, axe sin incidencias, sin desbordes a 1280 y 320 px).
+
 Contador de uso anónimo de Syscall Tools:
 
 - Ruta `/api/stats` en el propio dominio. Recibe eventos de una lista cerrada (ejercicio respondido con tipo, nivel y resultado; examen empezado o terminado, con nota), validados con Zod en modo estricto, y solo incrementa contadores mensuales y totales en Upstash Redis. No guarda IP, cookies ni identificadores. Rechaza otros orígenes, cuerpos de más de 512 bytes y campos desconocidos.

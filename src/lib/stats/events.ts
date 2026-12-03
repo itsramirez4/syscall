@@ -160,3 +160,22 @@ export function readConfig(env: Record<string, string | undefined>): StatsConfig
   const readToken = env.STATS_READ_TOKEN && env.STATS_READ_TOKEN.length >= 16 ? env.STATS_READ_TOKEN : null;
   return { url: url.replace(/\/+$/, ""), token, readToken };
 }
+
+/** The `count` months up to and including `month` ("2026-12"), oldest first. */
+export function previousMonths(month: string, count: number): string[] {
+  const [year, number] = month.split("-").map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(Date.UTC(year, number - 1 - (count - 1 - i), 1));
+    return date.toISOString().slice(0, 7);
+  });
+}
+
+/** Month-by-month totals for the trend chart. */
+export function historyEntry(month: string, counts: Record<string, number>) {
+  return {
+    month,
+    answered: counts["practice"] ?? 0,
+    correct: counts["practice:correct"] ?? 0,
+    examsFinished: counts["exam:done"] ?? 0,
+  };
+}

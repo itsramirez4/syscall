@@ -1,0 +1,288 @@
+/* Single-series charts use #0aa2c4: the site's cyan, one step deeper so bars
+   do not glare on the dark surface (validated: lightness band and 3:1 contrast). */
+
+.login {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 32rem;
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.input,
+.select {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-width: 70ch;
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.error:empty {
+  display: none;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-7);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.monthPicker {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+
+/* ---------- Tiles ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+}
+
+.tile {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.tileLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tileValue {
+  font-family: var(--font-pixel);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tileNote {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.allTime {
+  color: var(--color-text-muted);
+}
+
+/* ---------- Chart cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media (min-width: 60rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card,
+.sponsor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardTitle {
+  font-size: var(--text-md);
+}
+
+.empty {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Horizontal bars */
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.barLabel {
+  color: var(--color-text);
+}
+
+.barTrack {
+  height: 10px;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 0 4px 4px 0;
+  background: #0aa2c4;
+}
+
+.barValue {
+  font-family: var(--font-mono);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.barDetail {
+  grid-column: 2 / -1;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Vertical columns */
+.columns {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.tooltip {
+  min-height: 1.5em;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tooltip[data-visible] {
+  color: var(--color-text);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.ticks {
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.col {
+  fill: #0aa2c4;
+}
+
+.colActive {
+  fill: var(--color-accent);
+}
+
+
+.table summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--color-accent-soft);
+}
+
+.table table {
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.table td {
+  font-family: var(--font-mono);
+}
+
+.sponsor p {
+  max-width: 70ch;
+  line-height: var(--leading-relaxed);
+}
+
+/* While other figures load, the panel stays put and dims slightly. */
+.panel[aria-busy="true"] .tiles,
+.panel[aria-busy="true"] .card {
+  opacity: 0.6;
+  transition: opacity var(--duration-fast);
+}
+
+/* Narrow screens: the label goes above its bar, so the bar gets the full width. */
+@media (max-width: 30rem) {
+  .barRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .barLabel {
+    grid-column: 1 / -1;
+  }
+
+  .barDetail {
+    grid-column: 1 / -1;
+  }
+}
