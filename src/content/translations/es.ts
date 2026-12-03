@@ -435,6 +435,130 @@ const es = {
       },
       noScript: "Sin JavaScript ves un ejemplo ya calculado y la lista de puertos completa. Actívalo para hacer tus propios cálculos.",
       trainerCta: "¿Quieres practicar subnetting? Prueba el entrenador",
+      ownPage: "Abrir en su propia página",
+      pageEyebrow: "Syscall Tools · Beta",
+      aboutFaq: "Preguntas frecuentes",
+      moreTitle: "Más herramientas de red",
+      moreAll: "Todas en una página: navaja suiza de red",
+      moreTrainer: "Entrenador de subnetting",
+      pages: {
+        subredes: {
+          metaTitle: "Calculadora de subredes IPv4 (CIDR, máscara y wildcard) · Syscall Tools",
+          metaDescription:
+            "Calculadora de subredes IPv4 gratis y en español: escribe una IP con su prefijo o su máscara y obtén la red, el broadcast, el rango de hosts, la wildcard y el binario, y divide la red en subredes.",
+          title: "Calculadora de subredes IPv4",
+          lead: "Escribe una IP con su prefijo o su máscara y obtén la red, el broadcast, el rango de hosts, la wildcard y el binario. También divide la red en subredes. Gratis, sin registro y en español.",
+          aboutTitle: "Cómo se calcula una subred",
+          about: [
+            "El prefijo (/24, /26…) dice cuántos bits de la dirección, empezando por la izquierda, identifican la red. El resto identifica a cada equipo. La máscara es lo mismo escrito como una IP: un /26 son 26 unos seguidos de 6 ceros, es decir, 255.255.255.192.",
+            "La dirección de red se obtiene poniendo a cero los bits de host, y el broadcast, poniéndolos a uno. Las direcciones que quedan entre ambas son las que se pueden asignar a los equipos. Por ejemplo, en 192.168.1.70/26 quedan 6 bits de host, así que el bloque es de 64 direcciones: la red es 192.168.1.64, el broadcast 192.168.1.127 y los hosts van de .65 a .126, 62 en total.",
+            "La wildcard es la máscara invertida (255 menos cada octeto): para un /26 es 0.0.0.63. La usan las ACL de Cisco y OSPF para indicar qué bits deben coincidir.",
+            "Hay dos casos especiales: una /31 tiene dos direcciones y las dos se usan en enlaces punto a punto (RFC 3021), y una /32 es una sola dirección.",
+          ],
+          faq: [
+            { q: "¿Cuántos hosts tiene una /24?", a: "256 direcciones y 254 hosts útiles, porque la primera es la dirección de red y la última, el broadcast." },
+            {
+              q: "¿Qué máscara corresponde a cada prefijo?",
+              a: "/8 es 255.0.0.0, /16 es 255.255.0.0 y /24 es 255.255.255.0. Dentro del último octeto, de /25 a /30 son 128, 192, 224, 240, 248 y 252. Escribe cualquier prefijo en la calculadora para ver su máscara.",
+            },
+            { q: "¿Puedo escribir la máscara en lugar del prefijo?", a: "Sí: 10.0.5.3 255.255.252.0 equivale a 10.0.5.3/22. Una IP sin prefijo se toma como /32." },
+            {
+              q: "¿Cómo divido una red en subredes iguales?",
+              a: "Elige un prefijo mayor en «Dividir en subredes». Cada bit que añades duplica el número de subredes y reduce a la mitad su tamaño: una /24 da cuatro /26 de 62 hosts. Si cada subred necesita un tamaño distinto, eso es VLSM, y puedes practicarlo en el entrenador de subnetting.",
+            },
+          ],
+        },
+        mac: {
+          metaTitle: "Buscar el fabricante de una MAC (OUI) · Syscall Tools",
+          metaDescription:
+            "Averigua el fabricante de una dirección MAC con el registro oficial del IEEE. Acepta cualquier formato, explica los bits unicast/multicast y global/local y la convierte entre formatos. Gratis y sin enviar la MAC a ningún sitio.",
+          title: "Buscar el fabricante de una MAC",
+          lead: "Pega una dirección MAC en cualquier formato y mira de qué fabricante es, según el registro oficial del IEEE. La consulta se hace en tu navegador: la MAC no se envía a ningún sitio.",
+          aboutTitle: "Cómo se sabe el fabricante de una MAC",
+          about: [
+            "Una dirección MAC tiene 48 bits, que se escriben como 12 dígitos hexadecimales. El IEEE reparte bloques de direcciones a los fabricantes: el más común, MA-L, fija los primeros 24 bits (el OUI) y deja al fabricante los otros 24, unos 16,7 millones de direcciones. También hay bloques más pequeños, MA-M (28 bits fijos) y MA-S (36 bits fijos).",
+            "Para encontrar el fabricante se busca el prefijo registrado más largo: primero el de 36 bits, luego el de 28 y por último el de 24.",
+            "El primer byte esconde dos bits con significado propio. El último (I/G) indica si la dirección es de un solo equipo (0) o de un grupo (1, multicast). El penúltimo (U/L) indica si la asignó el fabricante (0) o el software (1). Las direcciones locales no tienen fabricante.",
+          ],
+          faq: [
+            {
+              q: "¿Por qué mi móvil no muestra fabricante?",
+              a: "Android, iOS y Windows pueden usar una MAC privada o aleatoria en cada red wifi, para que no se pueda seguir al dispositivo de una red a otra. Esas direcciones tienen el bit U/L a 1 y no pertenecen a ningún fabricante. Se reconocen porque su segundo dígito es 2, 6, A o E.",
+            },
+            {
+              q: "¿Se puede cambiar la MAC?",
+              a: "Sí. La dirección grabada en la tarjeta no cambia, pero el sistema operativo puede usar otra. Por eso la MAC sirve para saber el fabricante, pero no para demostrar qué equipo es.",
+            },
+            {
+              q: "¿En qué formatos puedo escribirla?",
+              a: "Con dos puntos (00:1A:2B:3C:4D:5E), con guiones como la muestra Windows (00-1A-2B-3C-4D-5E), en el formato de Cisco (001a.2b3c.4d5e) o con los 12 dígitos seguidos.",
+            },
+            {
+              q: "¿De dónde salen los datos?",
+              a: "Del registro público del IEEE (MA-L, MA-M y MA-S). Un bloque asignado hace muy poco puede tardar en aparecer.",
+            },
+          ],
+        },
+        puertos: {
+          metaTitle: "Lista de puertos TCP y UDP explicados · Syscall Tools",
+          metaDescription:
+            "Los puertos TCP y UDP más importantes explicados en español: para qué sirve cada uno, qué protocolo usa y cuáles no deberías exponer a Internet. Con buscador por número, nombre o uso.",
+          title: "Puertos TCP y UDP explicados",
+          lead: "Los puertos que cualquier técnico de redes y sistemas debería reconocer: qué hace cada uno, si va por TCP o por UDP y cuáles no conviene exponer a Internet. Busca por número, nombre o uso.",
+          aboutTitle: "Qué es un puerto",
+          about: [
+            "La IP identifica un equipo, y el puerto, el programa dentro de ese equipo. Es un número de 16 bits, del 0 al 65535, que llevan los segmentos TCP y los datagramas UDP. Un servidor web escucha en el 443, y tu navegador se conecta a él desde un puerto de origen elegido al azar.",
+            "La IANA divide los puertos en tres rangos: los de sistema o bien conocidos (0–1023), los registrados (1024–49151) y los dinámicos o efímeros (49152–65535), pensados para usarse como puerto de origen.",
+            "TCP establece una conexión y garantiza que los datos llegan completos y en orden. UDP envía sin conexión y es más ligero: lo usan DNS, DHCP, la voz y los juegos.",
+            "Los marcados con «Precaución» son servicios que no deberían estar abiertos a Internet, como el escritorio remoto, las bases de datos o SMB: son de los primeros que buscan los ataques automáticos. Si necesitas llegar a ellos desde fuera, usa una VPN.",
+          ],
+          faq: [
+            {
+              q: "¿Qué diferencia hay entre el puerto 80 y el 443?",
+              a: "Los dos son para la web: el 80 es HTTP sin cifrar y el 443 es HTTPS, con TLS. Hoy casi todas las webs redirigen del 80 al 443.",
+            },
+            {
+              q: "¿Cómo veo qué puertos tiene abiertos mi equipo?",
+              a: "En Linux, con ss -tulpn. En Windows, con netstat -ano en una consola. Para ver los de otro equipo de tu red se usa un escáner como nmap, siempre con permiso.",
+            },
+            {
+              q: "¿Es peligroso tener un puerto abierto?",
+              a: "Un puerto abierto es tan seguro como el programa que escucha en él. El riesgo aparece cuando ese servicio tiene fallos o contraseñas débiles, o cuando no debería ser accesible desde fuera. Cierra lo que no uses y no expongas a Internet los servicios de administración.",
+            },
+            {
+              q: "¿Qué significa «Por defecto»?",
+              a: "Que ese número no está registrado en la IANA para ese uso: es el que usa el programa si no se configura otro. Por ejemplo, Grafana escucha en el 3000 salvo que lo cambies.",
+            },
+          ],
+        },
+        conversores: {
+          metaTitle: "Conversor binario, decimal y hexadecimal (y de IP) · Syscall Tools",
+          metaDescription:
+            "Convierte números entre binario, decimal, hexadecimal y octal al momento, y direcciones IP entre decimal con puntos, entero, hexadecimal y binario. Gratis, en español y hasta 128 bits.",
+          title: "Conversor binario, decimal y hexadecimal",
+          lead: "Escribe un número en cualquier base y míralo al momento en las demás, con el binario agrupado de cuatro en cuatro. También pasa direcciones IP entre todas sus notaciones.",
+          aboutTitle: "Cómo se pasa de una base a otra",
+          about: [
+            "Cada posición vale la base elevada a su posición, empezando por 0 a la derecha. En binario, 1011 es 8 + 0 + 2 + 1 = 11. Para ir de decimal a binario se divide entre 2 una y otra vez y se leen los restos de abajo arriba.",
+            "Entre binario y hexadecimal el paso es directo, porque cada dígito hexadecimal son exactamente 4 bits: 1100 0000 es C0, y C0 en decimal es 192. Por eso las MAC y las direcciones IPv6 se escriben en hexadecimal.",
+            "Una IPv4 es un número de 32 bits: 192.168.1.10 también se puede escribir como el entero 3232235786 o como 0xC0A8010A.",
+          ],
+          faq: [
+            {
+              q: "¿Cuánto es 255 en binario?",
+              a: "11111111, ocho unos. Es el valor máximo de un byte, y por eso un octeto de máscara a 255 significa que todos sus bits son de red.",
+            },
+            {
+              q: "¿Qué es el octal y dónde se usa?",
+              a: "Es la base 8. Hoy se ve sobre todo en los permisos de Linux: chmod 755 da rwx al propietario y r-x al grupo y al resto, porque 7 es 111 y 5 es 101 en binario.",
+            },
+            {
+              q: "¿Hasta qué número convierte?",
+              a: "Hasta 128 bits (2¹²⁸ − 1), el tamaño de una dirección IPv6, sin perder precisión. Muchas calculadoras de JavaScript la pierden a partir de 2⁵³.",
+            },
+          ],
+        },
+      },
       calc: {
         inputLabel: "IP con prefijo o máscara",
         inputHelp: "Por ejemplo 192.168.1.10/24, 10.0.5.3 255.255.252.0 o solo una IP (se toma como /32).",

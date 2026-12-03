@@ -431,6 +431,82 @@ const en: Dictionary = {
       },
       noScript: "Without JavaScript you see a worked example and the full ports list. Turn it on to make your own calculations.",
       trainerCta: "Want to practise subnetting? Try the trainer",
+      ownPage: "Open on its own page",
+      pageEyebrow: "Syscall Tools · Beta",
+      aboutFaq: "Frequently asked questions",
+      moreTitle: "More network tools",
+      moreAll: "All in one page: network Swiss army knife",
+      moreTrainer: "Subnetting trainer",
+      pages: {
+        subredes: {
+          metaTitle: "IPv4 subnet calculator (CIDR, mask and wildcard) · Syscall Tools",
+          metaDescription:
+            "Free IPv4 subnet calculator: type an IP with its prefix or mask and get the network, broadcast, host range, wildcard and binary, and split the network into subnets.",
+          title: "IPv4 subnet calculator",
+          lead: "Type an IP with its prefix or mask and get the network, broadcast, host range, wildcard and binary. It also splits the network into subnets.",
+          aboutTitle: "How a subnet is calculated",
+          about: [
+            "The prefix (/24, /26…) says how many bits, from the left, identify the network. The rest identify each host. The mask is the same thing written as an IP: /26 is 26 ones followed by 6 zeros, 255.255.255.192.",
+            "The network address has every host bit set to zero, and the broadcast has them all set to one. The addresses in between can be assigned to hosts. In 192.168.1.70/26 there are 6 host bits, so the block holds 64 addresses: network 192.168.1.64, broadcast 192.168.1.127 and hosts from .65 to .126, 62 in total.",
+            "The wildcard is the inverted mask (255 minus each octet): 0.0.0.63 for a /26. Cisco ACLs and OSPF use it to say which bits must match.",
+            "Two special cases: a /31 has two addresses and both are used on point-to-point links (RFC 3021), and a /32 is a single address.",
+          ],
+          faq: [
+            { q: "How many hosts does a /24 have?", a: "256 addresses and 254 usable hosts: the first is the network address and the last one the broadcast." },
+            { q: "Can I type the mask instead of the prefix?", a: "Yes: 10.0.5.3 255.255.252.0 is the same as 10.0.5.3/22. An IP with no prefix is read as /32." },
+          ],
+        },
+        mac: {
+          metaTitle: "MAC address vendor lookup (OUI) · Syscall Tools",
+          metaDescription:
+            "Find the vendor of a MAC address in the official IEEE registry. Any format, unicast/multicast and global/local bits explained, and every notation. The MAC never leaves your browser.",
+          title: "MAC address vendor lookup",
+          lead: "Paste a MAC address in any format and see its vendor in the official IEEE registry. The lookup runs in your browser: the MAC is not sent anywhere.",
+          aboutTitle: "How a MAC's vendor is found",
+          about: [
+            "A MAC address has 48 bits, written as 12 hex digits. The IEEE assigns blocks to vendors: the usual MA-L block fixes the first 24 bits (the OUI); MA-M and MA-S fix 28 and 36 bits.",
+            "The lookup takes the longest registered prefix: 36 bits first, then 28, then 24.",
+            "In the first byte, the last bit (I/G) is 0 for a single device and 1 for a group, and the one before it (U/L) is 0 when the vendor assigned the address and 1 when software did. Local addresses have no vendor.",
+          ],
+          faq: [
+            {
+              q: "Why does my phone show no vendor?",
+              a: "Phones and laptops can use a private, random MAC on each Wi-Fi network. Those addresses have the U/L bit set and belong to no vendor; their second digit is 2, 6, A or E.",
+            },
+          ],
+        },
+        puertos: {
+          metaTitle: "TCP and UDP ports explained · Syscall Tools",
+          metaDescription:
+            "The key TCP and UDP ports explained: what each one is for, which protocol it uses and which ones you should not expose to the Internet.",
+          title: "TCP and UDP ports explained",
+          lead: "The ports every network and systems technician should recognise: what each does, TCP or UDP, and which ones should not face the Internet.",
+          aboutTitle: "What a port is",
+          about: [
+            "The IP identifies a machine and the port identifies the program on it: a 16-bit number from 0 to 65535 carried by TCP segments and UDP datagrams.",
+            "IANA splits ports into system or well-known (0–1023), registered (1024–49151) and dynamic or ephemeral (49152–65535) ranges.",
+            "Ports marked “Caution” run services that should not be open to the Internet, such as remote desktop, databases or SMB. Use a VPN to reach them from outside.",
+          ],
+          faq: [
+            { q: "What is the difference between ports 80 and 443?", a: "Both are for the web: 80 is plain HTTP and 443 is HTTPS, over TLS." },
+            { q: "How do I see which ports are open on my machine?", a: "On Linux, ss -tulpn. On Windows, netstat -ano in a console." },
+          ],
+        },
+        conversores: {
+          metaTitle: "Binary, decimal and hex converter (and IP notations) · Syscall Tools",
+          metaDescription:
+            "Convert numbers between binary, decimal, hex and octal, and IP addresses between dotted decimal, integer, hex and binary. Up to 128 bits.",
+          title: "Binary, decimal and hex converter",
+          lead: "Type a number in any base and see it in the others, with binary grouped in fours. It also converts IP addresses between notations.",
+          aboutTitle: "How to change base",
+          about: [
+            "Each position is worth the base raised to its position, starting from 0 on the right: binary 1011 is 8 + 0 + 2 + 1 = 11.",
+            "Each hex digit is exactly 4 bits, so 1100 0000 is C0, which is 192 in decimal.",
+            "An IPv4 address is a 32-bit number: 192.168.1.10 is also the integer 3232235786 or 0xC0A8010A.",
+          ],
+          faq: [{ q: "What is 255 in binary?", a: "11111111, eight ones: the largest value of a byte." }],
+        },
+      },
       calc: {
         inputLabel: "IP with prefix or mask",
         inputHelp: "For example 192.168.1.10/24, 10.0.5.3 255.255.252.0 or just an IP (taken as /32).",

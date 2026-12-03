@@ -3,8 +3,10 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { buildPath } from "@/config/routes";
+import Link from "next/link";
 import { Converters, MacLookup, PortList, SubnetCalculator } from "@/features/tools/red/NetworkToolkit";
 import styles from "@/features/tools/red/NetworkToolkit.module.css";
+import { pageSlug } from "@/config/toolPages";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
@@ -70,6 +72,9 @@ export default async function NetworkToolkitPage({ params }: PageProps<"/[locale
               </h2>
               <p className={styles.sectionLead}>{copy.sectionLeads[id]}</p>
               {tools[id]}
+              <Link className={styles.ownPage} href={buildPath(locale, "tools", pageSlug(id))}>
+                {copy.ownPage} →
+              </Link>
             </section>
           ))}
           <p>

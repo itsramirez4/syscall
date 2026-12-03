@@ -29,6 +29,7 @@
 | `/tools` | — (solo español) | `app/[locale]/tools/page.tsx`: catálogo de Syscall Tools |
 | `/tools/subnetting` | — (solo español) | `app/[locale]/tools/subnetting/page.tsx`: entrenador de subnetting |
 | `/tools/navaja-suiza` | — (solo español) | `app/[locale]/tools/navaja-suiza/page.tsx`: navaja suiza de red (subredes, MAC, puertos y conversores) |
+| `/tools/calculadora-subredes`, `/tools/fabricante-mac`, `/tools/puertos`, `/tools/conversor-binario` | — (solo español) | Cada herramienta de la navaja en su propia página (`features/tools/red/ToolPage.tsx`; lista en `config/toolPages.ts`) |
 | `/oui/{xxx}.json` | | Fabricantes de MAC por prefijo. Se generan al compilar (`scripts/build-oui.mjs`) en `public/oui/`, que no está en el repositorio |
 | `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |
 | cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
