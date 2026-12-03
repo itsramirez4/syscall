@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-oui.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/build-oui.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -12,6 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && npm run build:preview && playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
+    "prebuild:preview": "node scripts/build-oui.mjs",
     "build:preview": "node scripts/build-preview.mjs",
     "test:e2e:only": "playwright test"
   },
@@ -28,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "oui-data": "2.1.71",
     "typescript": "^5",
     "vitest": "^5.0.5"
   },

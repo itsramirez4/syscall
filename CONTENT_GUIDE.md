@@ -140,6 +140,16 @@ Se añaden en `src/content/tools/index.ts` y se listan en `/tools`:
 - Las estadísticas de la sesión solo están en memoria: no se guarda ni se envía nada.
 - La imagen del examen se dibuja en el navegador (1200×630, el tamaño de las vistas previas en redes) y no se sube a ningún sitio. Para compartirla se usa el menú de compartir del sistema si existe; si no, se copia el texto con el enlace.
 
+### Navaja suiza de red
+
+`/tools/navaja-suiza` (`features/tools/red`). Una sola página con cuatro herramientas, pensada para que llegue gente desde Google: calculadora de subredes IPv4, fabricante de una MAC, puertos explicados y conversores (bases y notaciones de una IP).
+
+**Enlaces directos:** `?ip=` (por ejemplo `/tools/navaja-suiza?ip=10.0.0.0/22`), `?mac=` y `?puerto=` (texto de búsqueda), y anclas `#subredes`, `#mac`, `#puertos` y `#conversores`. La barra de direcciones se actualiza al escribir, así que basta con copiarla.
+
+- La calculadora reutiliza `lib/math/ipv4.ts` y `normalizeAddress` del entrenador. Una IP sin prefijo se toma como /32; /31 y /32 se explican aparte. Se ha comparado con el módulo `ipaddress` de Python en más de 20.000 casos.
+- Los puertos están en `ports.ts` (datos) y `portDescriptions.ts` (textos). Al añadir uno, pon su descripción; una prueba falla si falta. `risky` marca los que no deberían estar expuestos a Internet y `default` los que son solo el valor por defecto de un programa, no un puerto registrado.
+- **Fabricantes de MAC:** salen del registro del IEEE (MA-L, MA-M y MA-S) a través del paquete `oui-data` (© silverwind, licencia BSD-2-Clause, versión fijada en `package.json`). `scripts/build-oui.mjs` se ejecuta antes de `dev` y de `build` y escribe `public/oui/` (4.096 archivos por los tres primeros dígitos hexadecimales, `meta.json` y la licencia). La búsqueda se hace en el navegador y la MAC no se envía a ningún sitio. Para actualizar el registro, sube la versión de `oui-data`.
+
 ## Contador de uso de Syscall Tools
 
 Cuenta, de forma anónima, cuántos ejercicios se responden en el entrenador de subnetting (por tipo, nivel y resultado) y cuántos exámenes se empiezan y se terminan (con su nota). Sirve para saber qué se usa y para dar cifras a los patrocinadores. No guarda nada de la persona.

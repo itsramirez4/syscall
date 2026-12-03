@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+Navaja suiza de red (`/tools/navaja-suiza`, en beta en el catálogo):
+
+- Calculadora de subredes IPv4: red, broadcast, rango de hosts, máscara, wildcard, binario, tipo de dirección (privada, CGNAT, loopback, multicast…), clase histórica y división en subredes (hasta 256). Acepta prefijo o máscara, comas en lugar de puntos y ceros a la izquierda.
+- Fabricante de una MAC con el registro del IEEE (MA-L, MA-M y MA-S, coincidencia más larga), bits I/G y U/L explicados y la MAC en cuatro formatos. Las MAC locales y multicast no se buscan.
+- 66 puertos explicados en español, con buscador, categorías y avisos de los que no deben exponerse a Internet.
+- Conversores entre decimal, binario y hexadecimal (hasta 128 bits) y entre notaciones de una IP (decimal con puntos, entero, hexadecimal y binario).
+- Enlaces directos `?ip=`, `?mac=` y `?puerto=`, metadatos para buscadores y funcionamiento sin JavaScript con valores de ejemplo.
+- La descripción del catálogo ya no promete DNS ni WHOIS, que no están.
+- Pruebas: 13 unitarias y 6 E2E, más la ruta en la prueba de móvil. Fuera del repositorio: 20.559 casos de la calculadora contra `ipaddress` de Python, 7.000 conversiones, 6.000 búsquedas de MAC contra el registro original y 29 de 29 mutaciones detectadas; axe sin incidencias y sin desbordes a 1280 y 320 px.
+
 Panel privado de estadísticas:
 
 - Nueva página `/tools/estadisticas`, protegida con `STATS_READ_TOKEN`. La contraseña solo vive en la pestaña; también se puede pasar como `#token=…`, que no llega al servidor y se borra de la barra de direcciones. Tiene `noindex`, está excluida en `robots.txt` (junto con `/api/`) y no aparece en el menú ni en el sitemap.

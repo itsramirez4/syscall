@@ -362,8 +362,9 @@ test("Syscall Tools lists every tool and only links the ones that can be used", 
   await expect(main.getByRole("article")).toHaveCount(10);
   await expect(main.getByText("Próximamente").first()).toBeVisible();
   // Only usable tools link to their page; upcoming ones have no link.
-  await expect(main.getByRole("article").getByRole("link")).toHaveCount(1);
+  await expect(main.getByRole("article").getByRole("link")).toHaveCount(2);
   await expect(main.getByRole("link", { name: "Entrenador de subnetting" })).toHaveAttribute("href", "/tools/subnetting");
+  await expect(main.getByRole("link", { name: "Navaja suiza de red" })).toHaveAttribute("href", "/tools/navaja-suiza");
   await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Tools" })).toHaveAttribute(
     "href",
     "/tools",
@@ -378,6 +379,7 @@ test("Syscall Tools lists every tool and only links the ones that can be used", 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/tools");
   expect(sitemap).toContain("/tools/subnetting");
+  expect(sitemap).toContain("/tools/navaja-suiza");
   expect(sitemap).not.toContain("/en/tools");
 });
 
