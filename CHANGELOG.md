@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+Contador de uso anónimo de Syscall Tools:
+
+- Ruta `/api/stats` en el propio dominio. Recibe eventos de una lista cerrada (ejercicio respondido con tipo, nivel y resultado; examen empezado o terminado, con nota), validados con Zod en modo estricto, y solo incrementa contadores mensuales y totales en Upstash Redis. No guarda IP, cookies ni identificadores. Rechaza otros orígenes, cuerpos de más de 512 bytes y campos desconocidos.
+- El entrenador envía los eventos sin esperar respuesta y no envía nada si el navegador pide no ser rastreado (Global Privacy Control o Do Not Track).
+- Lectura protegida: `GET /api/stats?token=…` devuelve un resumen del mes y del total, con nota media de los exámenes y actividad por día.
+- Sin las variables de entorno el contador queda apagado y la web funciona igual. Instrucciones para activarlo en `CONTENT_GUIDE.md`.
+- La ruta `/api/` queda fuera del proxy de idiomas.
+- Texto de privacidad de «Sobre Syscall» (es y en) actualizado para explicar el contador.
+- Pruebas: 8 unitarias, con una ida y vuelta completa contra un Redis simulado, y 3 E2E (eventos enviados, nada con Global Privacy Control, ruta protegida).
+
 Seguridad:
 
 - Next.js y `eslint-config-next` pasan de 16.4.2 a 16.4.6, que corrige varios avisos de seguridad de Next.js (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385 y GHSA-rhh4-g77r-r9qj).

@@ -41,6 +41,7 @@ import {
   type TrainerLink,
 } from "./exercises";
 import { drawShareCard } from "./shareCard";
+import { track } from "./track";
 import styles from "./SubnettingTrainer.module.css";
 
 type Copy = Dictionary["tools"]["subnetting"];
@@ -195,8 +196,10 @@ function Practice({ kind, level, copy, start, onAnswered }: PracticeProps) {
   }
 
   function finish(results: Outcome["results"], revealed: boolean) {
+    const correct = !revealed && isCorrect(results);
     setOutcome({ results, revealed });
-    onAnswered(exercise.kind, !revealed && isCorrect(results));
+    onAnswered(exercise.kind, correct);
+    track({ tool: "subnetting", event: "practice", kind: exercise.kind, level, result: revealed ? "revealed" : correct ? "correct" : "wrong" });
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -311,6 +314,7 @@ function Exam({ kind, level, copy, onPractice }: ExamProps) {
   }, [state.phase, index]);
 
   function begin() {
+    track({ tool: "subnetting", event: "exam-start", kind, level });
     const startedAt = Date.now();
     setNow(startedAt);
     setState({
@@ -368,6 +372,7 @@ function Exam({ kind, level, copy, onPractice }: ExamProps) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (last) {
+      track({ tool: "subnetting", event: "exam-done", kind, level, score: examScore(running.exercises, running.answers) });
       setState({ phase: "done", exercises: running.exercises, answers: running.answers, elapsed: Date.now() - running.startedAt });
     } else {
       setState({ ...running, index: running.index + 1 });

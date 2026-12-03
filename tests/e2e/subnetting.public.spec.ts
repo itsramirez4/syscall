@@ -432,3 +432,65 @@ test("exam: blank answers score zero and the review says so", async ({ page }) =
   await expect(page.getByRole("group", { name: "Modo" }).getByRole("button", { name: "Práctica" })).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/\?tipo=subred&nivel=facil$/);
 });
+
+/* ---------- Anonymous usage counter ---------- */
+
+test("usage counter: answers and exams send anonymous events, nothing else", async ({ page }) => {
+  const sent: unknown[] = [];
+  await page.route("**/api/stats", async (route) => {
+    const request = route.request();
+    expect(request.method()).toBe("POST");
+    expect(await request.headerValue("cookie")).toBeNull();
+    sent.push(request.postDataJSON());
+    await route.fulfill({ status: 204 });
+  });
+  await open(page, "/tools/subnetting?tipo=wildcard&nivel=medio");
+  await answerCorrectly(page);
+  await page.getByRole("button", { name: /Siguiente/ }).click();
+  await page.getByRole("button", { name: "Ver la solución" }).click();
+  await page.getByRole("button", { name: /Siguiente/ }).click();
+  await page.getByRole("button", { name: "Comprobar" }).click(); // empty answer: a miss
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent).toEqual([
+    { tool: "subnetting", event: "practice", kind: "wildcard", level: "medio", result: "correct" },
+    { tool: "subnetting", event: "practice", kind: "wildcard", level: "medio", result: "revealed" },
+    { tool: "subnetting", event: "practice", kind: "wildcard", level: "medio", result: "wrong" },
+  ]);
+
+  await page.getByRole("group", { name: "Modo" }).getByRole("button", { name: "Examen" }).click();
+  await page.getByRole("button", { name: "Empezar examen" }).click();
+  for (let i = 0; i < 10; i++) {
+    if (i < 6) await answerExamQuestion(page, true);
+    await page.getByRole("button", { name: i < 9 ? /Siguiente pregunta/ : "Terminar y ver la nota" }).click();
+  }
+  await expect(page.getByText("6 de 10", { exact: true })).toBeVisible();
+  await expect.poll(() => sent.length).toBe(5);
+  expect(sent.slice(3)).toEqual([
+    { tool: "subnetting", event: "exam-start", kind: "wildcard", level: "medio" },
+    { tool: "subnetting", event: "exam-done", kind: "wildcard", level: "medio", score: 6 },
+  ]);
+});
+
+test("usage counter: nothing is sent when the browser asks not to be tracked", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/api/stats", async (route) => {
+    requests++;
+    await route.fulfill({ status: 204 });
+  });
+  await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
+  await open(page, "/tools/subnetting");
+  await answerCorrectly(page);
+  await page.getByRole("button", { name: /Siguiente/ }).click();
+  await answerCorrectly(page);
+  await page.waitForTimeout(500);
+  expect(requests).toBe(0);
+});
+
+test("usage counter endpoint: same-site events only, counts private, off without configuration", async ({ request, baseURL }) => {
+  const event = { tool: "subnetting", event: "practice", kind: "subred", level: "facil", result: "correct" };
+  expect((await request.post("/api/stats", { data: event, headers: { origin: baseURL! } })).status()).toBe(204);
+  expect((await request.post("/api/stats", { data: event, headers: { origin: "https://evil.example" } })).status()).toBe(403);
+  expect((await request.post("/api/stats", { data: { ...event, kind: "x" }, headers: { origin: baseURL! } })).status()).toBe(400);
+  // No Redis in the test build: reading is unavailable rather than open.
+  expect((await request.get("/api/stats?token=anything-long-enough")).status()).toBe(404);
+});

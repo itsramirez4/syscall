@@ -590,7 +590,7 @@ const en: Dictionary = {
       },
       {
         title: "Privacy",
-        text: "This website uses no advertising cookies, no invasive analytics and no third-party tracking scripts.",
+        text: "This website uses no cookies, no invasive analytics and no third-party tracking scripts. Syscall Tools only counts, anonymously and in aggregate, how many exercises and exams of each type and level are done, to learn which tools are used most. We do not store your IP or anything that identifies you, and if your browser asks not to be tracked (Global Privacy Control or Do Not Track), nothing is counted.",
       },
     ],
   },

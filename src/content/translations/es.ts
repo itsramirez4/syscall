@@ -594,7 +594,7 @@ const es = {
       },
       {
         title: "Privacidad",
-        text: "Esta web no utiliza cookies publicitarias, analítica invasiva ni scripts de seguimiento de terceros.",
+        text: "Esta web no utiliza cookies, analítica invasiva ni scripts de seguimiento de terceros. Syscall Tools solo cuenta, de forma anónima y agregada, cuántos ejercicios y exámenes se hacen de cada tipo y nivel, para saber qué herramientas se usan más. No guardamos tu IP ni ningún dato que te identifique, y si tu navegador pide no ser rastreado (Global Privacy Control o Do Not Track), no se cuenta nada.",
       },
     ],
   },

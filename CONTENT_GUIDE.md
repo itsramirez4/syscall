@@ -139,3 +139,15 @@ Se añaden en `src/content/tools/index.ts` y se listan en `/tools`:
 - El primer ejercicio sale de una semilla fija, de modo que el servidor y el navegador muestran el mismo. Sin JavaScript se ve ese ejemplo resuelto.
 - Las estadísticas de la sesión solo están en memoria: no se guarda ni se envía nada.
 - La imagen del examen se dibuja en el navegador (1200×630, el tamaño de las vistas previas en redes) y no se sube a ningún sitio. Para compartirla se usa el menú de compartir del sistema si existe; si no, se copia el texto con el enlace.
+
+## Contador de uso de Syscall Tools
+
+Cuenta, de forma anónima, cuántos ejercicios se responden en el entrenador de subnetting (por tipo, nivel y resultado) y cuántos exámenes se empiezan y se terminan (con su nota). Sirve para saber qué se usa y para dar cifras a los patrocinadores. No guarda nada de la persona.
+
+**Activarlo** (una sola vez, en Vercel):
+
+1. En el proyecto de Vercel, **Storage** → **Create Database** → **Upstash for Redis** (el plan gratuito basta) y conéctala al proyecto. Vercel añade solas las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
+2. En **Settings → Environment Variables**, añade `STATS_READ_TOKEN` con una contraseña larga (16 caracteres o más) solo para *Production*.
+3. Vuelve a desplegar (**Deployments → Redeploy**) para que tome las variables.
+
+**Ver las cifras:** abre `https://<tu-dominio>/api/stats?token=<STATS_READ_TOKEN>` (o `&month=2026-12` para otro mes). Devuelve un JSON con el mes (`monthCounts`) y el total (`allTime`): ejercicios respondidos, aciertos, fallos y soluciones vistas, desglosados por tipo y nivel; exámenes empezados, terminados, nota media y reparto de notas, y actividad por día. Comparte las cifras, nunca el enlace con el token.
