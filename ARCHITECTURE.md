@@ -87,13 +87,14 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - Cabeceras en `next.config.ts`: CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` y HSTS (solo en producción).
 - **Limitación de la CSP:** `script-src` incluye `'unsafe-inline'` porque Next.js inyecta scripts en línea. Una CSP con *nonces* obligaría a renderizar todo dinámicamente. Se aceptará ese coste cuando haya contenido de terceros o formularios.
 - No hay HTML de contenido inyectado (`dangerouslySetInnerHTML` no se usa). El contenido es TypeScript validado, no MDX, así que el texto editorial no puede ejecutar código.
-- Sin cookies, analítica, scripts de terceros ni formularios. Las fuentes se sirven desde el propio dominio (`next/font`).
+- Sin cookies, scripts de terceros ni formularios. Las fuentes se sirven desde el propio dominio (`next/font`).
+- **Contador de uso anónimo** (`app/api/stats/route.ts`, `lib/stats/events.ts`). Syscall Tools envía a `/api/stats`, en el propio dominio, eventos de una lista cerrada (ejercicio respondido, examen empezado o terminado, con tipo, nivel y resultado o nota) validados con Zod en modo estricto. Cada evento solo incrementa contadores en un hash mensual y otro total de Upstash Redis. No se lee ni se guarda la IP, ni hay cookies ni identificadores. Si el navegador envía Global Privacy Control o Do Not Track, no se manda nada. Solo se aceptan peticiones con `Origin` del propio sitio y de 512 bytes como máximo. **Límite:** sin identificar a nadie no se puede limitar por persona, así que alguien con un script podría inflar las cifras; son orientativas.
 - Las imágenes OG se generan para un conjunto cerrado de claves; nunca a partir de texto recibido en la petición.
 - La página de error no muestra detalles internos.
 
 ## Fuera del alcance actual
 
-No hay cuentas de usuario, pagos, comentarios, CMS ni base de datos, panel de administración, analítica, buscador ni reproductor incrustado de vídeo. La arquitectura deja espacio para añadirlos:
+No hay cuentas de usuario, pagos, comentarios, CMS, panel de administración, analítica de visitas, buscador ni reproductor incrustado de vídeo. La única base de datos es el Redis del contador anónimo de Syscall Tools. La arquitectura deja espacio para añadirlos:
 
 - Un CMS sustituiría `src/content/*`, manteniendo los esquemas de `lib/content/schema.ts`.
 - Las cuentas irían en un segmento propio fuera de los catálogos estáticos.
