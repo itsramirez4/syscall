@@ -22,6 +22,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     description: dict.meta.siteDescription,
     applicationName: siteConfig.name,
     icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
+    // Google Search Console ownership (also verified by public/google*.html). Keep it.
+    verification: { google: siteConfig.googleSiteVerification },
     // Preview builds expose drafts: keep them out of search engines entirely.
     robots: isPreviewEnabled() ? { index: false, follow: false } : undefined,
   };
