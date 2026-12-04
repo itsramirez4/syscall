@@ -214,6 +214,8 @@
 
 .split {
   display: grid;
+  /* Let wide tables scroll inside their box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
@@ -288,12 +290,15 @@
 /* Own page of each tool: explanation, FAQ and links to the others. */
 .prose {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   max-width: 70ch;
 }
 
 .prose p {
   color: var(--color-text-muted);
+  /* Long addresses (2001:0db8:0000:…) must wrap on phones. */
+  overflow-wrap: anywhere;
 }
 
 .faqItem {
@@ -381,6 +386,9 @@
   font-family: var(--font-mono);
   font-size: var(--text-base);
   letter-spacing: 0.04em;
+}
+
+.nibbles .group {
   white-space: nowrap;
 }
 

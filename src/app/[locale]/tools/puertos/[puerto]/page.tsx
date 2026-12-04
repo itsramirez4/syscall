@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { isRouteAvailable } from "@/config/routes";
 import { mainNumber, numbersOf, portByNumber, portPagePath } from "@/features/tools/red/portPages";
 import { ports } from "@/features/tools/red/ports";
-import { resolveLocale, resolveSectionLocale } from "@/lib/i18n/params";
+import { resolveSectionLocale } from "@/lib/i18n/params";
 import { PortPage, portPageMetadata } from "@/features/tools/red/PortPage";
 
 type Props = PageProps<"/[locale]/tools/puertos/[puerto]">;
 
 export const dynamicParams = false;
 
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  if (!isRouteAvailable(resolveLocale(params.locale), "tools")) return [];
+/**
+ * Same list for every locale on purpose: an empty list for a locale makes Next
+ * pass the bare { locale } through and drop the whole route from the build.
+ * Locales without Syscall Tools end in notFound() (resolveSectionLocale).
+ */
+export function generateStaticParams() {
   return ports.flatMap((port) => numbersOf(port).map((number) => ({ puerto: String(number) })));
 }
 

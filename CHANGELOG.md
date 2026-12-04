@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+Más herramientas de red:
+
+- **Una página por puerto** (`/tools/puertos/3389`…): qué es, datos, si es peligroso exponerlo, cómo comprobar si está abierto en Linux y en Windows (y desde otro equipo con `nc`, `Test-NetConnection` o `nmap`) y puertos relacionados. 66 páginas en el sitemap; los números secundarios de un rango redirigen al principal (`/tools/puertos/20` → `/21`). Los números de la tabla de puertos enlazan a ellas.
+- **Calculadora IPv6**, en la navaja y en `/tools/calculadora-ipv6` (enlace directo `?ipv6=`): forma corta y completa, red, primera y última dirección, total de direcciones, redes /64, tipo de dirección, identificador de interfaz y MAC de origen EUI-64, DNS inverso y división en subredes.
+- **Tabla CIDR imprimible** (`/tools/tabla-cidr`): de /8 a /32 con máscara, wildcard, salto, direcciones y hosts útiles, con botón para imprimir o guardar en PDF (cabe en un A4). Estilos de impresión para toda la web.
+- **¿Cuál es mi IP?** (`/tools/mi-ip`): muestra la IP pública, si es IPv4 o IPv6, con botones para copiarla y analizarla en la calculadora, y explica la diferencia con la IP local. No se guarda.
+- **Contador de uso de las herramientas de red**: un evento anónimo por herramienta y visita, separando la navaja de la página propia, visible en el panel de estadísticas y sumado al resumen para patrocinadores.
+- Arreglos: la sección de explicación y el formulario del panel de estadísticas ya no desbordan en móviles de 320 px; la prueba que busca notas editoriales recorre el sitemap por lotes, porque ya tiene más de 150 páginas.
+- Pruebas: 25 unitarias nuevas y 5 E2E nuevas. Fuera del repositorio: 20.026 casos de IPv6 contra `ipaddress` de Python sin diferencias (salvo que Python 3.13 trata `::ffff:0.0.0.0` como «sin especificar» al delegar en la IPv4) y 20 de 20 mutaciones detectadas; axe sin incidencias y sin desbordes a 1280 y 320 px.
+
 - Si `NEXT_PUBLIC_SITE_URL` no está configurada, la web usa la dirección de producción de Vercel (`VERCEL_PROJECT_PRODUCTION_URL`) en vez de `http://localhost:3000`. Hasta ahora el sitemap, `robots.txt` y las canónicas de producción apuntaban a localhost.
 - Verificación de Google Search Console, por archivo (`public/googlee0c021fb21785ef5.html`) y por etiqueta `<meta>` (`siteConfig.googleSiteVerification`). No hay que borrar ninguna de las dos: Google las vuelve a comprobar.
 

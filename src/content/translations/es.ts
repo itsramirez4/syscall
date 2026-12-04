@@ -737,6 +737,7 @@ const es = {
         splitLabel: "Dividir en subredes",
         splitCount: "{count} subredes /{prefix}.",
         splitShown: "Se muestran las {shown} primeras.",
+        splitRegion: "Subredes IPv6",
       },
       calc: {
         inputLabel: "IP con prefijo o máscara",

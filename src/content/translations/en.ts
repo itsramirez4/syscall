@@ -632,6 +632,7 @@ const en: Dictionary = {
         splitLabel: "Split into subnets",
         splitCount: "{count} /{prefix} subnets.",
         splitShown: "Showing the first {shown}.",
+        splitRegion: "IPv6 subnets",
       },
       calc: {
         inputLabel: "IP with prefix or mask",

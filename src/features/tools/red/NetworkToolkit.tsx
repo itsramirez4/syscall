@@ -296,7 +296,7 @@ function Ipv6Result({
       : c.kinds[kind.kind];
   const target = splitTo !== null && splitTo > prefix ? splitTo : Math.min(128, prefix + 4);
   const split = prefix < 128 ? splitIpv6(address, prefix, target) : null;
-  const nibbles = expandIpv6(address).split("");
+  const groups = expandIpv6(address).split(":");
   const full = Math.floor(prefix / 4);
 
   return (
@@ -310,8 +310,16 @@ function Ipv6Result({
         </div>
         <Fact label={c.first} value={compressIpv6(network)} />
         <Fact label={c.last} value={compressIpv6(lastOf(address, prefix))} />
-        <Fact label={c.total} value={`${powerOfTwo(128 - prefix)} = ${groupDigits(addressCount(prefix))}`} />
-        {prefix < 64 ? <Fact label={c.lans} value={`${powerOfTwo(64 - prefix)} = ${groupDigits(addressCount(prefix + 64))}`} /> : null}
+        <div className={`${styles.fact} ${styles.wide}`}>
+          <dt>{c.total}</dt>
+          <dd>{`${powerOfTwo(128 - prefix)} = ${groupDigits(addressCount(prefix))}`}</dd>
+        </div>
+        {prefix < 64 ? (
+          <div className={`${styles.fact} ${styles.wide}`}>
+            <dt>{c.lans}</dt>
+            <dd>{`${powerOfTwo(64 - prefix)} = ${groupDigits(addressCount(prefix + 64))}`}</dd>
+          </div>
+        ) : null}
         <Fact label={c.kind} value={kind.range ? `${kindLabel} · ${kind.range}` : kindLabel} />
         <Fact label={c.interfaceId} value={interfaceId(address)} />
         {mac ? (
@@ -330,19 +338,29 @@ function Ipv6Result({
       {zone ? <p className={styles.note}>{format(c.zoneNote, { zone })}</p> : null}
       <p className={styles.note}>{prefix > 64 ? c.longPrefixNote : prefix === 64 ? c.lanNote : c.noBroadcast}</p>
 
-      <div className={interactive.scroll} tabIndex={0} role="region" aria-label={c.nibblesTitle}>
+      <div>
         <p className={styles.caption}>{c.nibblesTitle}</p>
         <p className={styles.nibbles}>
-          {nibbles.map((char, i) => {
-            if (char === ":") return <span key={i}>:</span>;
-            const index = nibbles.slice(0, i).filter((x) => x !== ":").length;
-            const cls = index < full ? styles.on : index === full && prefix % 4 !== 0 ? styles.partial : styles.off;
-            return (
-              <span key={i} className={cls}>
-                {char}
+          {groups.map((group, g) => (
+            <span key={g}>
+              <span className={styles.group}>
+                {group.split("").map((char, n) => {
+                  const index = g * 4 + n;
+                  const cls = index < full ? styles.on : index === full && prefix % 4 !== 0 ? styles.partial : styles.off;
+                  return (
+                    <span key={n} className={cls}>
+                      {char}
+                    </span>
+                  );
+                })}
               </span>
-            );
-          })}
+              {g < 7 ? (
+                <>
+                  :<wbr />
+                </>
+              ) : null}
+            </span>
+          ))}
         </p>
         {prefix % 4 !== 0 ? <p className={styles.help}>{c.partialNote}</p> : null}
       </div>
@@ -363,7 +381,7 @@ function Ipv6Result({
             {format(c.splitCount, { count: groupDigits(split.count), prefix: target })}
             {split.count > BigInt(split.first.length) ? ` ${format(c.splitShown, { shown: split.first.length })}` : ""}
           </p>
-          <div className={interactive.scroll} tabIndex={0} role="region" aria-label={c.splitLabel}>
+          <div className={interactive.scroll} tabIndex={0} role="region" aria-label={c.splitRegion}>
             <table className={styles.table}>
               <thead>
                 <tr>

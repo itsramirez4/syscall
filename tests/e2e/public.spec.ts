@@ -229,6 +229,8 @@ test("metadata, robots and security headers", async ({ page, request }) => {
 });
 
 test("editorial notes never appear in the public build (HTML and inlined RSC payload)", async ({ request }) => {
+  // Walks the whole sitemap, which grows with every tool page (one per port…).
+  test.setTimeout(120_000);
   const notes = allEditorialNotes();
   expect(notes.length).toBeGreaterThan(0);
 
@@ -246,10 +248,14 @@ test("editorial notes never appear in the public build (HTML and inlined RSC pay
 
   // The preview-only label, in every UI language.
   const labels = [es.common.editorialNote, en.common.editorialNote];
-  for (const path of paths) {
-    const body = await (await request.get(path)).text();
-    for (const note of notes) expect(body, `${path} leaks an editorial note`).not.toContain(note);
-    for (const label of labels) expect(body, `${path} shows "${label}"`).not.toContain(label);
+  const list = [...paths];
+  for (let i = 0; i < list.length; i += 8) {
+    const batch = list.slice(i, i + 8);
+    const bodies = await Promise.all(batch.map(async (path) => (await request.get(path)).text()));
+    batch.forEach((path, j) => {
+      for (const note of notes) expect(bodies[j], `${path} leaks an editorial note`).not.toContain(note);
+      for (const label of labels) expect(bodies[j], `${path} shows "${label}"`).not.toContain(label);
+    });
   }
 });
 
