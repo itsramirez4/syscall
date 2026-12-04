@@ -10,6 +10,7 @@ import {
   readConfig,
   statsEventSchema,
   summarize,
+  summarizeRed,
   totalKey,
 } from "@/lib/stats/events";
 
@@ -105,9 +106,11 @@ export async function GET(request: Request) {
   const month = requested && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : monthOf(new Date());
   try {
     const months = previousMonths(month, HISTORY_MONTHS);
-    const [monthly, total, ...past] = await redis(config, [
+    const [monthly, total, redMonthly, redTotal, ...past] = await redis(config, [
       ["HGETALL", monthKey("subnetting", month)],
       ["HGETALL", totalKey("subnetting")],
+      ["HGETALL", monthKey("red", month)],
+      ["HGETALL", totalKey("red")],
       ...months.map((m) => ["HGETALL", monthKey("subnetting", m)]),
     ]);
     return Response.json(
@@ -117,6 +120,7 @@ export async function GET(request: Request) {
         monthCounts: summarize(parseHash(monthly)),
         allTime: summarize(parseHash(total)),
         history: months.map((m, i) => historyEntry(m, parseHash(past[i]))),
+        red: { monthCounts: summarizeRed(parseHash(redMonthly)), allTime: summarizeRed(parseHash(redTotal)) },
       },
       { headers: noStore },
     );

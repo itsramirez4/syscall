@@ -8,7 +8,23 @@ import { exerciseKinds, kindChoices, levels, EXAM_LENGTH } from "@/features/tool
  * increments a few counters in a monthly hash and an all-time hash.
  */
 
+/**
+ * Network tools counted: the Swiss army knife's tools (first real use on a
+ * page) and the pages that are used just by being seen (CIDR table, "my IP",
+ * a port's page).
+ */
+export const redItems = ["subredes", "ipv6", "mac", "puertos", "conversores", "cidr", "miip", "ficha"] as const;
+export const redPages = ["navaja", "propia"] as const;
+
 export const statsEventSchema = z.discriminatedUnion("event", [
+  z
+    .object({
+      tool: z.literal("red"),
+      event: z.literal("use"),
+      item: z.enum(redItems),
+      page: z.enum(redPages),
+    })
+    .strict(),
   z
     .object({
       tool: z.literal("subnetting"),
@@ -69,6 +85,8 @@ export function fieldsFor(event: StatsEvent, date: Date): string[] {
       ];
     case "exam-start":
       return ["exam:start", `exam:start:kind:${event.kind}`, `exam:start:level:${event.level}`];
+    case "use":
+      return ["use", `use:item:${event.item}`, `use:item:${event.item}:${event.page}`, day];
     case "exam-done":
       return [
         "exam:done",
@@ -141,6 +159,20 @@ export function summarize(counts: Counts) {
         .map(([field, value]): [string, number] => [field.slice(4), value])
         .sort(([a], [b]) => a.localeCompare(b)),
     ),
+  };
+}
+
+/** Uses of each network tool, split by page (the Swiss army knife or the tool's own page). */
+export function summarizeRed(counts: Counts) {
+  const get = (field: string) => counts[field] ?? 0;
+  return {
+    total: get("use"),
+    byItem: Object.fromEntries(
+      redItems.map((item) => [
+        item,
+        { total: get(`use:item:${item}`), navaja: get(`use:item:${item}:navaja`), propia: get(`use:item:${item}:propia`) },
+      ]),
+    ) as Record<(typeof redItems)[number], { total: number; navaja: number; propia: number }>,
   };
 }
 

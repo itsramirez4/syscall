@@ -30,11 +30,11 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
   const copy = dict.tools.red;
   const page = copy.pages[section];
   const tool = {
-    subredes: <SubnetCalculator copy={copy} />,
-    ipv6: <Ipv6Calculator copy={copy} />,
-    mac: <MacLookup copy={copy} />,
-    puertos: <PortList copy={copy} />,
-    conversores: <Converters copy={copy} />,
+    subredes: <SubnetCalculator copy={copy} page="propia" />,
+    ipv6: <Ipv6Calculator copy={copy} page="propia" />,
+    mac: <MacLookup copy={copy} page="propia" />,
+    puertos: <PortList copy={copy} page="propia" />,
+    conversores: <Converters copy={copy} page="propia" />,
   }[section];
 
   return (

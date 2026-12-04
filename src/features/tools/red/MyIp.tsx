@@ -6,11 +6,13 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import type { ClientIp } from "./clientIp";
 import styles from "./NetworkToolkit.module.css";
+import { useFirstUse } from "./usage";
 
 type State = { status: "loading" } | { status: "error" } | ({ status: "ok" } & ClientIp);
 
 /** Asks /api/mi-ip for the visitor's public IP and shows it, with copy and analyse buttons. */
 export function MyIp({ copy }: { copy: Dictionary["tools"]["red"]["miIp"] }) {
+  const used = useFirstUse("miip", "propia");
   const [state, setState] = useState<State>({ status: "loading" });
   const [copied, setCopied] = useState(false);
 
@@ -20,13 +22,18 @@ export function MyIp({ copy }: { copy: Dictionary["tools"]["red"]["miIp"] }) {
       .then((response) => (response.ok ? (response.json() as Promise<Partial<ClientIp>>) : Promise.reject(new Error(String(response.status)))))
       .then((data) => {
         if (cancelled) return;
-        setState(data.ip && (data.version === 4 || data.version === 6) ? { status: "ok", ip: data.ip, version: data.version } : { status: "error" });
+        if (data.ip && (data.version === 4 || data.version === 6)) {
+          used();
+          setState({ status: "ok", ip: data.ip, version: data.version });
+        } else {
+          setState({ status: "error" });
+        }
       })
       .catch(() => !cancelled && setState({ status: "error" }));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [used]);
 
   const analyze =
     state.status === "ok"

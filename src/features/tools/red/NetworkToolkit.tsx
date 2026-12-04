@@ -30,6 +30,7 @@ import { mainNumber } from "./portPages";
 import { portDescriptions } from "./portDescriptions";
 import { portRange, portTags, ports, searchPorts } from "./ports";
 import styles from "./NetworkToolkit.module.css";
+import { useFirstUse, type RedPage } from "./usage";
 
 type Copy = Dictionary["tools"]["red"];
 
@@ -55,10 +56,15 @@ function writeParam(name: string, value: string) {
 }
 
 /** A text input whose value comes from the URL once hydrated. */
-function useParamInput(name: string, fallback: string) {
+function useParamInput(name: string, fallback: string, used: () => void) {
   const hydrated = useHydrated();
   const [value, setValue] = useState(() => fromUrl(name, fallback));
+  // Arriving through a direct link (?ip=…) is a use of the tool.
+  useEffect(() => {
+    if (hydrated && fromUrl(name, "") !== "") used();
+  }, [hydrated, name, used]);
   return [hydrated ? value : fallback, (next: string) => {
+    used();
     setValue(next);
     writeParam(name, next);
   }] as const;
@@ -66,9 +72,10 @@ function useParamInput(name: string, fallback: string) {
 
 /* ---------- Subnet calculator ---------- */
 
-export function SubnetCalculator({ copy }: { copy: Copy }) {
+export function SubnetCalculator({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("subredes", page);
   const c = copy.calc;
-  const [text, setText] = useParamInput("ip", DEFAULTS.ip);
+  const [text, setText] = useParamInput("ip", DEFAULTS.ip, used);
   const [splitTo, setSplitTo] = useState<number | null>(null);
   const parsed = parseCalcInput(text);
   const input = "error" in parsed ? null : parsed;
@@ -148,7 +155,10 @@ export function SubnetCalculator({ copy }: { copy: Copy }) {
             <div className={styles.split}>
               <label className={styles.inline}>
                 <span>{c.splitLabel}</span>
-                <select className={styles.select} value={target} onChange={(event) => setSplitTo(Number(event.target.value))}>
+                <select className={styles.select} value={target} onChange={(event) => {
+                    used();
+                    setSplitTo(Number(event.target.value));
+                  }}>
                   {Array.from({ length: 32 - facts.prefix }, (_, i) => facts.prefix + 1 + i).map((prefix) => (
                     <option key={prefix} value={prefix}>
                       /{prefix}
@@ -214,9 +224,10 @@ function powerOfTwo(exponent: number): string {
     .join("")}`;
 }
 
-export function Ipv6Calculator({ copy }: { copy: Copy }) {
+export function Ipv6Calculator({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("ipv6", page);
   const c = copy.ipv6;
-  const [text, setText] = useParamInput("ipv6", DEFAULTS.ipv6);
+  const [text, setText] = useParamInput("ipv6", DEFAULTS.ipv6, used);
   const [splitTo, setSplitTo] = useState<number | null>(null);
   const parsed = parseIpv6Input(text);
   const input = "error" in parsed ? null : parsed;
@@ -247,7 +258,17 @@ export function Ipv6Calculator({ copy }: { copy: Copy }) {
           {"error" in parsed && parsed.error !== "empty" ? c.errors[parsed.error] : ""}
         </p>
       </div>
-      {input ? <Ipv6Result input={input} copy={copy} splitTo={splitTo} onSplit={setSplitTo} /> : null}
+      {input ? (
+        <Ipv6Result
+          input={input}
+          copy={copy}
+          splitTo={splitTo}
+          onSplit={(prefix) => {
+            used();
+            setSplitTo(prefix);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -402,10 +423,11 @@ function Bits({ value, prefix }: { value: number; prefix: number }) {
 
 type VendorState = { mac: string; status: "loading" | "found" | "none" | "error"; vendor?: string; prefixLength?: number };
 
-export function MacLookup({ copy }: { copy: Copy }) {
+export function MacLookup({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("mac", page);
   const m = copy.mac;
   const hydrated = useHydrated();
-  const [text, setText] = useParamInput("mac", DEFAULTS.mac);
+  const [text, setText] = useParamInput("mac", DEFAULTS.mac, used);
   const bytes = parseMac(text);
   const facts = bytes ? macFacts(bytes) : null;
   const [vendor, setVendor] = useState<VendorState | null>(null);
@@ -509,9 +531,10 @@ export function MacLookup({ copy }: { copy: Copy }) {
 
 /* ---------- Ports ---------- */
 
-export function PortList({ copy }: { copy: Copy }) {
+export function PortList({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("puertos", page);
   const p = copy.ports;
-  const [query, setQuery] = useParamInput("puerto", DEFAULTS.port);
+  const [query, setQuery] = useParamInput("puerto", DEFAULTS.port, used);
   const [tag, setTag] = useState<string>("");
   const results = searchPorts(query, portDescriptions, tag || undefined);
   const number = /^\d+$/.test(query.trim()) ? Number(query.trim()) : null;
@@ -537,7 +560,10 @@ export function PortList({ copy }: { copy: Copy }) {
         </div>
         <label className={styles.field}>
           <span className={styles.label}>{p.tagLabel}</span>
-          <select className={styles.select} value={tag} onChange={(event) => setTag(event.target.value)}>
+          <select className={styles.select} value={tag} onChange={(event) => {
+              used();
+              setTag(event.target.value);
+            }}>
             <option value="">{p.allTags}</option>
             {portTags.map((t) => (
               <option key={t} value={t}>
@@ -589,7 +615,8 @@ export function PortList({ copy }: { copy: Copy }) {
 
 /* ---------- Converters ---------- */
 
-export function Converters({ copy }: { copy: Copy }) {
+export function Converters({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("conversores", page);
   const v = copy.convert;
   const hydrated = useHydrated();
   const [edited, setEdited] = useState<{ base: Base; text: string }>({ base: "dec", text: DEFAULTS.number });
@@ -615,7 +642,10 @@ export function Converters({ copy }: { copy: Copy }) {
                 id={`base-${base}`}
                 className={styles.input}
                 value={shown}
-                onChange={(event) => setEdited({ base, text: event.target.value })}
+                onChange={(event) => {
+                  used();
+                  setEdited({ base, text: event.target.value });
+                }}
                 inputMode={base === "dec" || base === "bin" || base === "oct" ? "numeric" : "text"}
                 autoComplete="off"
                 autoCapitalize="off"
@@ -647,7 +677,10 @@ export function Converters({ copy }: { copy: Copy }) {
           id="any-ip"
           className={styles.input}
           value={hydrated ? ipText : DEFAULTS.anyIp}
-          onChange={(event) => setIpText(event.target.value)}
+          onChange={(event) => {
+            used();
+            setIpText(event.target.value);
+          }}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

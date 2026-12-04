@@ -8,6 +8,7 @@ import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import { buildMetadata } from "@/lib/metadata/build";
 import styles from "./NetworkToolkit.module.css";
+import { TrackView } from "./usage";
 import { portDescriptions } from "./portDescriptions";
 import { EXAMPLE_HOST, checkCommands, mainNumber, numbersOf, portLabelParts, portPagePath, relatedPorts, type Command } from "./portPages";
 import { portRange, type Port } from "./ports";
@@ -84,6 +85,7 @@ export function PortPage({ locale, port }: { locale: Locale; port: Port }) {
       />
       <Container>
         <div className={styles.page}>
+          <TrackView item="ficha" />
           <section className={styles.section} aria-labelledby="facts-title">
             <h2 id="facts-title" className={styles.sectionTitle}>
               {copy.factsTitle}

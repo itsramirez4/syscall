@@ -7,6 +7,7 @@ import { absoluteUrl } from "@/config/site";
 import { cidrRows } from "@/features/tools/red/cidr";
 import styles from "@/features/tools/red/NetworkToolkit.module.css";
 import { PrintButton } from "@/features/tools/red/PrintButton";
+import { TrackView } from "@/features/tools/red/usage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
 import { resolveSectionLocale } from "@/lib/i18n/params";
@@ -50,6 +51,7 @@ export default async function CidrTablePage({ params }: PageProps<"/[locale]/too
       />
       <Container>
         <div className={styles.page}>
+          <TrackView item="cidr" />
           <div className={styles.printBar} data-print="hide">
             <PrintButton label={copy.print} />
             <p className={styles.help}>{copy.printHint}</p>
