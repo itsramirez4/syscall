@@ -365,12 +365,21 @@ test("published original documents are listed in Recursos and at the end of thei
 test("Syscall Tools lists every tool and only links the ones that can be used", async ({ page, request }) => {
   await page.goto("/tools");
   const main = page.getByRole("main");
-  await expect(main.getByRole("article")).toHaveCount(10);
+  await expect(main.getByRole("article")).toHaveCount(15);
   await expect(main.getByText("Próximamente").first()).toBeVisible();
   // Only usable tools link to their page; upcoming ones have no link.
-  await expect(main.getByRole("article").getByRole("link")).toHaveCount(2);
+  await expect(main.getByRole("article").getByRole("link")).toHaveCount(7);
   await expect(main.getByRole("link", { name: "Entrenador de subnetting" })).toHaveAttribute("href", "/tools/subnetting");
   await expect(main.getByRole("link", { name: "Navaja suiza de red" })).toHaveAttribute("href", "/tools/navaja-suiza");
+  for (const [name, href] of [
+    ["Calculadora VLSM", "/tools/calculadora-vlsm"],
+    ["Resumen de rutas", "/tools/resumen-rutas"],
+    ["Chuletas de comandos", "/tools/chuletas"],
+    ["Tabla CIDR", "/tools/tabla-cidr"],
+    ["¿Cuál es mi IP?", "/tools/mi-ip"],
+  ]) {
+    await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
   await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Tools" })).toHaveAttribute(
     "href",
     "/tools",

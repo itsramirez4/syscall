@@ -36,7 +36,7 @@ export function portPageMetadata(locale: Locale, port: Port): Metadata {
     absoluteTitle: true,
     description: format(copy.metaDescription, { label: label.toLowerCase(), name: port.name, transport: port.transport }),
     alternates: { [locale]: portPagePath(locale, port) },
-    ogImageKey: "tools",
+    ogImageKey: `port-${mainNumber(port)}`,
   });
 }
 

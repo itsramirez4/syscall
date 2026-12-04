@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tools/su
     absoluteTitle: true,
     description: copy.metaDescription,
     alternates: { [locale]: buildPath(locale, "tools", "subnetting") },
-    ogImageKey: "tools",
+    ogImageKey: "tool-subnetting",
   });
 }
 

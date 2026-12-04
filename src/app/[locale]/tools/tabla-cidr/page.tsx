@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tools/ta
     absoluteTitle: true,
     description: copy.metaDescription,
     alternates: { [locale]: buildPath(locale, "tools", "tabla-cidr") },
-    ogImageKey: "tools",
+    ogImageKey: "tool-tabla-cidr",
   });
 }
 

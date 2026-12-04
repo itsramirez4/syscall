@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tools/na
     absoluteTitle: true,
     description: copy.metaDescription,
     alternates: { [locale]: buildPath(locale, "tools", "navaja-suiza") },
-    ogImageKey: "tools",
+    ogImageKey: "tool-navaja-suiza",
   });
 }
 

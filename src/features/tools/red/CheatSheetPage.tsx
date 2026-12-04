@@ -28,7 +28,7 @@ export function cheatSheetMetadata(locale: Locale, sheet: CheatSheet): Metadata 
     absoluteTitle: true,
     description: sheet.metaDescription,
     alternates: { [locale]: sheetPath(locale, sheet) },
-    ogImageKey: "tools",
+    ogImageKey: `sheet-${sheet.slug}`,
   });
 }
 

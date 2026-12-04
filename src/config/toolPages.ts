@@ -17,9 +17,6 @@ export const standalonePages = [
   { slug: "resumen-rutas", section: "resumen" },
 ] as const;
 
-/** Other network pages listed with the Swiss army knife. */
-export const extraToolPages = ["calculadora-vlsm", "resumen-rutas", "tabla-cidr", "mi-ip", "chuletas"] as const;
-
 export type ToolSection = (typeof toolPages)[number]["section"];
 export type StandaloneSection = (typeof standalonePages)[number]["section"];
 export type PageSection = ToolSection | StandaloneSection;
