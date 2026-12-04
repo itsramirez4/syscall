@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { buildPath, isRouteAvailable } from "@/config/routes";
 import styles from "@/features/clases/Clases.module.css";
 import { getAlternateTable } from "@/lib/content/alternates";
-import { coursePath, flattenLessons, getCourses, getLesson } from "@/lib/content/clases";
+import { coursePath, flattenLessons, getLesson, lessonStaticParams } from "@/lib/content/clases";
 import { isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
@@ -17,11 +17,9 @@ import { buildMetadata } from "@/lib/metadata/build";
 
 type Props = PageProps<"/[locale]/clases/[curso]/[leccion]">;
 
-export function generateStaticParams({ params }: { params: { locale: string; curso: string } }) {
-  const locale = resolveLocale(params.locale);
-  if (!isRouteAvailable(locale, "clases")) return [];
-  const entry = getCourses(locale).find((item) => item.translation.slug === params.curso);
-  return entry ? flattenLessons(entry.translation).map((item) => ({ leccion: item.lesson.slug })) : [];
+/** [curso] has no layout, so its params do not reach this route: list course and lesson together. */
+export function generateStaticParams() {
+  return lessonStaticParams();
 }
 
 async function loadEntry(props: Props) {

@@ -9,7 +9,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { buildPath, isRouteAvailable } from "@/config/routes";
 import styles from "@/features/clases/Clases.module.css";
-import { coursePath, flattenLessons, getCourseBySlug, getCourseLocales, getCourses } from "@/lib/content/clases";
+import { courseStaticParams, coursePath, flattenLessons, getCourseBySlug, getCourseLocales } from "@/lib/content/clases";
 import { isPreviewEnabled, isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
@@ -18,10 +18,8 @@ import { buildMetadata } from "@/lib/metadata/build";
 
 type Props = PageProps<"/[locale]/clases/[curso]">;
 
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  const locale = resolveLocale(params.locale);
-  if (!isRouteAvailable(locale, "clases")) return [];
-  return getCourses(locale).map((entry) => ({ curso: entry.translation.slug }));
+export function generateStaticParams() {
+  return courseStaticParams();
 }
 
 async function loadEntry(props: Props) {
