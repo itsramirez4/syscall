@@ -597,6 +597,65 @@ const es = {
             },
           ],
         },
+        vlsm: {
+          metaTitle: "Calculadora VLSM: reparto de subredes por número de hosts · Syscall Tools",
+          metaDescription:
+            "Calculadora VLSM gratis y en español: escribe la red y cuántos hosts necesita cada subred y obtén el reparto completo con red, máscara, rango de hosts y broadcast, y el espacio que queda libre.",
+          title: "Calculadora VLSM",
+          lead: "Escribe la red de partida y cuántos hosts necesita cada subred. Te devuelve el reparto completo, con máscara, rango de hosts y broadcast, y el espacio que queda libre. Gratis, sin registro y en español.",
+          aboutTitle: "Cómo se hace un reparto VLSM",
+          about: [
+            "VLSM (máscaras de longitud variable) consiste en dar a cada subred el tamaño justo que necesita, en lugar de partir la red en trozos iguales. Así no se desperdician direcciones.",
+            "Primero se calcula el tamaño de cada subred: los hosts más 2 (la dirección de red y el broadcast), redondeado a la siguiente potencia de 2. Para 50 hosts hacen falta 52 direcciones, así que el bloque es de 64: un /26.",
+            "Después se ordenan de mayor a menor y se colocan una detrás de otra desde el principio de la red. Empezar por las grandes garantiza que cada bloque empieza en un múltiplo de su tamaño, que es lo que exige una subred.",
+            "Si la suma de los bloques es mayor que la red de partida, no cabe: hace falta una red más grande o pedir menos hosts.",
+          ],
+          faq: [
+            {
+              q: "¿Por qué hay que sumar 2 a los hosts?",
+              a: "Porque en cada subred IPv4 la primera dirección identifica la red y la última es el broadcast, y ninguna de las dos se puede dar a un equipo.",
+            },
+            {
+              q: "¿Y los enlaces punto a punto?",
+              a: "Con 2 hosts la calculadora da un /30, que es lo que se pide en la mayoría de ejercicios. En equipos reales también se puede usar un /31 (RFC 3021), que aprovecha las dos direcciones.",
+            },
+            {
+              q: "¿Por qué se empieza por la subred más grande?",
+              a: "Si colocas primero una pequeña, la siguiente grande podría no empezar en un múltiplo de su tamaño y no sería una subred válida. De mayor a menor, todas quedan alineadas y sin huecos.",
+            },
+            {
+              q: "¿Este es el orden que piden en el examen?",
+              a: "Normalmente sí: de mayor a menor y empezando por la primera dirección de la red. Si dos subredes tienen el mismo tamaño, la calculadora respeta el orden en que las has escrito.",
+            },
+          ],
+        },
+        resumen: {
+          metaTitle: "Resumen de rutas (supernetting) explicado bit a bit · Syscall Tools",
+          metaDescription:
+            "Calculadora de resumen de rutas IPv4 gratis y en español: pega varias redes y obtén la ruta resumida explicada bit a bit, las direcciones que incluye de más y las rutas exactas.",
+          title: "Resumen de rutas (supernetting)",
+          lead: "Pega varias redes y obtén la ruta que las agrupa, explicada bit a bit. También te dice si el resumen incluye direcciones de más y cuáles son las rutas exactas.",
+          aboutTitle: "Cómo se resume un grupo de redes",
+          about: [
+            "Resumir rutas es anunciar una sola ruta que cubre varias redes, para que las tablas de enrutamiento sean más pequeñas. Por ejemplo, 172.16.0.0/24, 172.16.1.0/24, 172.16.2.0/24 y 172.16.3.0/24 se pueden anunciar como 172.16.0.0/22.",
+            "Para calcularla se escriben las direcciones en binario y se cuentan los bits que coinciden desde la izquierda. Esos bits forman la parte de red del resumen, y su número es el prefijo.",
+            "Un resumen solo es exacto si las redes son contiguas y juntas forman un bloque alineado. Si no, la ruta resumida incluye direcciones que no son tuyas: si existen en otro sitio, el tráfico hacia ellas se enviaría por el camino equivocado.",
+          ],
+          faq: [
+            {
+              q: "¿Qué diferencia hay entre resumen y superred?",
+              a: "Son lo mismo visto desde dos lados: resumir rutas es la técnica, y la superred es el bloque resultante, más grande que las redes de partida.",
+            },
+            {
+              q: "¿Por qué mi resumen sale más grande de lo esperado?",
+              a: "Porque las redes no están alineadas. 10.1.4.0/24 y 10.1.6.0/24 solo comparten 22 bits, así que el resumen es 10.1.4.0/22 e incluye también 10.1.5.0/24 y 10.1.7.0/24.",
+            },
+            {
+              q: "¿Qué son las «rutas exactas»?",
+              a: "El menor número de rutas que cubren justo las redes de la lista, sin nada de más. Es lo que anunciarías si no quieres incluir redes ajenas.",
+            },
+          ],
+        },
         mac: {
           metaTitle: "Buscar el fabricante de una MAC (OUI) · Syscall Tools",
           metaDescription:
@@ -738,6 +797,51 @@ const es = {
         splitCount: "{count} subredes /{prefix}.",
         splitShown: "Se muestran las {shown} primeras.",
         splitRegion: "Subredes IPv6",
+      },
+      vlsm: {
+        networkLabel: "Red de partida",
+        networkHelp: "Por ejemplo 192.168.10.0/24 o 10.0.0.0 255.255.252.0.",
+        hostsLabel: "Hosts que necesita cada subred",
+        hostsHelp: "Una por línea o separadas por comas, con nombre o sin él: «Ventas 50», «RRHH 25», «12».",
+        errors: {
+          line: "La línea {line} («{text}») no es un número de hosts válido.",
+          tooMany: "Como máximo 64 subredes.",
+        },
+        fits: "Usadas {used} de {total} direcciones ({percent}).",
+        noFit: "No cabe: hacen falta {needed} direcciones y la red /{prefix} tiene {total}.",
+        suggest: "Necesitarías como mínimo un /{prefix}.",
+        suggestNone: "No cabe ni en todo el espacio IPv4.",
+        hostBits: "Has escrito una dirección con bits de host: se usa su red, {network}.",
+        tableLabel: "Reparto VLSM",
+        cols: { name: "Subred", hosts: "Hosts pedidos", network: "Red", mask: "Máscara", range: "Rango de hosts", broadcast: "Broadcast", usable: "Hosts útiles" },
+        free: "Espacio libre",
+        freeNone: "no queda espacio libre.",
+        freeBlocks: "se puede usar como {blocks}.",
+        order: "Las subredes se asignan de mayor a menor, cada una justo después de la anterior: así todas quedan alineadas a su tamaño. Si dos tienen el mismo tamaño, se respeta el orden en que las has escrito.",
+        trainer: "Practica VLSM con el entrenador",
+      },
+      summary: {
+        label: "Redes que quieres resumir",
+        help: "Una por línea o separadas por comas: 10.1.4.0/24, 10.1.5.0 255.255.255.0…",
+        errors: {
+          line: "La línea {line} («{text}») no es una red válida.",
+          tooMany: "Como máximo 256 redes.",
+        },
+        route: "Ruta resumida",
+        mask: "Máscara",
+        wildcard: "Wildcard",
+        bits: "Bits en común",
+        exact: "Resumen exacto: cubre justo las redes de la lista, ni una dirección más.",
+        inexact:
+          "Ojo: el resumen incluye {extra} direcciones que no están en la lista. Si esas redes existen en otro sitio, el tráfico hacia ellas iría por esta ruta.",
+        hostBits: "Alguna dirección tenía bits de host: se usa su red.",
+        binaryTitle: "Bit a bit (en color, los bits en común)",
+        binaryMore: "Se muestran las {shown} primeras de {total} redes.",
+        explain:
+          "Se escriben las direcciones en binario y se cuentan los bits que coinciden desde la izquierda, desde la primera dirección de la red más baja hasta la última de la más alta: {bits} bits. Esos bits, con el resto a cero, forman la ruta resumida.",
+        gapsTitle: "Lo que el resumen incluye de más",
+        exactTitle: "Rutas exactas (sin nada de más)",
+        more: "y {n} más.",
       },
       calc: {
         inputLabel: "IP con prefijo o máscara",
@@ -915,18 +1019,21 @@ const es = {
       red: {
         title: "Herramientas de red",
         chart: "Usos de cada herramienta este mes",
-        detail: "navaja {navaja} · página propia {propia}",
+        detail: "navaja {navaja} · página propia {propia} · insertada en otras webs {insertada}",
         allTime: "Desde el lanzamiento: {n} usos.",
-        note: "Un uso es la primera vez que alguien usa la herramienta al visitar la página (escribe, elige una opción o llega con un enlace directo). La tabla CIDR, «mi IP» y las páginas de puertos cuentan al verse.",
+        note: "Un uso es la primera vez que alguien usa la herramienta al visitar la página (escribe, elige una opción o llega con un enlace directo). La tabla CIDR, «mi IP», las chuletas y las páginas de puertos cuentan al verse. «Insertada» son los usos desde otras webs que han puesto la herramienta.",
         items: {
           subredes: "Calculadora de subredes",
           ipv6: "Calculadora IPv6",
           mac: "Fabricante de una MAC",
           puertos: "Lista de puertos",
           conversores: "Conversores",
+          vlsm: "Calculadora VLSM",
+          resumen: "Resumen de rutas",
           cidr: "Tabla CIDR",
           miip: "¿Cuál es mi IP?",
           ficha: "Páginas de cada puerto",
+          chuletas: "Chuletas de comandos",
         },
       },
       copy: "Copiar resumen",

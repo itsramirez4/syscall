@@ -106,6 +106,9 @@ export default async function CidrTablePage({ params }: PageProps<"/[locale]/too
                 <Link href={buildPath(locale, "tools", "calculadora-subredes")}>{copy.moreCalc}</Link>
               </li>
               <li>
+                <Link href={buildPath(locale, "tools", "calculadora-vlsm")}>{red.pages.vlsm.title}</Link>
+              </li>
+              <li>
                 <Link href={buildPath(locale, "tools", "subnetting")}>{copy.moreTrainer}</Link>
               </li>
               <li>

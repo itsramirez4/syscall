@@ -187,8 +187,8 @@ describe("network tools usage", () => {
     const { summarizeRed } = await import("@/lib/stats/events");
     const summary = summarizeRed({ use: 5, "use:item:mac": 3, "use:item:mac:navaja": 1, "use:item:mac:propia": 2, "use:item:cidr": 2, "use:item:cidr:propia": 2 });
     expect(summary.total).toBe(5);
-    expect(summary.byItem.mac).toEqual({ total: 3, navaja: 1, propia: 2 });
-    expect(summary.byItem.cidr).toEqual({ total: 2, navaja: 0, propia: 2 });
-    expect(summary.byItem.ipv6).toEqual({ total: 0, navaja: 0, propia: 0 });
+    expect(summary.byItem.mac).toEqual({ total: 3, navaja: 1, propia: 2, insertada: 0 });
+    expect(summary.byItem.cidr).toEqual({ total: 2, navaja: 0, propia: 2, insertada: 0 });
+    expect(summary.byItem.ipv6).toEqual({ total: 0, navaja: 0, propia: 0, insertada: 0 });
   });
 });

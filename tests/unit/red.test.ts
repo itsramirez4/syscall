@@ -401,3 +401,113 @@ describe("client ip", async () => {
     expect(from({ "x-real-ip": "999.1.1.1", "x-forwarded-for": "198.51.100.1" })).toEqual({ ip: "198.51.100.1", version: 4 });
   });
 });
+
+describe("vlsm planner", async () => {
+  const { letter, parseRequests, planVlsm, rangeToBlocks } = await import("@/features/tools/red/vlsm");
+  const { formatIp, parseIp } = await import("@/lib/math/ipv4");
+  const ip = (text: string) => parseIp(text)!;
+
+  it("reads names, bare numbers, commas and lines", () => {
+    expect(parseRequests("Ventas 50\nRRHH: 25, 10\n  Enlace=2 hosts ")).toEqual([
+      { name: "Ventas", hosts: 50 },
+      { name: "RRHH", hosts: 25 },
+      { name: "C", hosts: 10 },
+      { name: "Enlace", hosts: 2 },
+    ]);
+    expect(parseRequests("VLAN 10 30")).toEqual([{ name: "VLAN 10", hosts: 30 }]);
+    expect(parseRequests("  ")).toEqual({ error: "empty" });
+    expect(parseRequests("Ventas 50\nmuchos")).toEqual({ error: "line", line: 2, text: "muchos" });
+    expect(parseRequests("0")).toEqual({ error: "line", line: 1, text: "0" });
+    expect(parseRequests(Array(65).fill("5").join(","))).toEqual({ error: "tooMany" });
+    expect(parseRequests(Array(64).fill("5").join(","))).toHaveLength(64);
+    expect([0, 25, 26, 701].map(letter)).toEqual(["A", "Z", "AA", "ZZ"]);
+  });
+
+  it("plans the textbook example 192.168.10.0/24 for 50, 25, 10 and 2 hosts", () => {
+    const plan = planVlsm(ip("192.168.10.77"), 24, [
+      { name: "A", hosts: 10 },
+      { name: "B", hosts: 50 },
+      { name: "C", hosts: 2 },
+      { name: "D", hosts: 25 },
+    ]);
+    if (!plan.ok) throw new Error("should fit");
+    expect(plan.rows.map((r) => `${r.name} ${formatIp(r.network)}/${r.prefix} ${formatIp(r.broadcast)} ${r.usable}`)).toEqual([
+      "B 192.168.10.0/26 192.168.10.63 62",
+      "D 192.168.10.64/27 192.168.10.95 30",
+      "A 192.168.10.96/28 192.168.10.111 14",
+      "C 192.168.10.112/30 192.168.10.115 2",
+    ]);
+    expect(plan.used).toBe(64 + 32 + 16 + 4);
+    // Free space .116–.255 as aligned blocks: .116/30 (4), .120/29 (8), .128/25 (128).
+    expect(plan.free.map((b) => `${formatIp(b.network)}/${b.prefix}`)).toEqual(["192.168.10.116/30", "192.168.10.120/29", "192.168.10.128/25"]);
+  });
+
+  it("keeps the written order for equal sizes and says when it does not fit", () => {
+    const plan = planVlsm(ip("10.0.0.0"), 28, [
+      { name: "X", hosts: 5 },
+      { name: "Y", hosts: 6 },
+    ]);
+    expect(plan.ok && plan.rows.map((r) => r.name)).toEqual(["X", "Y"]);
+    expect(planVlsm(ip("10.0.0.0"), 28, [{ name: "A", hosts: 15 }])).toEqual({ ok: false, network: ip("10.0.0.0"), prefix: 28, needed: 32, total: 16, suggestedPrefix: 27 });
+    expect(planVlsm(ip("10.0.0.0"), 24, [{ name: "A", hosts: 200 }, { name: "B", hosts: 100 }])).toMatchObject({ ok: false, needed: 384, suggestedPrefix: 23 });
+  });
+
+  it("covers a free range with the fewest aligned blocks", () => {
+    const blocks = (a: string, b: string) => rangeToBlocks(ip(a), ip(b)).map((x) => `${formatIp(x.network)}/${x.prefix}`);
+    expect(blocks("10.0.0.0", "10.0.0.255")).toEqual(["10.0.0.0/24"]);
+    expect(blocks("10.0.0.1", "10.0.0.6")).toEqual(["10.0.0.1/32", "10.0.0.2/31", "10.0.0.4/31", "10.0.0.6/32"]);
+    expect(blocks("0.0.0.0", "255.255.255.255")).toEqual(["0.0.0.0/0"]);
+  });
+});
+
+describe("route summary", async () => {
+  const { commonBits, parseNetworks, summarize } = await import("@/features/tools/red/summary");
+  const { formatIp } = await import("@/lib/math/ipv4");
+  const show = (blocks: Array<{ network: number; prefix: number }>) => blocks.map((b) => `${formatIp(b.network)}/${b.prefix}`);
+  const parse = (text: string) => {
+    const nets = parseNetworks(text);
+    if ("error" in nets) throw new Error(JSON.stringify(nets));
+    return nets;
+  };
+
+  it("parses CIDR, masks and bare IPs, and flags host bits", () => {
+    expect(parse("10.1.4.0/24\n10.1.5.0 255.255.255.0; 10.1.6.7")).toEqual([
+      { network: 0x0a010400, prefix: 24, hostBits: false },
+      { network: 0x0a010500, prefix: 24, hostBits: false },
+      { network: 0x0a010607, prefix: 32, hostBits: false },
+    ]);
+    expect(parse("10.1.4.9/24")[0]).toEqual({ network: 0x0a010400, prefix: 24, hostBits: true });
+    expect(parseNetworks("10.1.4.0/24\n10.1.300.0/24")).toEqual({ error: "line", line: 2, text: "10.1.300.0/24" });
+    expect(parseNetworks("")).toEqual({ error: "empty" });
+  });
+
+  it("summarises four contiguous /24 into an exact /22", () => {
+    const result = summarize(parse("172.16.0.0/24, 172.16.1.0/24, 172.16.2.0/24, 172.16.3.0/24"));
+    expect(show([result.summary])).toEqual(["172.16.0.0/22"]);
+    expect(result.isExact).toBe(true);
+    expect(result.gaps).toEqual([]);
+    expect(show(result.exact)).toEqual(["172.16.0.0/22"]);
+  });
+
+  it("reports what a summary includes that was not in the list", () => {
+    const result = summarize(parse("10.1.4.0/24\n10.1.6.0/24"));
+    expect(show([result.summary])).toEqual(["10.1.4.0/22"]);
+    expect(result.isExact).toBe(false);
+    expect(show(result.gaps)).toEqual(["10.1.5.0/24", "10.1.7.0/24"]);
+    expect(show(result.exact)).toEqual(["10.1.4.0/24", "10.1.6.0/24"]);
+    expect(result.covered).toBe(512);
+    expect(result.size).toBe(1024);
+  });
+
+  it("handles one network, overlaps and the whole space", () => {
+    expect(show([summarize(parse("192.168.1.0/24")).summary])).toEqual(["192.168.1.0/24"]);
+    expect(show(summarize(parse("10.0.0.0/8\n10.1.0.0/16")).exact)).toEqual(["10.0.0.0/8"]);
+    expect(show([summarize(parse("0.0.0.0/1\n128.0.0.0/1")).summary])).toEqual(["0.0.0.0/0"]);
+    expect(commonBits(0x0a010400, 0x0a0107ff)).toBe(22);
+    expect(commonBits(5, 5)).toBe(32);
+    // A one-address gap at the very end of the summary.
+    expect(show(summarize(parse("10.0.0.0/31\n10.0.0.2/32")).gaps)).toEqual(["10.0.0.3/32"]);
+    expect(parse(Array.from({ length: 256 }, (_, i) => `10.0.${i}.0/24`).join("\n"))).toHaveLength(256);
+    expect(parseNetworks(Array.from({ length: 257 }, () => "10.0.0.0/24").join("\n"))).toEqual({ error: "tooMany" });
+  });
+});

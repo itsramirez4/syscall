@@ -275,7 +275,11 @@ export function StatsDashboard({ copy, subnetting, locale }: { copy: Copy; subne
                   label: copy.red.items[item],
                   value: counts.total,
                   text: number.format(counts.total),
-                  detail: counts.total > 0 ? format(copy.red.detail, { navaja: number.format(counts.navaja), propia: number.format(counts.propia) }) : "",
+                  detail: counts.total > 0 ? format(copy.red.detail, {
+                          navaja: number.format(counts.navaja),
+                          propia: number.format(counts.propia),
+                          insertada: number.format(counts.insertada),
+                        }) : "",
                 };
               })}
               copy={copy}

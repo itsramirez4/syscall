@@ -84,6 +84,12 @@ export default async function NetworkToolkitPage({ params }: PageProps<"/[locale
             </h2>
             <ul>
               <li>
+                <Link href={buildPath(locale, "tools", "calculadora-vlsm")}>{copy.pages.vlsm.title}</Link>
+              </li>
+              <li>
+                <Link href={buildPath(locale, "tools", "resumen-rutas")}>{copy.pages.resumen.title}</Link>
+              </li>
+              <li>
                 <Link href={buildPath(locale, "tools", "tabla-cidr")}>{copy.cidr.title}</Link>
               </li>
               <li>

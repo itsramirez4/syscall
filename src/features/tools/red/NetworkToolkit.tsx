@@ -56,7 +56,7 @@ function writeParam(name: string, value: string) {
 }
 
 /** A text input whose value comes from the URL once hydrated. */
-function useParamInput(name: string, fallback: string, used: () => void) {
+export function useParamInput(name: string, fallback: string, used: () => void) {
   const hydrated = useHydrated();
   const [value, setValue] = useState(() => fromUrl(name, fallback));
   // Arriving through a direct link (?ip=…) is a use of the tool.
@@ -409,7 +409,7 @@ function Ipv6Result({
   );
 }
 
-function Fact({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+export function Fact({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className={styles.fact}>
       <dt>{label}</dt>
@@ -418,7 +418,7 @@ function Fact({ label, value, strong = false }: { label: string; value: string; 
   );
 }
 
-function Bits({ value, prefix }: { value: number; prefix: number }) {
+export function Bits({ value, prefix }: { value: number; prefix: number }) {
   let bit = 0;
   return (
     <span className={styles.bits}>

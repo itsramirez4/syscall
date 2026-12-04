@@ -8,9 +8,10 @@ import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 import { Converters, Ipv6Calculator, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
 import styles from "./NetworkToolkit.module.css";
-import { pageSlug, toolPages, type ToolSection } from "@/config/toolPages";
+import { isNavajaSection, pageSlug, standalonePages, toolPages, type PageSection } from "@/config/toolPages";
+import { RouteSummary, VlsmCalculator } from "./PlannerTools";
 
-export function toolPageMetadata(localeParam: string, section: ToolSection): Metadata {
+export function toolPageMetadata(localeParam: string, section: PageSection): Metadata {
   const locale = resolveSectionLocale(localeParam, "tools");
   const page = getDictionary(locale).tools.red.pages[section];
   return buildMetadata({
@@ -23,8 +24,8 @@ export function toolPageMetadata(localeParam: string, section: ToolSection): Met
   });
 }
 
-/** One tool of the Swiss army knife on its own page, with an explanation and FAQ for search engines. */
-export function ToolPage({ localeParam, section }: { localeParam: string; section: ToolSection }) {
+/** A network tool on its own page, with an explanation and FAQ for search engines. */
+export function ToolPage({ localeParam, section }: { localeParam: string; section: PageSection }) {
   const locale = resolveSectionLocale(localeParam, "tools");
   const dict = getDictionary(locale);
   const copy = dict.tools.red;
@@ -35,7 +36,10 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
     mac: <MacLookup copy={copy} page="propia" />,
     puertos: <PortList copy={copy} page="propia" />,
     conversores: <Converters copy={copy} page="propia" />,
+    vlsm: <VlsmCalculator copy={copy} page="propia" />,
+    resumen: <RouteSummary copy={copy} page="propia" />,
   }[section];
+  const inNavaja = isNavajaSection(section);
 
   return (
     <>
@@ -48,7 +52,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
           items: [
             { label: dict.nav.home, href: buildPath(locale, "home") },
             { label: dict.nav.tools, href: buildPath(locale, "tools") },
-            { label: copy.hero.title, href: buildPath(locale, "tools", "navaja-suiza") },
+            ...(inNavaja ? [{ label: copy.hero.title, href: buildPath(locale, "tools", "navaja-suiza") }] : []),
             { label: page.title },
           ],
         }}
@@ -60,7 +64,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
           </noscript>
           <section className={styles.section} aria-labelledby="tool-title">
             <h2 id="tool-title" className="visually-hidden">
-              {copy.sections[section]}
+              {page.title}
             </h2>
             {tool}
           </section>
@@ -91,7 +95,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
               {copy.moreTitle}
             </h2>
             <ul>
-              {toolPages
+              {[...toolPages, ...standalonePages]
                 .filter((other) => other.section !== section)
                 .map((other) => (
                   <li key={other.slug}>
