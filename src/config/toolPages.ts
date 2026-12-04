@@ -5,6 +5,7 @@
  */
 export const toolPages = [
   { slug: "calculadora-subredes", section: "subredes" },
+  { slug: "calculadora-ipv6", section: "ipv6" },
   { slug: "fabricante-mac", section: "mac" },
   { slug: "puertos", section: "puertos" },
   { slug: "conversor-binario", section: "conversores" },

@@ -4,14 +4,14 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { buildPath } from "@/config/routes";
 import Link from "next/link";
-import { Converters, MacLookup, PortList, SubnetCalculator } from "@/features/tools/red/NetworkToolkit";
+import { Converters, Ipv6Calculator, MacLookup, PortList, SubnetCalculator } from "@/features/tools/red/NetworkToolkit";
 import styles from "@/features/tools/red/NetworkToolkit.module.css";
 import { pageSlug } from "@/config/toolPages";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 
-const sections = ["subredes", "mac", "puertos", "conversores"] as const;
+const sections = ["subredes", "ipv6", "mac", "puertos", "conversores"] as const;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/tools/navaja-suiza">): Promise<Metadata> {
   const locale = resolveSectionLocale((await params).locale, "tools");
@@ -32,6 +32,7 @@ export default async function NetworkToolkitPage({ params }: PageProps<"/[locale
   const copy = dict.tools.red;
   const tools = {
     subredes: <SubnetCalculator copy={copy} />,
+    ipv6: <Ipv6Calculator copy={copy} />,
     mac: <MacLookup copy={copy} />,
     puertos: <PortList copy={copy} />,
     conversores: <Converters copy={copy} />,

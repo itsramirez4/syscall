@@ -375,3 +375,25 @@
 .portNumber a {
   color: var(--color-accent-soft);
 }
+
+/* IPv6: the address nibble by nibble, network part in colour. */
+.nibbles {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.nibbles .on {
+  color: var(--color-accent);
+}
+
+.nibbles .partial {
+  color: var(--color-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nibbles .off {
+  color: var(--color-text-muted);
+}

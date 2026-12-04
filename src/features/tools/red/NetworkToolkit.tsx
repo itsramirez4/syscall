@@ -9,6 +9,22 @@ import { format } from "@/lib/i18n/format";
 import { formatIp, toBinary } from "@/lib/math/ipv4";
 import { SPLIT_LIMIT, addressKind, ipClass, parseCalcInput, splitSubnets, subnetFacts } from "./calculator";
 import { bases, formatNumber, groupedBinary, ipNotations, parseAnyIp, parseNumber, type Base } from "./convert";
+import {
+  addressCount,
+  compressIpv6,
+  eui64Mac,
+  expandIpv6,
+  groupDigits,
+  interfaceId,
+  ipv6Kind,
+  lastOf,
+  multicastScope,
+  networkOf,
+  parseIpv6Input,
+  reversePointer,
+  splitIpv6,
+  type Ipv6Input,
+} from "./ipv6";
 import { findVendor, macFacts, parseMac, vendorLookup } from "./mac";
 import { mainNumber } from "./portPages";
 import { portDescriptions } from "./portDescriptions";
@@ -18,12 +34,12 @@ import styles from "./NetworkToolkit.module.css";
 type Copy = Dictionary["tools"]["red"];
 
 /** Values used before hydration (and without JavaScript): the server renders them as a worked example. */
-export const DEFAULTS = { ip: "192.168.1.10/24", mac: "B8:27:EB:12:34:56", port: "", number: "192", anyIp: "192.168.1.10" };
+export const DEFAULTS = { ip: "192.168.1.10/24", ipv6: "2001:db8:acad:10::1/64", mac: "B8:27:EB:12:34:56", port: "", number: "192", anyIp: "192.168.1.10" };
 
 /** ?ip=…, ?mac=… or ?puerto=… prefill a tool, so a video can link straight to an example. */
 function fromUrl(name: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
-  return new URLSearchParams(window.location.search).get(name)?.slice(0, 64) ?? fallback;
+  return new URLSearchParams(window.location.search).get(name)?.slice(0, 100) ?? fallback;
 }
 
 /** Keeps ?name=value in the address bar, so the current example can be shared. */
@@ -184,6 +200,173 @@ export function SubnetCalculator({ copy }: { copy: Copy }) {
         </>
       ) : null}
     </div>
+  );
+}
+
+/* ---------- IPv6 calculator ---------- */
+
+const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+/** 64 → "2⁶⁴". */
+function powerOfTwo(exponent: number): string {
+  return `2${String(exponent)
+    .split("")
+    .map((digit) => SUPERSCRIPT[Number(digit)])
+    .join("")}`;
+}
+
+export function Ipv6Calculator({ copy }: { copy: Copy }) {
+  const c = copy.ipv6;
+  const [text, setText] = useParamInput("ipv6", DEFAULTS.ipv6);
+  const [splitTo, setSplitTo] = useState<number | null>(null);
+  const parsed = parseIpv6Input(text);
+  const input = "error" in parsed ? null : parsed;
+
+  return (
+    <div className={styles.tool}>
+      <div className={styles.field}>
+        <label htmlFor="ipv6-input" className={styles.label}>
+          {c.inputLabel}
+        </label>
+        <input
+          id="ipv6-input"
+          className={styles.input}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="2001:db8:acad:10::1/64"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-describedby="ipv6-help ipv6-error"
+          aria-invalid={"error" in parsed && parsed.error !== "empty" ? true : undefined}
+        />
+        <p id="ipv6-help" className={styles.help}>
+          {c.inputHelp}
+        </p>
+        <p id="ipv6-error" className={styles.error} role="status">
+          {"error" in parsed && parsed.error !== "empty" ? c.errors[parsed.error] : ""}
+        </p>
+      </div>
+      {input ? <Ipv6Result input={input} copy={copy} splitTo={splitTo} onSplit={setSplitTo} /> : null}
+    </div>
+  );
+}
+
+function Ipv6Result({
+  input,
+  copy,
+  splitTo,
+  onSplit,
+}: {
+  input: Ipv6Input;
+  copy: Copy;
+  splitTo: number | null;
+  onSplit: (prefix: number) => void;
+}) {
+  const c = copy.ipv6;
+  const { address, prefix, zone } = input;
+  const network = networkOf(address, prefix);
+  const kind = ipv6Kind(address);
+  const scope = multicastScope(address);
+  const mac = eui64Mac(address);
+  const kindLabel =
+    scope !== null
+      ? format(c.multicastScope, { scope: c.scopes[String(scope) as keyof typeof c.scopes] ?? String(scope) })
+      : c.kinds[kind.kind];
+  const target = splitTo !== null && splitTo > prefix ? splitTo : Math.min(128, prefix + 4);
+  const split = prefix < 128 ? splitIpv6(address, prefix, target) : null;
+  const nibbles = expandIpv6(address).split("");
+  const full = Math.floor(prefix / 4);
+
+  return (
+    <>
+      <dl className={styles.facts}>
+        <Fact label={c.network} value={`${compressIpv6(network)}/${prefix}`} strong />
+        <Fact label={c.compressed} value={compressIpv6(address)} />
+        <div className={`${styles.fact} ${styles.wide}`}>
+          <dt>{c.expanded}</dt>
+          <dd>{expandIpv6(address)}</dd>
+        </div>
+        <Fact label={c.first} value={compressIpv6(network)} />
+        <Fact label={c.last} value={compressIpv6(lastOf(address, prefix))} />
+        <Fact label={c.total} value={`${powerOfTwo(128 - prefix)} = ${groupDigits(addressCount(prefix))}`} />
+        {prefix < 64 ? <Fact label={c.lans} value={`${powerOfTwo(64 - prefix)} = ${groupDigits(addressCount(prefix + 64))}`} /> : null}
+        <Fact label={c.kind} value={kind.range ? `${kindLabel} · ${kind.range}` : kindLabel} />
+        <Fact label={c.interfaceId} value={interfaceId(address)} />
+        {mac ? (
+          <div className={styles.fact}>
+            <dt>{c.eui64}</dt>
+            <dd>
+              <Link href={`/tools/fabricante-mac?mac=${mac}`}>{mac}</Link>
+            </dd>
+          </div>
+        ) : null}
+        <div className={`${styles.fact} ${styles.wide}`}>
+          <dt>{c.ptr}</dt>
+          <dd>{reversePointer(address)}</dd>
+        </div>
+      </dl>
+      {zone ? <p className={styles.note}>{format(c.zoneNote, { zone })}</p> : null}
+      <p className={styles.note}>{prefix > 64 ? c.longPrefixNote : prefix === 64 ? c.lanNote : c.noBroadcast}</p>
+
+      <div className={interactive.scroll} tabIndex={0} role="region" aria-label={c.nibblesTitle}>
+        <p className={styles.caption}>{c.nibblesTitle}</p>
+        <p className={styles.nibbles}>
+          {nibbles.map((char, i) => {
+            if (char === ":") return <span key={i}>:</span>;
+            const index = nibbles.slice(0, i).filter((x) => x !== ":").length;
+            const cls = index < full ? styles.on : index === full && prefix % 4 !== 0 ? styles.partial : styles.off;
+            return (
+              <span key={i} className={cls}>
+                {char}
+              </span>
+            );
+          })}
+        </p>
+        {prefix % 4 !== 0 ? <p className={styles.help}>{c.partialNote}</p> : null}
+      </div>
+
+      {split ? (
+        <div className={styles.split}>
+          <label className={styles.inline}>
+            <span>{c.splitLabel}</span>
+            <select className={styles.select} value={target} onChange={(event) => onSplit(Number(event.target.value))}>
+              {Array.from({ length: 128 - prefix }, (_, i) => prefix + 1 + i).map((option) => (
+                <option key={option} value={option}>
+                  /{option}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className={styles.note}>
+            {format(c.splitCount, { count: groupDigits(split.count), prefix: target })}
+            {split.count > BigInt(split.first.length) ? ` ${format(c.splitShown, { shown: split.first.length })}` : ""}
+          </p>
+          <div className={interactive.scroll} tabIndex={0} role="region" aria-label={c.splitLabel}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">{c.network}</th>
+                  <th scope="col">{c.last}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {split.first.map((subnet, i) => (
+                  <tr key={subnet.toString()}>
+                    <td>{i + 1}</td>
+                    <td>
+                      {compressIpv6(subnet)}/{target}
+                    </td>
+                    <td>{compressIpv6(lastOf(subnet, target))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
 

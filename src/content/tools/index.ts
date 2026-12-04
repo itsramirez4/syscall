@@ -36,7 +36,7 @@ export const tools = defineContent(
       glyph: "NET",
       title: { es: "Navaja suiza de red" },
       description: {
-        es: "Calculadora de subredes, fabricante de una MAC, puertos explicados y conversores entre decimal, binario y hexadecimal, todo en una sola página.",
+        es: "Calculadoras de subredes IPv4 e IPv6, fabricante de una MAC, puertos explicados y conversores entre decimal, binario y hexadecimal, todo en una sola página.",
       },
     },
     {

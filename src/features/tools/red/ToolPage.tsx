@@ -6,7 +6,7 @@ import { buildPath } from "@/config/routes";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
-import { Converters, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
+import { Converters, Ipv6Calculator, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
 import styles from "./NetworkToolkit.module.css";
 import { pageSlug, toolPages, type ToolSection } from "@/config/toolPages";
 
@@ -31,6 +31,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
   const page = copy.pages[section];
   const tool = {
     subredes: <SubnetCalculator copy={copy} />,
+    ipv6: <Ipv6Calculator copy={copy} />,
     mac: <MacLookup copy={copy} />,
     puertos: <PortList copy={copy} />,
     conversores: <Converters copy={copy} />,
