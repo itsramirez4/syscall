@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+Más herramientas de red y un arreglo en los cursos:
+
+- **Calculadora VLSM** (`/tools/calculadora-vlsm`): red de partida y hosts por subred → reparto completo con red, máscara, rango y broadcast, espacio libre como bloques CIDR y, si no cabe, el prefijo que haría falta. Enlace directo `?red=…&hosts=…`.
+- **Resumen de rutas** (`/tools/resumen-rutas`): ruta resumida explicada bit a bit, aviso de las direcciones que incluye de más y rutas exactas. Enlace directo `?redes=…`.
+- **Chuletas de comandos imprimibles** (`/tools/chuletas`): Cisco IOS básico, red en Linux y red en Windows, a dos columnas en papel.
+- **Herramientas para insertar en otras webs** (`/embed/…`): seis herramientas que un profesor o un blog puede poner en su página con un iframe y un enlace a Syscall. Solo esa ruta se puede enmarcar. Las páginas de las herramientas muestran el código para copiar.
+- **Contador:** cuenta también VLSM, el resumen y las chuletas, y separa los usos desde otras webs.
+- **Cursos:** las páginas de cursos y lecciones no se generaban al compilar, porque `generateStaticParams` devolvía una lista vacía para inglés y las lecciones no recibían el curso. Ahora se generan como páginas estáticas.
+- Pruebas: 15 unitarias y 5 E2E nuevas. Fuera del repositorio: 6.000 repartos VLSM, 3.001 rangos y 8.000 resúmenes comparados con `ipaddress` de Python sin errores; 22 de 23 mutaciones detectadas (la restante no cambia el resultado); axe sin incidencias y sin desbordes a 1280 y 320 px.
+
 Más herramientas de red:
 
 - **Una página por puerto** (`/tools/puertos/3389`…): qué es, datos, si es peligroso exponerlo, cómo comprobar si está abierto en Linux y en Windows (y desde otro equipo con `nc`, `Test-NetConnection` o `nmap`) y puertos relacionados. 66 páginas en el sitemap; los números secundarios de un rango redirigen al principal (`/tools/puertos/20` → `/21`). Los números de la tabla de puertos enlazan a ellas.

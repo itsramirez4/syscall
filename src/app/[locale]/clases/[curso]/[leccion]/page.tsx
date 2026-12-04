@@ -5,14 +5,14 @@ import { ContentBlockView } from "@/components/content/ContentBlocks";
 import { PreviewBanner } from "@/components/content/PreviewBanner";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
-import { buildPath, isRouteAvailable } from "@/config/routes";
+import { buildPath } from "@/config/routes";
 import styles from "@/features/clases/Clases.module.css";
 import { getAlternateTable } from "@/lib/content/alternates";
 import { coursePath, flattenLessons, getLesson, lessonStaticParams } from "@/lib/content/clases";
 import { isPublic } from "@/lib/content/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
-import { resolveLocale, resolveSectionLocale } from "@/lib/i18n/params";
+import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 
 type Props = PageProps<"/[locale]/clases/[curso]/[leccion]">;

@@ -32,6 +32,9 @@
 | `/tools/calculadora-subredes`, `/tools/calculadora-ipv6`, `/tools/fabricante-mac`, `/tools/puertos`, `/tools/conversor-binario` | — (solo español) | Cada herramienta de la navaja en su propia página (`features/tools/red/ToolPage.tsx`; lista en `config/toolPages.ts`) |
 | `/tools/puertos/{número}` | — (solo español) | Una página por puerto de `ports.ts` (`features/tools/red/PortPage.tsx`). Los números secundarios de un rango redirigen al principal |
 | `/tools/tabla-cidr`, `/tools/mi-ip` | — (solo español) | Tabla CIDR imprimible y «¿Cuál es mi IP?» (esta lee `/api/mi-ip`) |
+| `/tools/calculadora-vlsm`, `/tools/resumen-rutas` | — (solo español) | Calculadora VLSM y resumen de rutas (`features/tools/red/PlannerTools.tsx`), con la misma plantilla que las páginas propias |
+| `/tools/chuletas`, `/tools/chuletas/{chuleta}` | — (solo español) | Chuletas de comandos imprimibles (`features/tools/red/cheatsheets.ts`) |
+| `/embed/{herramienta}` | — | Herramienta para insertar en otras webs. Tiene su propio layout raíz (`app/embed/layout.tsx`), el proxy no la toca y es la única ruta que se puede mostrar en un iframe ajeno |
 | `/oui/{xxx}.json` | | Fabricantes de MAC por prefijo. Se generan al compilar (`scripts/build-oui.mjs`) en `public/oui/`, que no está en el repositorio |
 | `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |
 | cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
@@ -67,6 +70,10 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - Un slug desconocido llama a `notFound()` y muestra la 404 localizada (`app/[locale]/not-found.tsx`, que lee el idioma con `next/root-params`).
 - Los únicos componentes cliente son: navegación (`MainNav`, `LanguageSwitcher`), `FilteredList`, `ChapterNav`, los siete bloques interactivos de las historias (`DefinitionExplorer`, `BitExplorer`, `KeyExchange`, `TuringMachine`, `FloatBits`, `Huffman` y `Scheduler`), el entrenador de subnetting (`SubnettingTrainer`), las cuatro herramientas de la navaja suiza (`NetworkToolkit.tsx`) y la página de error.
 - **A los componentes cliente se les pasan solo las propiedades que necesitan.** Todo lo que reciben se serializa en el payload que se entrega al navegador. Por ejemplo, `ChapterNav` recibe `{ id, title }` y no los capítulos completos, y `MainNav` recibe tres etiquetas y no el bloque `common` entero del diccionario.
+
+### generateStaticParams en rutas dinámicas
+
+Si `generateStaticParams` devuelve una lista vacía para un idioma, Next pasa solo `{ locale }` y descarta la ruta entera de la compilación: las páginas no se generan como estáticas y, con `dynamicParams = false`, dan 404. Por eso las rutas de puertos, chuletas y cursos devuelven la misma lista para todos los idiomas, y los idiomas sin la sección terminan en `notFound()`. Además, los parámetros de un segmento solo llegan a sus hijos si están en un `layout`: las lecciones listan curso y lección juntos.
 
 ## Contenido y visibilidad
 
