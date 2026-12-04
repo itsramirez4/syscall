@@ -12,7 +12,7 @@ export const toolPages = [
 ] as const;
 
 /** Other network pages listed with the Swiss army knife (not sections of it). */
-export const extraToolPages = ["tabla-cidr"] as const;
+export const extraToolPages = ["tabla-cidr", "mi-ip"] as const;
 
 export type ToolSection = (typeof toolPages)[number]["section"];
 

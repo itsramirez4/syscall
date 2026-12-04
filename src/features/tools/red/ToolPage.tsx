@@ -99,6 +99,12 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
                   </li>
                 ))}
               <li>
+                <Link href={buildPath(locale, "tools", "tabla-cidr")}>{copy.cidr.title}</Link>
+              </li>
+              <li>
+                <Link href={buildPath(locale, "tools", "mi-ip")}>{copy.miIp.title}</Link>
+              </li>
+              <li>
                 <Link href={buildPath(locale, "tools", "navaja-suiza")}>{copy.moreAll}</Link>
               </li>
               <li>

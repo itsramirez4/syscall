@@ -78,6 +78,19 @@ export default async function NetworkToolkitPage({ params }: PageProps<"/[locale
               </Link>
             </section>
           ))}
+          <nav className={styles.more} aria-labelledby="more-title">
+            <h2 id="more-title" className={styles.sectionTitle}>
+              {copy.moreTitle}
+            </h2>
+            <ul>
+              <li>
+                <Link href={buildPath(locale, "tools", "tabla-cidr")}>{copy.cidr.title}</Link>
+              </li>
+              <li>
+                <Link href={buildPath(locale, "tools", "mi-ip")}>{copy.miIp.title}</Link>
+              </li>
+            </ul>
+          </nav>
           <p>
             <ButtonLink href={buildPath(locale, "tools", "subnetting")} variant="secondary">
               {copy.trainerCta}

@@ -459,6 +459,48 @@ const es = {
         moreCalc: "Calculadora de subredes IPv4",
         moreTrainer: "Practicar con el entrenador de subnetting",
       },
+      miIp: {
+        metaTitle: "¿Cuál es mi IP? Ver mi IP pública · Syscall Tools",
+        metaDescription:
+          "Mira al momento cuál es tu IP pública y si es IPv4 o IPv6, y aprende la diferencia con tu IP local y cómo verla en Windows, Linux y macOS. Gratis y sin guardar tu IP.",
+        title: "¿Cuál es mi IP?",
+        lead: "Esta es la dirección IP pública con la que tu conexión sale a Internet. La página no la guarda: solo te la enseña.",
+        label: "Tu IP pública",
+        loading: "Consultando…",
+        error: "No se ha podido obtener tu IP. Vuelve a intentarlo en un momento.",
+        version: "IPv{v}",
+        copy: "Copiar",
+        copied: "Copiada",
+        analyze: "Analizarla en la calculadora",
+        noScript: "Activa JavaScript para ver tu IP.",
+        aboutTitle: "IP pública e IP local",
+        about: [
+          "Tu IP pública es la que ven las webs y los servicios a los que te conectas. Normalmente es la de tu router, y la comparten todos los dispositivos de tu casa u oficina gracias al NAT.",
+          "Tu IP local es la que tiene tu equipo dentro de tu red, casi siempre privada: 192.168.x.x, 10.x.x.x o de 172.16.x.x a 172.31.x.x. Desde Internet no se ve.",
+          "Si usas una VPN o un proxy, aquí verás la IP de su servidor, no la tuya. Y si tu operador usa CGNAT, la IP que ves en tu router (del rango 100.64.0.0/10) no coincide con esta, porque compartes la pública con otros clientes.",
+          "Si tu conexión tiene IPv6, el navegador suele preferirla y verás una IPv6. En IPv6 cada equipo tiene su propia dirección global, sin NAT, aunque los sistemas la cambian de vez en cuando por privacidad.",
+        ],
+        localTitle: "Cómo ver tu IP local",
+        local: [
+          { tool: "Windows", command: "ipconfig", note: "Busca «Dirección IPv4» en el adaptador que estés usando." },
+          { tool: "Linux", command: "ip -brief address", note: "Muestra cada interfaz con sus direcciones." },
+          { tool: "macOS", command: "ipconfig getifaddr en0", note: "en0 suele ser la wifi; prueba en1 si no sale nada." },
+        ],
+        faq: [
+          {
+            q: "¿Mi IP pública cambia?",
+            a: "Depende del operador. Muchas conexiones domésticas tienen IP dinámica, que cambia al reiniciar el router o cada cierto tiempo. Si necesitas que no cambie, los operadores ofrecen IP fija, a veces pagando aparte.",
+          },
+          {
+            q: "¿Qué se puede saber con mi IP?",
+            a: "Tu operador y una ubicación aproximada, normalmente la ciudad o la provincia, no tu dirección. Solo tu operador puede relacionar la IP con tu contrato.",
+          },
+          {
+            q: "¿Por qué no veo mi IPv4 y mi IPv6 a la vez?",
+            a: "Porque el navegador se conecta a esta web por un solo protocolo, y esa es la IP que llega. Si tienes IPv6, normalmente usa esa.",
+          },
+        ],
+      },
       portPage: {
         single: "Puerto {a}",
         pair: "Puertos {a} y {b}",

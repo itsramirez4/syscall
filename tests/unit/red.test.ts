@@ -380,3 +380,24 @@ describe("cidr table", async () => {
     expect(rows.find((r) => r.prefix === 20)).toMatchObject({ step: 16, octet: 3, hosts: 4094 });
   });
 });
+
+describe("client ip", async () => {
+  const { clientIp } = await import("@/features/tools/red/clientIp");
+  const from = (headers: Record<string, string>) => clientIp((name) => headers[name] ?? null);
+
+  it("prefers x-real-ip, then the first x-forwarded-for entry", () => {
+    expect(from({ "x-real-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.1" })).toEqual({ ip: "203.0.113.7", version: 4 });
+    expect(from({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" })).toEqual({ ip: "198.51.100.1", version: 4 });
+  });
+
+  it("normalises IPv6 and unwraps IPv4-mapped addresses", () => {
+    expect(from({ "x-real-ip": "2001:DB8:0:0::1" })).toEqual({ ip: "2001:db8::1", version: 6 });
+    expect(from({ "x-real-ip": "::ffff:203.0.113.7" })).toEqual({ ip: "203.0.113.7", version: 4 });
+  });
+
+  it("ignores anything that is not an address", () => {
+    expect(from({})).toBeNull();
+    expect(from({ "x-real-ip": "<script>", "x-forwarded-for": "unknown" })).toBeNull();
+    expect(from({ "x-real-ip": "999.1.1.1", "x-forwarded-for": "198.51.100.1" })).toEqual({ ip: "198.51.100.1", version: 4 });
+  });
+});
