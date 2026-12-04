@@ -63,13 +63,13 @@ test("subnet calculator: results, special cases, errors, splitting and a shareab
   }
 
   await input.fill("192.168.10.0/24");
-  await page.getByRole("combobox", { name: "Dividir en subredes" }).selectOption("26");
+  await page.locator("#subredes").getByRole("combobox", { name: "Dividir en subredes" }).selectOption("26");
   await expect(page.getByText("4 subredes /26, con 62 hosts útiles cada una.")).toBeVisible();
   const rows = page.locator("#subredes table").last().locator("tbody tr");
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(3)).toContainText("192.168.10.192/26");
   await input.fill("10.0.0.0/8");
-  await page.getByRole("combobox", { name: "Dividir en subredes" }).selectOption("24");
+  await page.locator("#subredes").getByRole("combobox", { name: "Dividir en subredes" }).selectOption("24");
   await expect(page.getByText(/65\.536 subredes \/24.* Se muestran las 256 primeras\./)).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -154,6 +154,7 @@ test("navaja suiza is in the catalog, the sitemap and the home page", async ({ p
 
 const ownPages = [
   { path: "/tools/calculadora-subredes", h1: "Calculadora de subredes IPv4", title: /^Calculadora de subredes IPv4/ },
+  { path: "/tools/calculadora-ipv6", h1: "Calculadora IPv6", title: /^Calculadora IPv6/ },
   { path: "/tools/fabricante-mac", h1: "Buscar el fabricante de una MAC", title: /^Buscar el fabricante de una MAC/ },
   { path: "/tools/puertos", h1: "Puertos TCP y UDP explicados", title: /^Lista de puertos TCP y UDP/ },
   { path: "/tools/conversor-binario", h1: "Conversor binario, decimal y hexadecimal", title: /^Conversor binario, decimal y hexadecimal/ },
@@ -170,7 +171,7 @@ test("each tool has its own indexable page, linked from the navaja, the others a
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 2, name: "Preguntas frecuentes" })).toBeVisible();
     const more = page.getByRole("navigation", { name: "Más herramientas de red" });
-    await expect(more.getByRole("link")).toHaveCount(5);
+    await expect(more.getByRole("link")).toHaveCount(8);
     await expect(more.getByRole("link", { name: own.h1 })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: /breadcrumb|migas|ruta/i }).getByRole("link", { name: "Navaja suiza de red" })).toHaveAttribute(
       "href",
@@ -182,7 +183,7 @@ test("each tool has its own indexable page, linked from the navaja, the others a
 
   await page.goto("/tools/navaja-suiza");
   const ownLinks = page.getByRole("link", { name: "Abrir en su propia página →" });
-  await expect(ownLinks).toHaveCount(4);
+  await expect(ownLinks).toHaveCount(5);
   for (const [index, own] of ownPages.entries()) await expect(ownLinks.nth(index)).toHaveAttribute("href", own.path);
   expect(errors).toEqual([]);
 });

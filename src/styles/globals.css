@@ -172,3 +172,45 @@ samp {
     transform: none;
   }
 }
+
+/* ---------- Print ---------- */
+
+/* Shown only on paper (e.g. where a printed page came from). */
+[data-print="only"] {
+  display: none;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  [data-print="only"] {
+    display: block;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}

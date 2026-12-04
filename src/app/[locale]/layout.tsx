@@ -41,7 +41,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} className={fontVariables}>
       <body>
-        <a className="skip-link" href="#contenido">
+        <a className="skip-link" href="#contenido" data-print="hide">
           {dict.common.skipToContent}
         </a>
         <SiteHeader locale={locale} dict={dict} alternates={getAlternateTable()} />

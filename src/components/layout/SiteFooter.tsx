@@ -13,7 +13,7 @@ type SiteFooterProps = { locale: Locale; dict: Dictionary };
 
 export function SiteFooter({ locale, dict }: SiteFooterProps) {
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-print="hide">
       <div className={styles.inner}>
         <div className={styles.brand}>
           <Link href={buildPath(locale, "home")} className={styles.brandLink}>

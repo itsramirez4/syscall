@@ -158,3 +158,37 @@ describe("/api/stats", () => {
     expect(errors).toHaveBeenCalledOnce();
   });
 });
+
+describe("network tools usage", () => {
+  const date = new Date("2026-12-04T10:00:00Z");
+
+  it("accepts only the closed list of tools and pages, nothing else", async () => {
+    const { statsEventSchema } = await import("@/lib/stats/events");
+    expect(statsEventSchema.safeParse({ tool: "red", event: "use", item: "ipv6", page: "propia" }).success).toBe(true);
+    expect(statsEventSchema.safeParse({ tool: "red", event: "use", item: "ipv6", page: "otra" }).success).toBe(false);
+    expect(statsEventSchema.safeParse({ tool: "red", event: "use", item: "dns", page: "navaja" }).success).toBe(false);
+    expect(statsEventSchema.safeParse({ tool: "red", event: "use", item: "mac", page: "navaja", ip: "1.2.3.4" }).success).toBe(false);
+  });
+
+  it("increments monthly and all-time counters under its own key", async () => {
+    const { commandsFor } = await import("@/lib/stats/events");
+    expect(commandsFor({ tool: "red", event: "use", item: "mac", page: "navaja" }, date)).toEqual([
+      ["HINCRBY", "stats:red:2026-12", "use", "1"],
+      ["HINCRBY", "stats:red:2026-12", "use:item:mac", "1"],
+      ["HINCRBY", "stats:red:2026-12", "use:item:mac:navaja", "1"],
+      ["HINCRBY", "stats:red:2026-12", "day:04", "1"],
+      ["HINCRBY", "stats:red:total", "use", "1"],
+      ["HINCRBY", "stats:red:total", "use:item:mac", "1"],
+      ["HINCRBY", "stats:red:total", "use:item:mac:navaja", "1"],
+    ]);
+  });
+
+  it("summarises uses per tool and page", async () => {
+    const { summarizeRed } = await import("@/lib/stats/events");
+    const summary = summarizeRed({ use: 5, "use:item:mac": 3, "use:item:mac:navaja": 1, "use:item:mac:propia": 2, "use:item:cidr": 2, "use:item:cidr:propia": 2 });
+    expect(summary.total).toBe(5);
+    expect(summary.byItem.mac).toEqual({ total: 3, navaja: 1, propia: 2 });
+    expect(summary.byItem.cidr).toEqual({ total: 2, navaja: 0, propia: 2 });
+    expect(summary.byItem.ipv6).toEqual({ total: 0, navaja: 0, propia: 0 });
+  });
+});

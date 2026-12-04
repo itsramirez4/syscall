@@ -214,6 +214,8 @@
 
 .split {
   display: grid;
+  /* Let wide tables scroll inside their box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
@@ -288,12 +290,15 @@
 /* Own page of each tool: explanation, FAQ and links to the others. */
 .prose {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   max-width: 70ch;
 }
 
 .prose p {
   color: var(--color-text-muted);
+  /* Long addresses (2001:0db8:0000:…) must wrap on phones. */
+  overflow-wrap: anywhere;
 }
 
 .faqItem {
@@ -333,4 +338,160 @@
 .ownPage {
   justify-self: start;
   font-size: var(--text-sm);
+}
+
+/* Port pages: commands to check a port and the risk warning. */
+.commands {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.commands > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.commands dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.command {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.prose p.riskWarn {
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-warning);
+  background: var(--color-warning-tint);
+  color: var(--color-text);
+}
+
+.portNumber a {
+  color: var(--color-accent-soft);
+}
+
+/* IPv6: the address nibble by nibble, network part in colour. */
+.nibbles {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  letter-spacing: 0.04em;
+}
+
+.nibbles .group {
+  white-space: nowrap;
+}
+
+.nibbles .on {
+  color: var(--color-accent);
+}
+
+.nibbles .partial {
+  color: var(--color-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nibbles .off {
+  color: var(--color-text-muted);
+}
+
+/* CIDR table: print bar, the table and its octet boundaries. */
+.printBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.printButton {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.printButton:hover {
+  background: var(--color-accent-soft);
+}
+
+.printButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cidrWrap {
+  overflow-x: auto;
+}
+
+.cidr {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cidr th[scope="row"] {
+  color: var(--color-accent-soft);
+}
+
+.cidr tr.octetEdge > * {
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+@media print {
+  .page {
+    gap: var(--space-2);
+  }
+
+  .cidrWrap {
+    overflow: visible;
+  }
+
+  .cidr {
+    font-size: 9pt;
+  }
+
+  .cidr th,
+  .cidr td {
+    padding: 2pt 6pt;
+    border-bottom: 0.5pt solid #999 !important;
+  }
+
+  .cidr tr.octetEdge > * {
+    border-bottom: 1.5pt solid #000 !important;
+  }
+}
+
+/* What is my IP. */
+.myIp {
+  justify-items: start;
+}
+
+.myIpValue {
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 600;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+  min-height: 1.2em;
+}
+
+.myIpActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }

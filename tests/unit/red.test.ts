@@ -227,3 +227,177 @@ describe("ports", () => {
     ]);
   });
 });
+
+describe("port pages", async () => {
+  const { checkCommands, mainNumber, numbersOf, portByNumber, relatedPorts } = await import("@/features/tools/red/portPages");
+  const { ports } = await import("@/features/tools/red/ports");
+
+  it("every number of every range leads to its port, and the main number is inside the range", () => {
+    for (const port of ports) {
+      for (const n of numbersOf(port)) expect(portByNumber(n)?.id).toBe(port.id);
+      expect(numbersOf(port)).toContain(mainNumber(port));
+    }
+    expect(numbersOf(ports.find((p) => p.id === "netbios")!)).toEqual([137, 138, 139]);
+    expect(mainNumber(ports.find((p) => p.id === "ftp")!)).toBe(21);
+    expect(portByNumber(4)).toBeUndefined();
+  });
+
+  it("main numbers are unique, so no two ports share a page", () => {
+    const mains = ports.map(mainNumber);
+    expect(new Set(mains).size).toBe(mains.length);
+  });
+
+  it("gives exact-port commands for the port's transports only", () => {
+    const tcp = checkCommands(ports.find((p) => p.id === "ssh")!);
+    expect(tcp.local.map((c) => c.command)).toEqual(["ss -tlnp 'sport = :22'", "Get-NetTCPConnection -LocalPort 22 -State Listen"]);
+    expect(tcp.remote.every((c) => c.transport === "TCP")).toBe(true);
+    const udp = checkCommands(ports.find((p) => p.id === "ntp")!);
+    expect(udp.local.map((c) => c.command)).toEqual(["ss -ulnp 'sport = :123'", "Get-NetUDPEndpoint -LocalPort 123"]);
+    expect(udp.remote).toEqual([{ tool: "nmap", transport: "UDP", command: "sudo nmap -sU -p 123 192.168.1.10" }]);
+    const both = checkCommands(ports.find((p) => p.id === "dns")!);
+    expect(both.local).toHaveLength(4);
+    expect(both.remote).toHaveLength(4);
+    expect(checkCommands(ports.find((p) => p.id === "ftp")!).local[0].command).toBe("ss -tlnp 'sport = :21'");
+  });
+
+  it("related ports share a category and never include the port itself", () => {
+    for (const port of ports) {
+      const related = relatedPorts(port);
+      expect(related.length).toBeGreaterThan(0);
+      expect(related.length).toBeLessThanOrEqual(6);
+      for (const other of related) {
+        expect(other.id).not.toBe(port.id);
+        expect(other.tags.some((tag) => port.tags.includes(tag))).toBe(true);
+      }
+    }
+  });
+});
+
+describe("ipv6", async () => {
+  const v6 = await import("@/features/tools/red/ipv6");
+  const big = (n: number | string) => BigInt(n);
+
+  it("parses every textual form and rejects malformed ones", () => {
+    expect(v6.parseIpv6Address("::")).toBe(big(0));
+    expect(v6.parseIpv6Address("::1")).toBe(big(1));
+    expect(v6.parseIpv6Address("2001:DB8::1")).toBe(v6.parseIpv6Address("2001:0db8:0000:0000:0000:0000:0000:0001"));
+    expect(v6.parseIpv6Address("::ffff:192.0.2.1")).toBe((big(0xffff) << big(32)) | big(0xc0000201));
+    for (const bad of ["", ":::", "1::2::3", "12345::", "1:2:3:4:5:6:7", "1:2:3:4:5:6:7::8", "::ffff:01.2.3.4", "1.2.3.4", "::1:"]) {
+      expect(v6.parseIpv6Address(bad), bad).toBeNull();
+    }
+  });
+
+  it("reads prefix, brackets and zone; no prefix means /128", () => {
+    expect(v6.parseIpv6Input("[fe80::1%eth0]/64")).toEqual({ address: v6.parseIpv6Address("fe80::1"), prefix: 64, zone: "eth0" });
+    expect(v6.parseIpv6Input("2001:db8::1")).toMatchObject({ prefix: 128, zone: null });
+    expect(v6.parseIpv6Input("2001:db8::1/129")).toEqual({ error: "prefix" });
+    expect(v6.parseIpv6Input("2001:db8::1/")).toEqual({ error: "prefix" });
+    expect(v6.parseIpv6Input("2001:db8::g")).toEqual({ error: "address" });
+    expect(v6.parseIpv6Input("  ")).toEqual({ error: "empty" });
+    expect(v6.parseIpv6Input("fe80::1%")).toEqual({ error: "address" });
+    expect(v6.parseIpv6Input("fe80::1%et h0")).toEqual({ error: "address" });
+  });
+
+  it("compresses as RFC 5952 says", () => {
+    const c = (text: string) => v6.compressIpv6(v6.parseIpv6Address(text)!);
+    expect(c("2001:0db8:0000:0000:0001:0000:0000:0001")).toBe("2001:db8::1:0:0:1"); // first run on a tie
+    expect(c("2001:db8:0:1:1:1:1:1")).toBe("2001:db8:0:1:1:1:1:1"); // one zero group is not shortened
+    expect(c("1:0:0:2:0:0:0:3")).toBe("1:0:0:2::3"); // the longest run wins
+    expect(c("0:0:0:0:0:0:0:0")).toBe("::");
+    expect(c("::ffff:c000:201")).toBe("::ffff:192.0.2.1");
+  });
+
+  it("computes network, last address and size of 2001:db8:acad:10::1/62", () => {
+    const a = v6.parseIpv6Address("2001:db8:acad:10::1")!;
+    expect(v6.compressIpv6(v6.networkOf(a, 62))).toBe("2001:db8:acad:10::"); // 0x10 = 0b0001_0000: bits 62–63 already 0
+    expect(v6.compressIpv6(v6.lastOf(a, 62))).toBe("2001:db8:acad:13:ffff:ffff:ffff:ffff");
+    expect(v6.addressCount(62)).toBe(big(2) ** big(66));
+    expect(v6.addressCount(0).toString()).toBe("340282366920938463463374607431768211456");
+    expect(v6.groupDigits(big(2) ** big(64))).toBe("18.446.744.073.709.551.616");
+  });
+
+  it("classifies address types", () => {
+    const k = (text: string) => v6.ipv6Kind(v6.parseIpv6Address(text)!).kind;
+    expect(k("::")).toBe("unspecified");
+    expect(k("fe80::1")).toBe("linkLocal");
+    expect(k("febf::1")).toBe("linkLocal");
+    expect(k("fec0::1")).toBe("siteLocal");
+    expect(k("fd00::1")).toBe("uniqueLocal");
+    expect(k("2001:db8::1")).toBe("documentation");
+    expect(k("2a00:1450::1")).toBe("global");
+    expect(k("4000::1")).toBe("reserved");
+    expect(v6.multicastScope(v6.parseIpv6Address("ff02::1")!)).toBe(2);
+    expect(v6.multicastScope(v6.parseIpv6Address("ff12::1")!)).toBe(2); // flags nibble (T=1) is not part of the scope
+    expect(v6.multicastScope(v6.parseIpv6Address("2001:db8::1")!)).toBeNull();
+  });
+
+  it("recovers the MAC of an EUI-64 interface ID and builds the PTR name", () => {
+    // MAC 00:1a:2b:3c:4d:5e → interface ID 021a:2bff:fe3c:4d5e (U/L bit flipped, ff:fe inserted).
+    const a = v6.parseIpv6Address("fe80::21a:2bff:fe3c:4d5e")!;
+    expect(v6.interfaceId(a)).toBe("021a:2bff:fe3c:4d5e");
+    expect(v6.eui64Mac(a)).toBe("00:1a:2b:3c:4d:5e");
+    expect(v6.eui64Mac(v6.parseIpv6Address("fe80::1")!)).toBeNull();
+    expect(v6.reversePointer(v6.parseIpv6Address("2001:db8::1")!)).toBe(
+      "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa",
+    );
+  });
+
+  it("splits into subnets, listing the first ones only", () => {
+    const a = v6.parseIpv6Address("2001:db8:acad::")!;
+    const split = v6.splitIpv6(a, 48, 64);
+    expect(split.count).toBe(big(65536));
+    expect(split.first).toHaveLength(v6.IPV6_SPLIT_SHOWN);
+    expect(v6.compressIpv6(split.first[1])).toBe("2001:db8:acad:1::");
+    expect(v6.splitIpv6(a, 64, 66).first.map(v6.compressIpv6)).toEqual([
+      "2001:db8:acad::",
+      "2001:db8:acad:0:4000::",
+      "2001:db8:acad:0:8000::",
+      "2001:db8:acad:0:c000::",
+    ]);
+  });
+});
+
+describe("cidr table", async () => {
+  const { cidrRows } = await import("@/features/tools/red/cidr");
+  const { formatIp } = await import("@/lib/math/ipv4");
+
+  it("has /8 to /32 with mask, wildcard, size, hosts and block step, computed independently", () => {
+    const rows = cidrRows();
+    expect(rows.map((r) => r.prefix)).toEqual(Array.from({ length: 25 }, (_, i) => i + 8));
+    for (const row of rows) {
+      const hostBits = 32 - row.prefix;
+      const maskOctets = [0, 1, 2, 3].map((i) => {
+        const bits = Math.max(0, Math.min(8, row.prefix - 8 * i));
+        return 256 - 2 ** (8 - bits);
+      });
+      expect(formatIp(row.mask)).toBe(maskOctets.join("."));
+      expect(formatIp(row.wildcard)).toBe(maskOctets.map((o) => 255 - o).join("."));
+      expect(row.addresses).toBe(2 ** hostBits);
+      expect(row.hosts).toBe(row.prefix === 32 ? 1 : row.prefix === 31 ? 2 : 2 ** hostBits - 2);
+      expect(row.step).toBe(2 ** (8 * row.octet - row.prefix));
+    }
+    expect(rows.find((r) => r.prefix === 26)).toMatchObject({ step: 64, octet: 4, hosts: 62 });
+    expect(rows.find((r) => r.prefix === 20)).toMatchObject({ step: 16, octet: 3, hosts: 4094 });
+  });
+});
+
+describe("client ip", async () => {
+  const { clientIp } = await import("@/features/tools/red/clientIp");
+  const from = (headers: Record<string, string>) => clientIp((name) => headers[name] ?? null);
+
+  it("prefers x-real-ip, then the first x-forwarded-for entry", () => {
+    expect(from({ "x-real-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.1" })).toEqual({ ip: "203.0.113.7", version: 4 });
+    expect(from({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" })).toEqual({ ip: "198.51.100.1", version: 4 });
+  });
+
+  it("normalises IPv6 and unwraps IPv4-mapped addresses", () => {
+    expect(from({ "x-real-ip": "2001:DB8:0:0::1" })).toEqual({ ip: "2001:db8::1", version: 6 });
+    expect(from({ "x-real-ip": "::ffff:203.0.113.7" })).toEqual({ ip: "203.0.113.7", version: 4 });
+  });
+
+  it("ignores anything that is not an address", () => {
+    expect(from({})).toBeNull();
+    expect(from({ "x-real-ip": "<script>", "x-forwarded-for": "unknown" })).toBeNull();
+    expect(from({ "x-real-ip": "999.1.1.1", "x-forwarded-for": "198.51.100.1" })).toEqual({ ip: "198.51.100.1", version: 4 });
+  });
+});

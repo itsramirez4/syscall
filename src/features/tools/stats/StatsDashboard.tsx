@@ -6,12 +6,14 @@ import { interactive } from "@/features/nexora/story/Interactive";
 import { exerciseKinds, levels } from "@/features/tools/subnetting/exercises";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { format } from "@/lib/i18n/format";
-import type { summarize } from "@/lib/stats/events";
+import { redItems, type summarize, type summarizeRed } from "@/lib/stats/events";
 import styles from "./StatsDashboard.module.css";
 
 type Copy = Dictionary["tools"]["statsPanel"];
 type Summary = ReturnType<typeof summarize>;
+type RedSummary = ReturnType<typeof summarizeRed>;
 type StatsResponse = {
+  red?: { monthCounts: RedSummary; allTime: RedSummary };
   month: string;
   monthCounts: Summary;
   allTime: Summary;
@@ -131,6 +133,7 @@ export function StatsDashboard({ copy, subnetting, locale }: { copy: Copy; subne
     accuracy: accuracy === null ? "—" : percent.format(accuracy),
     exams: number.format(m.exams.finished),
     totalAnswered: number.format(data.allTime.practice.answered),
+    redUses: number.format(data.red?.monthCounts.total ?? 0),
   });
 
   return (
@@ -257,6 +260,31 @@ export function StatsDashboard({ copy, subnetting, locale }: { copy: Copy; subne
           />
         </ChartCard>
       </div>
+
+      {data.red ? (
+        <section aria-labelledby="stats-red">
+          <h2 id="stats-red" className={styles.cardTitle}>
+            {copy.red.title}
+          </h2>
+          <ChartCard title={copy.red.chart}>
+            <Bars
+              items={redItems.map((item) => {
+                const counts = data.red!.monthCounts.byItem[item];
+                return {
+                  key: item,
+                  label: copy.red.items[item],
+                  value: counts.total,
+                  text: number.format(counts.total),
+                  detail: counts.total > 0 ? format(copy.red.detail, { navaja: number.format(counts.navaja), propia: number.format(counts.propia) }) : "",
+                };
+              })}
+              copy={copy}
+            />
+          </ChartCard>
+          <p className={styles.allTime}>{format(copy.red.allTime, { n: number.format(data.red.allTime.total) })}</p>
+          <p className={styles.allTime}>{copy.red.note}</p>
+        </section>
+      ) : null}
 
       <section className={styles.sponsor} aria-labelledby="stats-sponsor">
         <h2 id="stats-sponsor" className={styles.cardTitle}>

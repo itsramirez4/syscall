@@ -6,7 +6,7 @@ import { buildPath } from "@/config/routes";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
-import { Converters, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
+import { Converters, Ipv6Calculator, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
 import styles from "./NetworkToolkit.module.css";
 import { pageSlug, toolPages, type ToolSection } from "@/config/toolPages";
 
@@ -30,10 +30,11 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
   const copy = dict.tools.red;
   const page = copy.pages[section];
   const tool = {
-    subredes: <SubnetCalculator copy={copy} />,
-    mac: <MacLookup copy={copy} />,
-    puertos: <PortList copy={copy} />,
-    conversores: <Converters copy={copy} />,
+    subredes: <SubnetCalculator copy={copy} page="propia" />,
+    ipv6: <Ipv6Calculator copy={copy} page="propia" />,
+    mac: <MacLookup copy={copy} page="propia" />,
+    puertos: <PortList copy={copy} page="propia" />,
+    conversores: <Converters copy={copy} page="propia" />,
   }[section];
 
   return (
@@ -97,6 +98,12 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
                     <Link href={buildPath(locale, "tools", other.slug)}>{copy.pages[other.section].title}</Link>
                   </li>
                 ))}
+              <li>
+                <Link href={buildPath(locale, "tools", "tabla-cidr")}>{copy.cidr.title}</Link>
+              </li>
+              <li>
+                <Link href={buildPath(locale, "tools", "mi-ip")}>{copy.miIp.title}</Link>
+              </li>
               <li>
                 <Link href={buildPath(locale, "tools", "navaja-suiza")}>{copy.moreAll}</Link>
               </li>

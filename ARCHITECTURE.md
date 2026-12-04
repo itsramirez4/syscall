@@ -29,7 +29,9 @@
 | `/tools` | — (solo español) | `app/[locale]/tools/page.tsx`: catálogo de Syscall Tools |
 | `/tools/subnetting` | — (solo español) | `app/[locale]/tools/subnetting/page.tsx`: entrenador de subnetting |
 | `/tools/navaja-suiza` | — (solo español) | `app/[locale]/tools/navaja-suiza/page.tsx`: navaja suiza de red (subredes, MAC, puertos y conversores) |
-| `/tools/calculadora-subredes`, `/tools/fabricante-mac`, `/tools/puertos`, `/tools/conversor-binario` | — (solo español) | Cada herramienta de la navaja en su propia página (`features/tools/red/ToolPage.tsx`; lista en `config/toolPages.ts`) |
+| `/tools/calculadora-subredes`, `/tools/calculadora-ipv6`, `/tools/fabricante-mac`, `/tools/puertos`, `/tools/conversor-binario` | — (solo español) | Cada herramienta de la navaja en su propia página (`features/tools/red/ToolPage.tsx`; lista en `config/toolPages.ts`) |
+| `/tools/puertos/{número}` | — (solo español) | Una página por puerto de `ports.ts` (`features/tools/red/PortPage.tsx`). Los números secundarios de un rango redirigen al principal |
+| `/tools/tabla-cidr`, `/tools/mi-ip` | — (solo español) | Tabla CIDR imprimible y «¿Cuál es mi IP?» (esta lee `/api/mi-ip`) |
 | `/oui/{xxx}.json` | | Fabricantes de MAC por prefijo. Se generan al compilar (`scripts/build-oui.mjs`) en `public/oui/`, que no está en el repositorio |
 | `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |
 | cualquier otra | | `app/[locale]/[...rest]/page.tsx` → 404 localizada |
@@ -91,7 +93,7 @@ app/         → páginas: leen params, consultan lib/ y componen features/.
 - **Limitación de la CSP:** `script-src` incluye `'unsafe-inline'` porque Next.js inyecta scripts en línea. Una CSP con *nonces* obligaría a renderizar todo dinámicamente. Se aceptará ese coste cuando haya contenido de terceros o formularios.
 - No hay HTML de contenido inyectado (`dangerouslySetInnerHTML` no se usa). El contenido es TypeScript validado, no MDX, así que el texto editorial no puede ejecutar código.
 - Sin cookies, scripts de terceros ni formularios. Las fuentes se sirven desde el propio dominio (`next/font`).
-- **Contador de uso anónimo** (`app/api/stats/route.ts`, `lib/stats/events.ts`). Syscall Tools envía a `/api/stats`, en el propio dominio, eventos de una lista cerrada (ejercicio respondido, examen empezado o terminado, con tipo, nivel y resultado o nota) validados con Zod en modo estricto. Cada evento solo incrementa contadores en un hash mensual y otro total de Upstash Redis. No se lee ni se guarda la IP, ni hay cookies ni identificadores. Si el navegador envía Global Privacy Control o Do Not Track, no se manda nada. Solo se aceptan peticiones con `Origin` del propio sitio y de 512 bytes como máximo. **Límite:** sin identificar a nadie no se puede limitar por persona, así que alguien con un script podría inflar las cifras; son orientativas.
+- **Contador de uso anónimo** (`app/api/stats/route.ts`, `lib/stats/events.ts`). Syscall Tools envía a `/api/stats`, en el propio dominio, eventos de una lista cerrada (ejercicio respondido, examen empezado o terminado, con tipo, nivel y resultado o nota, y el primer uso de cada herramienta de red en una visita) validados con Zod en modo estricto. Cada evento solo incrementa contadores en un hash mensual y otro total de Upstash Redis. No se lee ni se guarda la IP, ni hay cookies ni identificadores. Si el navegador envía Global Privacy Control o Do Not Track, no se manda nada. Solo se aceptan peticiones con `Origin` del propio sitio y de 512 bytes como máximo. **Límite:** sin identificar a nadie no se puede limitar por persona, así que alguien con un script podría inflar las cifras; son orientativas.
 - Las imágenes OG se generan para un conjunto cerrado de claves; nunca a partir de texto recibido en la petición.
 - La página de error no muestra detalles internos.
 

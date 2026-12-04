@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useHydrated } from "@/components/hooks/useHydrated";
 import { interactive } from "@/features/nexora/story/Interactive";
@@ -8,20 +9,38 @@ import { format } from "@/lib/i18n/format";
 import { formatIp, toBinary } from "@/lib/math/ipv4";
 import { SPLIT_LIMIT, addressKind, ipClass, parseCalcInput, splitSubnets, subnetFacts } from "./calculator";
 import { bases, formatNumber, groupedBinary, ipNotations, parseAnyIp, parseNumber, type Base } from "./convert";
+import {
+  addressCount,
+  compressIpv6,
+  eui64Mac,
+  expandIpv6,
+  groupDigits,
+  interfaceId,
+  ipv6Kind,
+  lastOf,
+  multicastScope,
+  networkOf,
+  parseIpv6Input,
+  reversePointer,
+  splitIpv6,
+  type Ipv6Input,
+} from "./ipv6";
 import { findVendor, macFacts, parseMac, vendorLookup } from "./mac";
+import { mainNumber } from "./portPages";
 import { portDescriptions } from "./portDescriptions";
 import { portRange, portTags, ports, searchPorts } from "./ports";
 import styles from "./NetworkToolkit.module.css";
+import { useFirstUse, type RedPage } from "./usage";
 
 type Copy = Dictionary["tools"]["red"];
 
 /** Values used before hydration (and without JavaScript): the server renders them as a worked example. */
-export const DEFAULTS = { ip: "192.168.1.10/24", mac: "B8:27:EB:12:34:56", port: "", number: "192", anyIp: "192.168.1.10" };
+export const DEFAULTS = { ip: "192.168.1.10/24", ipv6: "2001:db8:acad:10::1/64", mac: "B8:27:EB:12:34:56", port: "", number: "192", anyIp: "192.168.1.10" };
 
 /** ?ip=…, ?mac=… or ?puerto=… prefill a tool, so a video can link straight to an example. */
 function fromUrl(name: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
-  return new URLSearchParams(window.location.search).get(name)?.slice(0, 64) ?? fallback;
+  return new URLSearchParams(window.location.search).get(name)?.slice(0, 100) ?? fallback;
 }
 
 /** Keeps ?name=value in the address bar, so the current example can be shared. */
@@ -37,10 +56,15 @@ function writeParam(name: string, value: string) {
 }
 
 /** A text input whose value comes from the URL once hydrated. */
-function useParamInput(name: string, fallback: string) {
+function useParamInput(name: string, fallback: string, used: () => void) {
   const hydrated = useHydrated();
   const [value, setValue] = useState(() => fromUrl(name, fallback));
+  // Arriving through a direct link (?ip=…) is a use of the tool.
+  useEffect(() => {
+    if (hydrated && fromUrl(name, "") !== "") used();
+  }, [hydrated, name, used]);
   return [hydrated ? value : fallback, (next: string) => {
+    used();
     setValue(next);
     writeParam(name, next);
   }] as const;
@@ -48,9 +72,10 @@ function useParamInput(name: string, fallback: string) {
 
 /* ---------- Subnet calculator ---------- */
 
-export function SubnetCalculator({ copy }: { copy: Copy }) {
+export function SubnetCalculator({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("subredes", page);
   const c = copy.calc;
-  const [text, setText] = useParamInput("ip", DEFAULTS.ip);
+  const [text, setText] = useParamInput("ip", DEFAULTS.ip, used);
   const [splitTo, setSplitTo] = useState<number | null>(null);
   const parsed = parseCalcInput(text);
   const input = "error" in parsed ? null : parsed;
@@ -130,7 +155,10 @@ export function SubnetCalculator({ copy }: { copy: Copy }) {
             <div className={styles.split}>
               <label className={styles.inline}>
                 <span>{c.splitLabel}</span>
-                <select className={styles.select} value={target} onChange={(event) => setSplitTo(Number(event.target.value))}>
+                <select className={styles.select} value={target} onChange={(event) => {
+                    used();
+                    setSplitTo(Number(event.target.value));
+                  }}>
                   {Array.from({ length: 32 - facts.prefix }, (_, i) => facts.prefix + 1 + i).map((prefix) => (
                     <option key={prefix} value={prefix}>
                       /{prefix}
@@ -185,6 +213,202 @@ export function SubnetCalculator({ copy }: { copy: Copy }) {
   );
 }
 
+/* ---------- IPv6 calculator ---------- */
+
+const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+/** 64 → "2⁶⁴". */
+function powerOfTwo(exponent: number): string {
+  return `2${String(exponent)
+    .split("")
+    .map((digit) => SUPERSCRIPT[Number(digit)])
+    .join("")}`;
+}
+
+export function Ipv6Calculator({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("ipv6", page);
+  const c = copy.ipv6;
+  const [text, setText] = useParamInput("ipv6", DEFAULTS.ipv6, used);
+  const [splitTo, setSplitTo] = useState<number | null>(null);
+  const parsed = parseIpv6Input(text);
+  const input = "error" in parsed ? null : parsed;
+
+  return (
+    <div className={styles.tool}>
+      <div className={styles.field}>
+        <label htmlFor="ipv6-input" className={styles.label}>
+          {c.inputLabel}
+        </label>
+        <input
+          id="ipv6-input"
+          className={styles.input}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="2001:db8:acad:10::1/64"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-describedby="ipv6-help ipv6-error"
+          aria-invalid={"error" in parsed && parsed.error !== "empty" ? true : undefined}
+        />
+        <p id="ipv6-help" className={styles.help}>
+          {c.inputHelp}
+        </p>
+        <p id="ipv6-error" className={styles.error} role="status">
+          {"error" in parsed && parsed.error !== "empty" ? c.errors[parsed.error] : ""}
+        </p>
+      </div>
+      {input ? (
+        <Ipv6Result
+          input={input}
+          copy={copy}
+          splitTo={splitTo}
+          onSplit={(prefix) => {
+            used();
+            setSplitTo(prefix);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function Ipv6Result({
+  input,
+  copy,
+  splitTo,
+  onSplit,
+}: {
+  input: Ipv6Input;
+  copy: Copy;
+  splitTo: number | null;
+  onSplit: (prefix: number) => void;
+}) {
+  const c = copy.ipv6;
+  const { address, prefix, zone } = input;
+  const network = networkOf(address, prefix);
+  const kind = ipv6Kind(address);
+  const scope = multicastScope(address);
+  const mac = eui64Mac(address);
+  const kindLabel =
+    scope !== null
+      ? format(c.multicastScope, { scope: c.scopes[String(scope) as keyof typeof c.scopes] ?? String(scope) })
+      : c.kinds[kind.kind];
+  const target = splitTo !== null && splitTo > prefix ? splitTo : Math.min(128, prefix + 4);
+  const split = prefix < 128 ? splitIpv6(address, prefix, target) : null;
+  const groups = expandIpv6(address).split(":");
+  const full = Math.floor(prefix / 4);
+
+  return (
+    <>
+      <dl className={styles.facts}>
+        <Fact label={c.network} value={`${compressIpv6(network)}/${prefix}`} strong />
+        <Fact label={c.compressed} value={compressIpv6(address)} />
+        <div className={`${styles.fact} ${styles.wide}`}>
+          <dt>{c.expanded}</dt>
+          <dd>{expandIpv6(address)}</dd>
+        </div>
+        <Fact label={c.first} value={compressIpv6(network)} />
+        <Fact label={c.last} value={compressIpv6(lastOf(address, prefix))} />
+        <div className={`${styles.fact} ${styles.wide}`}>
+          <dt>{c.total}</dt>
+          <dd>{`${powerOfTwo(128 - prefix)} = ${groupDigits(addressCount(prefix))}`}</dd>
+        </div>
+        {prefix < 64 ? (
+          <div className={`${styles.fact} ${styles.wide}`}>
+            <dt>{c.lans}</dt>
+            <dd>{`${powerOfTwo(64 - prefix)} = ${groupDigits(addressCount(prefix + 64))}`}</dd>
+          </div>
+        ) : null}
+        <Fact label={c.kind} value={kind.range ? `${kindLabel} · ${kind.range}` : kindLabel} />
+        <Fact label={c.interfaceId} value={interfaceId(address)} />
+        {mac ? (
+          <div className={styles.fact}>
+            <dt>{c.eui64}</dt>
+            <dd>
+              <Link href={`/tools/fabricante-mac?mac=${mac}`}>{mac}</Link>
+            </dd>
+          </div>
+        ) : null}
+        <div className={`${styles.fact} ${styles.wide}`}>
+          <dt>{c.ptr}</dt>
+          <dd>{reversePointer(address)}</dd>
+        </div>
+      </dl>
+      {zone ? <p className={styles.note}>{format(c.zoneNote, { zone })}</p> : null}
+      <p className={styles.note}>{prefix > 64 ? c.longPrefixNote : prefix === 64 ? c.lanNote : c.noBroadcast}</p>
+
+      <div>
+        <p className={styles.caption}>{c.nibblesTitle}</p>
+        <p className={styles.nibbles}>
+          {groups.map((group, g) => (
+            <span key={g}>
+              <span className={styles.group}>
+                {group.split("").map((char, n) => {
+                  const index = g * 4 + n;
+                  const cls = index < full ? styles.on : index === full && prefix % 4 !== 0 ? styles.partial : styles.off;
+                  return (
+                    <span key={n} className={cls}>
+                      {char}
+                    </span>
+                  );
+                })}
+              </span>
+              {g < 7 ? (
+                <>
+                  :<wbr />
+                </>
+              ) : null}
+            </span>
+          ))}
+        </p>
+        {prefix % 4 !== 0 ? <p className={styles.help}>{c.partialNote}</p> : null}
+      </div>
+
+      {split ? (
+        <div className={styles.split}>
+          <label className={styles.inline}>
+            <span>{c.splitLabel}</span>
+            <select className={styles.select} value={target} onChange={(event) => onSplit(Number(event.target.value))}>
+              {Array.from({ length: 128 - prefix }, (_, i) => prefix + 1 + i).map((option) => (
+                <option key={option} value={option}>
+                  /{option}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className={styles.note}>
+            {format(c.splitCount, { count: groupDigits(split.count), prefix: target })}
+            {split.count > BigInt(split.first.length) ? ` ${format(c.splitShown, { shown: split.first.length })}` : ""}
+          </p>
+          <div className={interactive.scroll} tabIndex={0} role="region" aria-label={c.splitRegion}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">{c.network}</th>
+                  <th scope="col">{c.last}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {split.first.map((subnet, i) => (
+                  <tr key={subnet.toString()}>
+                    <td>{i + 1}</td>
+                    <td>
+                      {compressIpv6(subnet)}/{target}
+                    </td>
+                    <td>{compressIpv6(lastOf(subnet, target))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function Fact({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className={styles.fact}>
@@ -217,10 +441,11 @@ function Bits({ value, prefix }: { value: number; prefix: number }) {
 
 type VendorState = { mac: string; status: "loading" | "found" | "none" | "error"; vendor?: string; prefixLength?: number };
 
-export function MacLookup({ copy }: { copy: Copy }) {
+export function MacLookup({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("mac", page);
   const m = copy.mac;
   const hydrated = useHydrated();
-  const [text, setText] = useParamInput("mac", DEFAULTS.mac);
+  const [text, setText] = useParamInput("mac", DEFAULTS.mac, used);
   const bytes = parseMac(text);
   const facts = bytes ? macFacts(bytes) : null;
   const [vendor, setVendor] = useState<VendorState | null>(null);
@@ -324,9 +549,10 @@ export function MacLookup({ copy }: { copy: Copy }) {
 
 /* ---------- Ports ---------- */
 
-export function PortList({ copy }: { copy: Copy }) {
+export function PortList({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("puertos", page);
   const p = copy.ports;
-  const [query, setQuery] = useParamInput("puerto", DEFAULTS.port);
+  const [query, setQuery] = useParamInput("puerto", DEFAULTS.port, used);
   const [tag, setTag] = useState<string>("");
   const results = searchPorts(query, portDescriptions, tag || undefined);
   const number = /^\d+$/.test(query.trim()) ? Number(query.trim()) : null;
@@ -352,7 +578,10 @@ export function PortList({ copy }: { copy: Copy }) {
         </div>
         <label className={styles.field}>
           <span className={styles.label}>{p.tagLabel}</span>
-          <select className={styles.select} value={tag} onChange={(event) => setTag(event.target.value)}>
+          <select className={styles.select} value={tag} onChange={(event) => {
+              used();
+              setTag(event.target.value);
+            }}>
             <option value="">{p.allTags}</option>
             {portTags.map((t) => (
               <option key={t} value={t}>
@@ -382,7 +611,9 @@ export function PortList({ copy }: { copy: Copy }) {
           <tbody>
             {results.map((port) => (
               <tr key={port.id}>
-                <td className={styles.portNumber}>{port.to ? `${port.port}–${port.to}` : port.port}</td>
+                <td className={styles.portNumber}>
+                  <Link href={`/tools/puertos/${mainNumber(port)}`}>{port.to ? `${port.port}–${port.to}` : port.port}</Link>
+                </td>
                 <td>{port.transport}</td>
                 <th scope="row">
                   {port.name}
@@ -402,7 +633,8 @@ export function PortList({ copy }: { copy: Copy }) {
 
 /* ---------- Converters ---------- */
 
-export function Converters({ copy }: { copy: Copy }) {
+export function Converters({ copy, page = "navaja" }: { copy: Copy; page?: RedPage }) {
+  const used = useFirstUse("conversores", page);
   const v = copy.convert;
   const hydrated = useHydrated();
   const [edited, setEdited] = useState<{ base: Base; text: string }>({ base: "dec", text: DEFAULTS.number });
@@ -428,7 +660,10 @@ export function Converters({ copy }: { copy: Copy }) {
                 id={`base-${base}`}
                 className={styles.input}
                 value={shown}
-                onChange={(event) => setEdited({ base, text: event.target.value })}
+                onChange={(event) => {
+                  used();
+                  setEdited({ base, text: event.target.value });
+                }}
                 inputMode={base === "dec" || base === "bin" || base === "oct" ? "numeric" : "text"}
                 autoComplete="off"
                 autoCapitalize="off"
@@ -460,7 +695,10 @@ export function Converters({ copy }: { copy: Copy }) {
           id="any-ip"
           className={styles.input}
           value={hydrated ? ipText : DEFAULTS.anyIp}
-          onChange={(event) => setIpText(event.target.value)}
+          onChange={(event) => {
+            used();
+            setIpText(event.target.value);
+          }}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
