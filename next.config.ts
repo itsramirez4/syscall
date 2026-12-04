@@ -8,7 +8,7 @@ const isDev = process.env.NODE_ENV === "development";
  * unless we move to nonce-based CSP (which forces dynamic rendering).
  * See ARCHITECTURE.md → "Seguridad".
  */
-const csp = [
+const cspDirectives = (frameAncestors: string) => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
@@ -19,8 +19,12 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  `frame-ancestors ${frameAncestors}`,
 ].join("; ");
+
+const csp = cspDirectives("'none'");
+/** /embed/* is the only part of the site other websites may show in an iframe. */
+const embedCsp = cspDirectives("*");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -41,6 +45,11 @@ const securityHeaders = [
       ]),
 ];
 
+/** Same headers, but framable by any site: no X-Frame-Options and frame-ancestors *. */
+const embedHeaders = securityHeaders
+  .filter((header) => header.key !== "X-Frame-Options")
+  .map((header) => (header.key === "Content-Security-Policy" ? { ...header, value: embedCsp } : header));
+
 const nextConfig: NextConfig = {
   // Separate output dir lets the e2e suite build a preview variant side by side.
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -50,7 +59,11 @@ const nextConfig: NextConfig = {
   // generateStaticParams). See ARCHITECTURE.md → "Renderizado".
   cacheComponents: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      // Everything except /embed/… may not be framed.
+      { source: "/((?!embed(?:/|$)).*)", headers: securityHeaders },
+      { source: "/embed/:path*", headers: embedHeaders },
+    ];
   },
 };
 

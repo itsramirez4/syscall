@@ -1034,3 +1034,21 @@ describe("syscall tools", () => {
     expect(getTools("es", false)).toHaveLength(tools.filter((tool) => tool.status === "published").length);
   });
 });
+
+describe("course static params", async () => {
+  const { courseStaticParams, flattenLessons, getCourses, lessonStaticParams } = await import("@/lib/content/clases");
+
+  it("lists every visible course and every lesson with its course, the same for any locale", () => {
+    const courses = getCourses("es");
+    expect(courseStaticParams()).toEqual(courses.map((entry) => ({ curso: entry.translation.slug })));
+    expect(lessonStaticParams()).toEqual(
+      courses.flatMap((entry) => flattenLessons(entry.translation).map((item) => ({ curso: entry.translation.slug, leccion: item.lesson.slug }))),
+    );
+  });
+
+  it("includes drafts only in preview", () => {
+    const preview = getCourses("es", true);
+    expect(preview.length).toBeGreaterThan(0);
+    expect(getCourses("es", false).every((entry) => entry.translation.status !== "draft")).toBe(true);
+  });
+});

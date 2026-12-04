@@ -8,9 +8,13 @@ import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 import { Converters, Ipv6Calculator, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
 import styles from "./NetworkToolkit.module.css";
-import { pageSlug, toolPages, type ToolSection } from "@/config/toolPages";
+import { absoluteUrl } from "@/config/site";
+import { embeddableBySection, isNavajaSection, pageSlug, standalonePages, toolPages, type PageSection } from "@/config/toolPages";
+import { EmbedCode } from "./EmbedCode";
+import { embedSnippet } from "./embedSnippet";
+import { RouteSummary, VlsmCalculator } from "./PlannerTools";
 
-export function toolPageMetadata(localeParam: string, section: ToolSection): Metadata {
+export function toolPageMetadata(localeParam: string, section: PageSection): Metadata {
   const locale = resolveSectionLocale(localeParam, "tools");
   const page = getDictionary(locale).tools.red.pages[section];
   return buildMetadata({
@@ -23,8 +27,8 @@ export function toolPageMetadata(localeParam: string, section: ToolSection): Met
   });
 }
 
-/** One tool of the Swiss army knife on its own page, with an explanation and FAQ for search engines. */
-export function ToolPage({ localeParam, section }: { localeParam: string; section: ToolSection }) {
+/** A network tool on its own page, with an explanation and FAQ for search engines. */
+export function ToolPage({ localeParam, section }: { localeParam: string; section: PageSection }) {
   const locale = resolveSectionLocale(localeParam, "tools");
   const dict = getDictionary(locale);
   const copy = dict.tools.red;
@@ -35,7 +39,11 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
     mac: <MacLookup copy={copy} page="propia" />,
     puertos: <PortList copy={copy} page="propia" />,
     conversores: <Converters copy={copy} page="propia" />,
+    vlsm: <VlsmCalculator copy={copy} page="propia" />,
+    resumen: <RouteSummary copy={copy} page="propia" />,
   }[section];
+  const inNavaja = isNavajaSection(section);
+  const embeddable = embeddableBySection(section);
 
   return (
     <>
@@ -48,7 +56,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
           items: [
             { label: dict.nav.home, href: buildPath(locale, "home") },
             { label: dict.nav.tools, href: buildPath(locale, "tools") },
-            { label: copy.hero.title, href: buildPath(locale, "tools", "navaja-suiza") },
+            ...(inNavaja ? [{ label: copy.hero.title, href: buildPath(locale, "tools", "navaja-suiza") }] : []),
             { label: page.title },
           ],
         }}
@@ -60,7 +68,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
           </noscript>
           <section className={styles.section} aria-labelledby="tool-title">
             <h2 id="tool-title" className="visually-hidden">
-              {copy.sections[section]}
+              {page.title}
             </h2>
             {tool}
           </section>
@@ -86,12 +94,38 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
             ))}
           </section>
 
+          {embeddable ? (
+            <section className={styles.prose} aria-labelledby="embed-title">
+              <h2 id="embed-title" className={styles.sectionTitle}>
+                {copy.embed.title}
+              </h2>
+              <p>{copy.embed.lead}</p>
+              <EmbedCode
+                code={embedSnippet({
+                  embedUrl: absoluteUrl(`/embed/${embeddable.slug}`),
+                  pageUrl: absoluteUrl(buildPath(locale, "tools", embeddable.slug)),
+                  title: page.title,
+                  height: embeddable.height,
+                  caption: copy.embed.caption,
+                })}
+                label={copy.embed.label}
+                copyLabel={copy.embed.copy}
+                copiedLabel={copy.embed.copied}
+              />
+              <p>
+                <a href={`/embed/${embeddable.slug}`} target="_blank" rel="noopener">
+                  {copy.embed.preview} ↗
+                </a>
+              </p>
+            </section>
+          ) : null}
+
           <nav className={styles.more} aria-labelledby="more-title">
             <h2 id="more-title" className={styles.sectionTitle}>
               {copy.moreTitle}
             </h2>
             <ul>
-              {toolPages
+              {[...toolPages, ...standalonePages]
                 .filter((other) => other.section !== section)
                 .map((other) => (
                   <li key={other.slug}>
@@ -103,6 +137,9 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
               </li>
               <li>
                 <Link href={buildPath(locale, "tools", "mi-ip")}>{copy.miIp.title}</Link>
+              </li>
+              <li>
+                <Link href={buildPath(locale, "tools", "chuletas")}>{copy.chuletas.title}</Link>
               </li>
               <li>
                 <Link href={buildPath(locale, "tools", "navaja-suiza")}>{copy.moreAll}</Link>

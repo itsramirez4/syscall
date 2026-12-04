@@ -495,3 +495,171 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/* VLSM and route summary. */
+.textarea {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.warnNote {
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-warning);
+  background: var(--color-warning-tint);
+  color: var(--color-text);
+}
+
+.summaryRow > * {
+  border-top: 1px solid var(--color-border-strong);
+  color: var(--color-accent-soft);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+
+.blockList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.blockList li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* Cheat sheets. */
+.sheetCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.sheetSection {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sheetTitle {
+  font-size: var(--text-lg);
+}
+
+.sheetNote {
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+}
+
+.sheetItems {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sheetItems > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sheetItems dd {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.sheetCode {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-accent-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .sheet {
+    display: block;
+    columns: 2;
+    column-gap: 12pt;
+    font-size: 8pt;
+  }
+
+  .sheetSection {
+    break-inside: avoid;
+    margin-bottom: 8pt;
+    padding: 6pt;
+    border: 0.5pt solid #999 !important;
+  }
+
+  .sheetTitle {
+    font-size: 10pt;
+  }
+
+  .sheetItems {
+    gap: 4pt;
+  }
+
+  .sheetItems dd,
+  .sheetNote {
+    font-size: 7.5pt;
+  }
+
+  .sheetCode {
+    padding: 0;
+    font-size: 7.5pt;
+    font-weight: 600;
+  }
+}
+
+/* Embedded tools (/embed/…) and the copy-paste code. */
+.embed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.embedTitle {
+  font-size: var(--text-xl);
+}
+
+.embedCredit {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.embedCredit a {
+  color: var(--color-accent-soft);
+}
+
+.embedCode {
+  min-height: 9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

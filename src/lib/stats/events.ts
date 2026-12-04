@@ -13,8 +13,9 @@ import { exerciseKinds, kindChoices, levels, EXAM_LENGTH } from "@/features/tool
  * page) and the pages that are used just by being seen (CIDR table, "my IP",
  * a port's page).
  */
-export const redItems = ["subredes", "ipv6", "mac", "puertos", "conversores", "cidr", "miip", "ficha"] as const;
-export const redPages = ["navaja", "propia"] as const;
+export const redItems = ["subredes", "ipv6", "mac", "puertos", "conversores", "vlsm", "resumen", "cidr", "miip", "ficha", "chuletas"] as const;
+/** Where the tool was used: inside the Swiss army knife, on its own page, or embedded in another website. */
+export const redPages = ["navaja", "propia", "insertada"] as const;
 
 export const statsEventSchema = z.discriminatedUnion("event", [
   z
@@ -170,9 +171,14 @@ export function summarizeRed(counts: Counts) {
     byItem: Object.fromEntries(
       redItems.map((item) => [
         item,
-        { total: get(`use:item:${item}`), navaja: get(`use:item:${item}:navaja`), propia: get(`use:item:${item}:propia`) },
+        {
+          total: get(`use:item:${item}`),
+          navaja: get(`use:item:${item}:navaja`),
+          propia: get(`use:item:${item}:propia`),
+          insertada: get(`use:item:${item}:insertada`),
+        },
       ]),
-    ) as Record<(typeof redItems)[number], { total: number; navaja: number; propia: number }>,
+    ) as Record<(typeof redItems)[number], { total: number; navaja: number; propia: number; insertada: number }>,
   };
 }
 

@@ -20,8 +20,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip Next internals, the OG image endpoint, the API and any path with a file extension.
-    "/((?!_next|og/|api/|.*[.].*).*)",
+    // Skip Next internals, the OG image endpoint, the API, embeddable tools and any path with a file extension.
+    "/((?!_next|og/|api/|embed/|.*[.].*).*)",
     // The Nexora feed has an extension but is localized: /feed.xml → /es/feed.xml.
     "/feed.xml",
     "/:locale/feed.xml",
