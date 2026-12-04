@@ -511,3 +511,40 @@ describe("route summary", async () => {
     expect(parseNetworks(Array.from({ length: 257 }, () => "10.0.0.0/24").join("\n"))).toEqual({ error: "tooMany" });
   });
 });
+
+describe("cheat sheets", async () => {
+  const { cheatSheets, cheatSheetBySlug } = await import("@/features/tools/red/cheatsheets");
+
+  it("have unique slugs and commands, each with an explanation", () => {
+    expect(new Set(cheatSheets.map((s) => s.slug)).size).toBe(cheatSheets.length);
+    expect(cheatSheetBySlug("cisco-ios")?.short).toBe("Cisco IOS");
+    for (const sheet of cheatSheets) {
+      const codes = sheet.sections.flatMap((section) => section.items.map((item) => item.code));
+      expect(new Set(codes).size, sheet.slug).toBe(codes.length);
+      for (const section of sheet.sections) {
+        expect(section.items.length, section.title).toBeGreaterThan(0);
+        for (const item of section.items) {
+          expect(item.code.trim(), item.what).not.toBe("");
+          expect(item.what, item.code).toMatch(/[.)]$/);
+        }
+      }
+    }
+  });
+
+  it("only use private, documentation or well-known public resolver addresses and example domains", () => {
+    const allowedPublic = new Set(["8.8.8.8", "1.1.1.1"]);
+    for (const sheet of cheatSheets) {
+      for (const item of sheet.sections.flatMap((section) => section.items)) {
+        for (const ip of item.code.match(/\b\d{1,3}(\.\d{1,3}){3}\b/g) ?? []) {
+          const [a, b, c] = ip.split(".").map(Number);
+          const ok =
+            a === 10 || a === 0 || a === 255 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 203 && b === 0 && c === 113) || allowedPublic.has(ip) || (a === 1 && b === 1 && c === 1);
+          expect(ok, `${sheet.slug}: ${ip} in ${item.code}`).toBe(true);
+        }
+        for (const domain of item.code.match(/\b[a-z0-9-]+\.(com|es|net|org|local)\b/gi) ?? []) {
+          expect(["example.com", "ejemplo.local"], `${sheet.slug}: ${domain}`).toContain(domain);
+        }
+      }
+    }
+  });
+});

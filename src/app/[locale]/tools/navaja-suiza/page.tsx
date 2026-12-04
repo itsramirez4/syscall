@@ -95,6 +95,9 @@ export default async function NetworkToolkitPage({ params }: PageProps<"/[locale
               <li>
                 <Link href={buildPath(locale, "tools", "mi-ip")}>{copy.miIp.title}</Link>
               </li>
+              <li>
+                <Link href={buildPath(locale, "tools", "chuletas")}>{copy.chuletas.title}</Link>
+              </li>
             </ul>
           </nav>
           <p>

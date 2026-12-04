@@ -432,6 +432,17 @@ const en: Dictionary = {
       },
       noScript: "Without JavaScript you see a worked example and the full ports list. Turn it on to make your own calculations.",
       trainerCta: "Want to practise subnetting? Try the trainer",
+      chuletas: {
+        metaTitle: "Printable networking command cheat sheets · Syscall Tools",
+        metaDescription: "Networking command cheat sheets: Cisco IOS, Linux and Windows.",
+        title: "Command cheat sheets",
+        lead: "The most used networking commands and what each one does. Print them or save them as PDF.",
+        breadcrumb: "Cheat sheets",
+        count: "{n} commands",
+        open: "Open the cheat sheet",
+        others: "Other cheat sheets",
+        printedFrom: "Cheat sheet by Syscall Tools · {url}",
+      },
       cidr: {
         metaTitle: "CIDR table from /8 to /32: masks, wildcards and hosts (printable) · Syscall Tools",
         metaDescription: "IPv4 subnet table from /8 to /32 with the mask, wildcard, block size, addresses and usable hosts of each prefix.",

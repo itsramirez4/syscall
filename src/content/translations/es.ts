@@ -436,6 +436,18 @@ const es = {
       },
       noScript: "Sin JavaScript ves un ejemplo ya calculado y la lista de puertos completa. Actívalo para hacer tus propios cálculos.",
       trainerCta: "¿Quieres practicar subnetting? Prueba el entrenador",
+      chuletas: {
+        metaTitle: "Chuletas de comandos de red imprimibles: Cisco, Linux y Windows · Syscall Tools",
+        metaDescription:
+          "Chuletas de comandos en español para estudiar redes: Cisco IOS (VLAN, trunk, rutas, ACL), comandos de red en Linux y en Windows. Gratis, para imprimir o guardar en PDF.",
+        title: "Chuletas de comandos",
+        lead: "Los comandos que más se usan en redes, con lo que hace cada uno. Imprímelas o guárdalas en PDF para tenerlas a mano en clase y en el laboratorio.",
+        breadcrumb: "Chuletas",
+        count: "{n} comandos",
+        open: "Abrir la chuleta",
+        others: "Otras chuletas",
+        printedFrom: "Chuleta de Syscall Tools · {url}",
+      },
       cidr: {
         metaTitle: "Tabla CIDR de /8 a /32: máscaras, wildcard y hosts (imprimible) · Syscall Tools",
         metaDescription:
