@@ -3,7 +3,7 @@
 ## Sin publicar
 
 - Si `NEXT_PUBLIC_SITE_URL` no está configurada, la web usa la dirección de producción de Vercel (`VERCEL_PROJECT_PRODUCTION_URL`) en vez de `http://localhost:3000`. Hasta ahora el sitemap, `robots.txt` y las canónicas de producción apuntaban a localhost.
-- Archivo de verificación de Google Search Console (`public/googlee0c021fb21785ef5.html`). No hay que borrarlo: Google lo vuelve a comprobar.
+- Verificación de Google Search Console, por archivo (`public/googlee0c021fb21785ef5.html`) y por etiqueta `<meta>` (`siteConfig.googleSiteVerification`). No hay que borrar ninguna de las dos: Google las vuelve a comprobar.
 
 Una página propia para cada herramienta de la navaja suiza:
 

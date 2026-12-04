@@ -8,6 +8,8 @@
 export const siteConfig = {
   name: "Syscall",
   url: resolveSiteUrl(process.env),
+  /** Google Search Console verification token (public by design: it is in every page). */
+  googleSiteVerification: "sVVbkvy5BhS04SUItl8sFRz8Prl14_Q0k_NZ6giYEyY",
   /**
    * Official social profiles. Leave empty until real URLs exist:
    * the footer only renders the ones defined here.
