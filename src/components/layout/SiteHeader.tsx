@@ -23,7 +23,7 @@ export function SiteHeader({ locale, dict, alternates }: SiteHeaderProps) {
   }));
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-print="hide">
       <div className={styles.inner}>
         <Link href={buildPath(locale, "home")} className={styles.brand}>
           <Wordmark />

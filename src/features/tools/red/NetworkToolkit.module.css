@@ -397,3 +397,72 @@
 .nibbles .off {
   color: var(--color-text-muted);
 }
+
+/* CIDR table: print bar, the table and its octet boundaries. */
+.printBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.printButton {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.printButton:hover {
+  background: var(--color-accent-soft);
+}
+
+.printButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cidrWrap {
+  overflow-x: auto;
+}
+
+.cidr {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cidr th[scope="row"] {
+  color: var(--color-accent-soft);
+}
+
+.cidr tr.octetEdge > * {
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+@media print {
+  .page {
+    gap: var(--space-2);
+  }
+
+  .cidrWrap {
+    overflow: visible;
+  }
+
+  .cidr {
+    font-size: 9pt;
+  }
+
+  .cidr th,
+  .cidr td {
+    padding: 2pt 6pt;
+    border-bottom: 0.5pt solid #999 !important;
+  }
+
+  .cidr tr.octetEdge > * {
+    border-bottom: 1.5pt solid #000 !important;
+  }
+}

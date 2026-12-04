@@ -11,6 +11,9 @@ export const toolPages = [
   { slug: "conversor-binario", section: "conversores" },
 ] as const;
 
+/** Other network pages listed with the Swiss army knife (not sections of it). */
+export const extraToolPages = ["tabla-cidr"] as const;
+
 export type ToolSection = (typeof toolPages)[number]["section"];
 
 export const NAVAJA_TOOL_ID = "navaja-suiza-red";

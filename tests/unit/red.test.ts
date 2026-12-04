@@ -356,3 +356,27 @@ describe("ipv6", async () => {
     ]);
   });
 });
+
+describe("cidr table", async () => {
+  const { cidrRows } = await import("@/features/tools/red/cidr");
+  const { formatIp } = await import("@/lib/math/ipv4");
+
+  it("has /8 to /32 with mask, wildcard, size, hosts and block step, computed independently", () => {
+    const rows = cidrRows();
+    expect(rows.map((r) => r.prefix)).toEqual(Array.from({ length: 25 }, (_, i) => i + 8));
+    for (const row of rows) {
+      const hostBits = 32 - row.prefix;
+      const maskOctets = [0, 1, 2, 3].map((i) => {
+        const bits = Math.max(0, Math.min(8, row.prefix - 8 * i));
+        return 256 - 2 ** (8 - bits);
+      });
+      expect(formatIp(row.mask)).toBe(maskOctets.join("."));
+      expect(formatIp(row.wildcard)).toBe(maskOctets.map((o) => 255 - o).join("."));
+      expect(row.addresses).toBe(2 ** hostBits);
+      expect(row.hosts).toBe(row.prefix === 32 ? 1 : row.prefix === 31 ? 2 : 2 ** hostBits - 2);
+      expect(row.step).toBe(2 ** (8 * row.octet - row.prefix));
+    }
+    expect(rows.find((r) => r.prefix === 26)).toMatchObject({ step: 64, octet: 4, hosts: 62 });
+    expect(rows.find((r) => r.prefix === 20)).toMatchObject({ step: 16, octet: 3, hosts: 4094 });
+  });
+});
