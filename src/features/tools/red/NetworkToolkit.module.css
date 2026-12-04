@@ -636,3 +636,30 @@
     font-weight: 600;
   }
 }
+
+/* Embedded tools (/embed/…) and the copy-paste code. */
+.embed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.embedTitle {
+  font-size: var(--text-xl);
+}
+
+.embedCredit {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.embedCredit a {
+  color: var(--color-accent-soft);
+}
+
+.embedCode {
+  min-height: 9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

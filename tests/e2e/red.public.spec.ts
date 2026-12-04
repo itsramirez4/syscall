@@ -171,7 +171,7 @@ test("each tool has its own indexable page, linked from the navaja, the others a
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 2, name: "Preguntas frecuentes" })).toBeVisible();
     const more = page.getByRole("navigation", { name: "Más herramientas de red" });
-    await expect(more.getByRole("link")).toHaveCount(8);
+    await expect(more.getByRole("link")).toHaveCount(11);
     await expect(more.getByRole("link", { name: own.h1 })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: /breadcrumb|migas|ruta/i }).getByRole("link", { name: "Navaja suiza de red" })).toHaveAttribute(
       "href",

@@ -548,3 +548,19 @@ describe("cheat sheets", async () => {
     }
   });
 });
+
+describe("embed snippet", async () => {
+  const { embedSnippet } = await import("@/features/tools/red/embedSnippet");
+  const { embeddableTools, pageSlug } = await import("@/config/toolPages");
+
+  it("is an iframe plus a visible link back, with everything escaped", () => {
+    const code = embedSnippet({ embedUrl: "https://s.example/embed/x", pageUrl: "https://s.example/tools/x", title: 'A "b" <c>', height: 700, caption: "gratis & libre" });
+    expect(code).toBe(
+      '<iframe src="https://s.example/embed/x" title="A &quot;b&quot; &lt;c&gt; · Syscall Tools" width="100%" height="700" style="border:0;max-width:960px" loading="lazy"></iframe>\n<p><a href="https://s.example/tools/x">A &quot;b&quot; &lt;c&gt;</a> · gratis &amp; libre</p>',
+    );
+  });
+
+  it("every embeddable tool has its own page with the same slug", () => {
+    for (const tool of embeddableTools) expect(pageSlug(tool.section)).toBe(tool.slug);
+  });
+});

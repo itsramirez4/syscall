@@ -8,7 +8,10 @@ import { resolveSectionLocale } from "@/lib/i18n/params";
 import { buildMetadata } from "@/lib/metadata/build";
 import { Converters, Ipv6Calculator, MacLookup, PortList, SubnetCalculator } from "./NetworkToolkit";
 import styles from "./NetworkToolkit.module.css";
-import { isNavajaSection, pageSlug, standalonePages, toolPages, type PageSection } from "@/config/toolPages";
+import { absoluteUrl } from "@/config/site";
+import { embeddableBySection, isNavajaSection, pageSlug, standalonePages, toolPages, type PageSection } from "@/config/toolPages";
+import { EmbedCode } from "./EmbedCode";
+import { embedSnippet } from "./embedSnippet";
 import { RouteSummary, VlsmCalculator } from "./PlannerTools";
 
 export function toolPageMetadata(localeParam: string, section: PageSection): Metadata {
@@ -40,6 +43,7 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
     resumen: <RouteSummary copy={copy} page="propia" />,
   }[section];
   const inNavaja = isNavajaSection(section);
+  const embeddable = embeddableBySection(section);
 
   return (
     <>
@@ -89,6 +93,32 @@ export function ToolPage({ localeParam, section }: { localeParam: string; sectio
               </div>
             ))}
           </section>
+
+          {embeddable ? (
+            <section className={styles.prose} aria-labelledby="embed-title">
+              <h2 id="embed-title" className={styles.sectionTitle}>
+                {copy.embed.title}
+              </h2>
+              <p>{copy.embed.lead}</p>
+              <EmbedCode
+                code={embedSnippet({
+                  embedUrl: absoluteUrl(`/embed/${embeddable.slug}`),
+                  pageUrl: absoluteUrl(buildPath(locale, "tools", embeddable.slug)),
+                  title: page.title,
+                  height: embeddable.height,
+                  caption: copy.embed.caption,
+                })}
+                label={copy.embed.label}
+                copyLabel={copy.embed.copy}
+                copiedLabel={copy.embed.copied}
+              />
+              <p>
+                <a href={`/embed/${embeddable.slug}`} target="_blank" rel="noopener">
+                  {copy.embed.preview} ↗
+                </a>
+              </p>
+            </section>
+          ) : null}
 
           <nav className={styles.more} aria-labelledby="more-title">
             <h2 id="more-title" className={styles.sectionTitle}>

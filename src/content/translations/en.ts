@@ -443,6 +443,16 @@ const en: Dictionary = {
         others: "Other cheat sheets",
         printedFrom: "Cheat sheet by Syscall Tools · {url}",
       },
+      embed: {
+        credit: "Free tool by Syscall Tools ↗",
+        title: "Put it on your website or virtual classroom",
+        lead: "Copy this code into your website, blog or virtual classroom. It is free; please keep the link to Syscall Tools.",
+        label: "Embed code",
+        copy: "Copy code",
+        copied: "Copied",
+        preview: "See how it looks",
+        caption: "free tool by Syscall Tools",
+      },
       cidr: {
         metaTitle: "CIDR table from /8 to /32: masks, wildcards and hosts (printable) · Syscall Tools",
         metaDescription: "IPv4 subnet table from /8 to /32 with the mask, wildcard, block size, addresses and usable hosts of each prefix.",

@@ -448,6 +448,16 @@ const es = {
         others: "Otras chuletas",
         printedFrom: "Chuleta de Syscall Tools · {url}",
       },
+      embed: {
+        credit: "Herramienta gratuita de Syscall Tools ↗",
+        title: "Ponla en tu web o en tu aula virtual",
+        lead: "Copia este código y pégalo en tu web, tu blog o tu aula virtual (Moodle, Google Sites…). Es gratis; solo te pedimos que mantengas el enlace a Syscall Tools.",
+        label: "Código para insertar",
+        copy: "Copiar código",
+        copied: "Copiado",
+        preview: "Ver cómo queda",
+        caption: "herramienta gratuita de Syscall Tools",
+      },
       cidr: {
         metaTitle: "Tabla CIDR de /8 a /32: máscaras, wildcard y hosts (imprimible) · Syscall Tools",
         metaDescription:

@@ -33,3 +33,22 @@ export function pageSlug(section: PageSection): string {
 export function isNavajaSection(section: PageSection): section is ToolSection {
   return toolPages.some((page) => page.section === section);
 }
+
+/**
+ * Tools other websites can embed in an iframe (/embed/<slug>), with the
+ * iframe height suggested in the copy-paste code. Only /embed/* may be framed.
+ */
+export const embeddableTools = [
+  { slug: "calculadora-subredes", section: "subredes", height: 900 },
+  { slug: "calculadora-ipv6", section: "ipv6", height: 960 },
+  { slug: "calculadora-vlsm", section: "vlsm", height: 820 },
+  { slug: "resumen-rutas", section: "resumen", height: 900 },
+  { slug: "fabricante-mac", section: "mac", height: 720 },
+  { slug: "conversor-binario", section: "conversores", height: 680 },
+] as const satisfies ReadonlyArray<{ slug: string; section: PageSection; height: number }>;
+
+export type EmbeddableTool = (typeof embeddableTools)[number];
+
+export function embeddableBySection(section: PageSection): EmbeddableTool | undefined {
+  return embeddableTools.find((tool) => tool.section === section);
+}
