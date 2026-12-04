@@ -151,3 +151,59 @@ test("navaja suiza is in the catalog, the sitemap and the home page", async ({ p
   expect(sitemap).toContain("/tools/navaja-suiza");
   expect((await request.get("/oui/B82.json")).status()).toBe(200);
 });
+
+const ownPages = [
+  { path: "/tools/calculadora-subredes", h1: "Calculadora de subredes IPv4", title: /^Calculadora de subredes IPv4/ },
+  { path: "/tools/fabricante-mac", h1: "Buscar el fabricante de una MAC", title: /^Buscar el fabricante de una MAC/ },
+  { path: "/tools/puertos", h1: "Puertos TCP y UDP explicados", title: /^Lista de puertos TCP y UDP/ },
+  { path: "/tools/conversor-binario", h1: "Conversor binario, decimal y hexadecimal", title: /^Conversor binario, decimal y hexadecimal/ },
+];
+
+test("each tool has its own indexable page, linked from the navaja, the others and the sitemap", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const own of ownPages) {
+    await page.goto(own.path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(own.h1);
+    await expect(page).toHaveTitle(own.title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${own.path}$`));
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Preguntas frecuentes" })).toBeVisible();
+    const more = page.getByRole("navigation", { name: "Más herramientas de red" });
+    await expect(more.getByRole("link")).toHaveCount(5);
+    await expect(more.getByRole("link", { name: own.h1 })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: /breadcrumb|migas|ruta/i }).getByRole("link", { name: "Navaja suiza de red" })).toHaveAttribute(
+      "href",
+      "/tools/navaja-suiza",
+    );
+    expect(sitemap).toContain(own.path);
+  }
+  expect((await request.get("/en/tools/puertos")).status()).toBe(404);
+
+  await page.goto("/tools/navaja-suiza");
+  const ownLinks = page.getByRole("link", { name: "Abrir en su propia página →" });
+  await expect(ownLinks).toHaveCount(4);
+  for (const [index, own] of ownPages.entries()) await expect(ownLinks.nth(index)).toHaveAttribute("href", own.path);
+  expect(errors).toEqual([]);
+});
+
+test("the tools work on their own pages, with the same direct links", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/tools/calculadora-subredes?ip=10.0.5.3%20255.255.252.0");
+  await ready(page);
+  await expect(page.locator("dt", { hasText: /^Red$/ }).locator("xpath=following-sibling::dd[1]")).toHaveText("10.0.4.0/22");
+
+  await page.goto("/tools/fabricante-mac?mac=00-00-0c-07-ac-01");
+  await expect(page.locator("dt", { hasText: /^Fabricante$/ }).locator("xpath=following-sibling::dd[1]")).toHaveText("Cisco Systems, Inc");
+
+  await page.goto("/tools/puertos?puerto=3389");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody tr")).toContainText("RDP");
+
+  await page.goto("/tools/conversor-binario");
+  await expect(page.getByLabel("Binario", { exact: true })).toBeEditable();
+  await page.getByLabel("Decimal", { exact: true }).fill("255");
+  await expect(page.getByLabel("Binario", { exact: true })).toHaveValue("11111111");
+  await expect(page.getByLabel("Hexadecimal", { exact: true })).toHaveValue("FF");
+  expect(errors).toEqual([]);
+});

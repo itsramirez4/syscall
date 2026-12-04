@@ -144,6 +144,8 @@ Se añaden en `src/content/tools/index.ts` y se listan en `/tools`:
 
 `/tools/navaja-suiza` (`features/tools/red`). Una sola página con cuatro herramientas, pensada para que llegue gente desde Google: calculadora de subredes IPv4, fabricante de una MAC, puertos explicados y conversores (bases y notaciones de una IP).
 
+Cada herramienta tiene además **su propia página**, para que Google la posicione por su búsqueda: `/tools/calculadora-subredes`, `/tools/fabricante-mac`, `/tools/puertos` y `/tools/conversor-binario`. Llevan una explicación y preguntas frecuentes (`tools.red.pages` en los diccionarios), enlaces a las demás y entran solas en el sitemap. La lista está en `config/toolPages.ts`. Los enlaces directos funcionan igual en ellas.
+
 **Enlaces directos:** `?ip=` (por ejemplo `/tools/navaja-suiza?ip=10.0.0.0/22`), `?mac=` y `?puerto=` (texto de búsqueda), y anclas `#subredes`, `#mac`, `#puertos` y `#conversores`. La barra de direcciones se actualiza al escribir, así que basta con copiarla.
 
 - La calculadora reutiliza `lib/math/ipv4.ts` y `normalizeAddress` del entrenador. Una IP sin prefijo se toma como /32; /31 y /32 se explican aparte. Se ha comparado con el módulo `ipaddress` de Python en más de 20.000 casos.

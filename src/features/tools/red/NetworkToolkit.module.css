@@ -284,3 +284,53 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Own page of each tool: explanation, FAQ and links to the others. */
+.prose {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 70ch;
+}
+
+.prose p {
+  color: var(--color-text-muted);
+}
+
+.faqItem {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.faqQuestion {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.more ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.more a {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.more a:hover,
+.more a:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.ownPage {
+  justify-self: start;
+  font-size: var(--text-sm);
+}

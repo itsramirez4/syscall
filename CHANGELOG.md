@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+Una página propia para cada herramienta de la navaja suiza:
+
+- `/tools/calculadora-subredes`, `/tools/fabricante-mac`, `/tools/puertos` y `/tools/conversor-binario`, con título y descripción pensados para su búsqueda, una explicación de cómo funciona, preguntas frecuentes y enlaces a las demás.
+- Están en el sitemap y en las migas de pan cuelgan de la navaja, que enlaza a cada una desde su sección.
+- Aceptan los mismos enlaces directos (`?ip=`, `?mac=`, `?puerto=`).
+- Pruebas: 2 E2E (páginas, enlaces, sitemap y funcionamiento) y las cuatro rutas en la prueba de móvil. Fuera del repositorio: axe sin incidencias y sin desbordes a 1280 y 320 px.
+
 Navaja suiza de red (`/tools/navaja-suiza`, en beta en el catálogo):
 
 - Calculadora de subredes IPv4: red, broadcast, rango de hosts, máscara, wildcard, binario, tipo de dirección (privada, CGNAT, loopback, multicast…), clase histórica y división en subredes (hasta 256). Acepta prefijo o máscara, comas en lugar de puntos y ceros a la izquierda.

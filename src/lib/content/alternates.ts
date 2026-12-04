@@ -1,7 +1,8 @@
 import { locales, type Locale } from "@/config/locales";
-import { isRouteAvailable } from "@/config/routes";
+import { buildPath, isRouteAvailable } from "@/config/routes";
 import { courses } from "@/content/clases";
 import { stories } from "@/content/nexora";
+import { NAVAJA_TOOL_ID, toolPages } from "@/config/toolPages";
 import { getTools } from "./catalog";
 import { coursePath, flattenLessons, getCourseLocales } from "./clases";
 import { getStoryLocales, storyPath } from "./nexora";
@@ -53,6 +54,10 @@ export function getAlternateTable(preview = isPreviewEnabled()): AlternateEntry[
   for (const locale of locales.filter((item) => isRouteAvailable(item, "tools"))) {
     for (const tool of getTools(locale, preview)) {
       if (tool.url && tool.availability !== "proximamente") table.push({ [locale]: tool.url });
+      // The Swiss army knife's tools also have a page each.
+      if (tool.id === NAVAJA_TOOL_ID && tool.availability !== "proximamente") {
+        for (const page of toolPages) table.push({ [locale]: buildPath(locale, "tools", page.slug) });
+      }
     }
   }
 
