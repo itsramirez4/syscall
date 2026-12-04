@@ -227,3 +227,48 @@ describe("ports", () => {
     ]);
   });
 });
+
+describe("port pages", async () => {
+  const { checkCommands, mainNumber, numbersOf, portByNumber, relatedPorts } = await import("@/features/tools/red/portPages");
+  const { ports } = await import("@/features/tools/red/ports");
+
+  it("every number of every range leads to its port, and the main number is inside the range", () => {
+    for (const port of ports) {
+      for (const n of numbersOf(port)) expect(portByNumber(n)?.id).toBe(port.id);
+      expect(numbersOf(port)).toContain(mainNumber(port));
+    }
+    expect(numbersOf(ports.find((p) => p.id === "netbios")!)).toEqual([137, 138, 139]);
+    expect(mainNumber(ports.find((p) => p.id === "ftp")!)).toBe(21);
+    expect(portByNumber(4)).toBeUndefined();
+  });
+
+  it("main numbers are unique, so no two ports share a page", () => {
+    const mains = ports.map(mainNumber);
+    expect(new Set(mains).size).toBe(mains.length);
+  });
+
+  it("gives exact-port commands for the port's transports only", () => {
+    const tcp = checkCommands(ports.find((p) => p.id === "ssh")!);
+    expect(tcp.local.map((c) => c.command)).toEqual(["ss -tlnp 'sport = :22'", "Get-NetTCPConnection -LocalPort 22 -State Listen"]);
+    expect(tcp.remote.every((c) => c.transport === "TCP")).toBe(true);
+    const udp = checkCommands(ports.find((p) => p.id === "ntp")!);
+    expect(udp.local.map((c) => c.command)).toEqual(["ss -ulnp 'sport = :123'", "Get-NetUDPEndpoint -LocalPort 123"]);
+    expect(udp.remote).toEqual([{ tool: "nmap", transport: "UDP", command: "sudo nmap -sU -p 123 192.168.1.10" }]);
+    const both = checkCommands(ports.find((p) => p.id === "dns")!);
+    expect(both.local).toHaveLength(4);
+    expect(both.remote).toHaveLength(4);
+    expect(checkCommands(ports.find((p) => p.id === "ftp")!).local[0].command).toBe("ss -tlnp 'sport = :21'");
+  });
+
+  it("related ports share a category and never include the port itself", () => {
+    for (const port of ports) {
+      const related = relatedPorts(port);
+      expect(related.length).toBeGreaterThan(0);
+      expect(related.length).toBeLessThanOrEqual(6);
+      for (const other of related) {
+        expect(other.id).not.toBe(port.id);
+        expect(other.tags.some((tag) => port.tags.includes(tag))).toBe(true);
+      }
+    }
+  });
+});

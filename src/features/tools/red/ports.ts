@@ -11,6 +11,8 @@ export type Port = {
   port: number;
   /** Second port of a pair (20–21, 989–990…). */
   to?: number;
+  /** For a range, the number people search for, which gets the port's own page (default: `port`). */
+  main?: number;
   transport: Transport;
   name: string;
   /** Not an IANA assignment: the default port of a popular program. */
@@ -21,7 +23,7 @@ export type Port = {
 };
 
 export const ports: Port[] = [
-  { id: "ftp", port: 20, to: 21, transport: "TCP", name: "FTP", risky: true, tags: ["archivos"] },
+  { id: "ftp", port: 20, to: 21, main: 21, transport: "TCP", name: "FTP", risky: true, tags: ["archivos"] },
   { id: "ssh", port: 22, transport: "TCP", name: "SSH / SFTP / SCP", tags: ["remoto", "archivos", "seguridad"] },
   { id: "telnet", port: 23, transport: "TCP", name: "Telnet", risky: true, tags: ["remoto"] },
   { id: "smtp", port: 25, transport: "TCP", name: "SMTP", tags: ["correo"] },
@@ -33,7 +35,7 @@ export const ports: Port[] = [
   { id: "pop3", port: 110, transport: "TCP", name: "POP3", tags: ["correo"] },
   { id: "ntp", port: 123, transport: "UDP", name: "NTP", tags: ["red"] },
   { id: "msrpc", port: 135, transport: "TCP", name: "Microsoft RPC", tags: ["windows"] },
-  { id: "netbios", port: 137, to: 139, transport: "TCP/UDP", name: "NetBIOS", risky: true, tags: ["windows", "archivos"] },
+  { id: "netbios", port: 137, to: 139, main: 139, transport: "TCP/UDP", name: "NetBIOS", risky: true, tags: ["windows", "archivos"] },
   { id: "imap", port: 143, transport: "TCP", name: "IMAP", tags: ["correo"] },
   { id: "snmp", port: 161, to: 162, transport: "UDP", name: "SNMP / SNMP Trap", tags: ["monitorizacion", "red"] },
   { id: "bgp", port: 179, transport: "TCP", name: "BGP", tags: ["red"] },

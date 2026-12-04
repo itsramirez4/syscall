@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useHydrated } from "@/components/hooks/useHydrated";
 import { interactive } from "@/features/nexora/story/Interactive";
@@ -9,6 +10,7 @@ import { formatIp, toBinary } from "@/lib/math/ipv4";
 import { SPLIT_LIMIT, addressKind, ipClass, parseCalcInput, splitSubnets, subnetFacts } from "./calculator";
 import { bases, formatNumber, groupedBinary, ipNotations, parseAnyIp, parseNumber, type Base } from "./convert";
 import { findVendor, macFacts, parseMac, vendorLookup } from "./mac";
+import { mainNumber } from "./portPages";
 import { portDescriptions } from "./portDescriptions";
 import { portRange, portTags, ports, searchPorts } from "./ports";
 import styles from "./NetworkToolkit.module.css";
@@ -382,7 +384,9 @@ export function PortList({ copy }: { copy: Copy }) {
           <tbody>
             {results.map((port) => (
               <tr key={port.id}>
-                <td className={styles.portNumber}>{port.to ? `${port.port}–${port.to}` : port.port}</td>
+                <td className={styles.portNumber}>
+                  <Link href={`/tools/puertos/${mainNumber(port)}`}>{port.to ? `${port.port}–${port.to}` : port.port}</Link>
+                </td>
                 <td>{port.transport}</td>
                 <th scope="row">
                   {port.name}

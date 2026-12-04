@@ -3,6 +3,8 @@ import { locales, type Locale } from "@/config/locales";
 import { mainNavigation } from "@/config/navigation";
 import { buildPath, isRouteAvailable } from "@/config/routes";
 import { absoluteUrl } from "@/config/site";
+import { portPagePath } from "@/features/tools/red/portPages";
+import { ports } from "@/features/tools/red/ports";
 import { getAlternateTable, type AlternateEntry } from "@/lib/content/alternates";
 
 /**
@@ -17,6 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ) as AlternateEntry,
     ),
     ...getAlternateTable(false),
+    // One page per port of the list (its main number; the rest of a range redirects).
+    ...locales
+      .filter((locale) => isRouteAvailable(locale, "tools"))
+      .flatMap((locale) => ports.map((port): AlternateEntry => ({ [locale]: portPagePath(locale, port) }))),
   ];
 
   return entries.flatMap((entry) => {
