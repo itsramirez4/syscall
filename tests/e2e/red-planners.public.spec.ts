@@ -123,3 +123,19 @@ test("each embeddable tool page offers copy-paste code with a visible link back"
   await page.goto("/tools/puertos");
   await expect(page.locator("#embed-code")).toHaveCount(0);
 });
+
+test("each tool page shares its own image, and the image exists", async ({ page, request }) => {
+  for (const [path, key] of [
+    ["/tools/calculadora-vlsm", "tool-calculadora-vlsm"],
+    ["/tools/puertos/3389", "port-3389"],
+    ["/tools/chuletas/cisco-ios", "sheet-cisco-ios"],
+    ["/tools/navaja-suiza", "tool-navaja-suiza"],
+  ]) {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image, path).toMatch(new RegExp(`/og/es/${key}$`));
+    const response = await request.get(new URL(image!).pathname);
+    expect(response.status(), key).toBe(200);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
+});

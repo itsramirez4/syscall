@@ -564,3 +564,48 @@ describe("embed snippet", async () => {
     for (const tool of embeddableTools) expect(pageSlug(tool.section)).toBe(tool.slug);
   });
 });
+
+describe("share images", async () => {
+  const { toolCard, toolCardEntries } = await import("@/features/tools/red/ogCards");
+  const { pageSlug, standalonePages, toolPages } = await import("@/config/toolPages");
+  const { cheatSheets } = await import("@/features/tools/red/cheatsheets");
+  const { ports } = await import("@/features/tools/red/ports");
+  const { mainNumber } = await import("@/features/tools/red/portPages");
+  const { parseIp, formatIp } = await import("@/lib/math/ipv4");
+  const { subnetFacts } = await import("@/features/tools/red/calculator");
+  const { planVlsm } = await import("@/features/tools/red/vlsm");
+  const { summarize, parseNetworks } = await import("@/features/tools/red/summary");
+  const v6 = await import("@/features/tools/red/ipv6");
+  const { cidrRow } = await import("@/features/tools/red/cidr");
+
+  it("exist for every tool page, cheat sheet and port, with unique keys", () => {
+    const keys = toolCardEntries().map(([key]) => key);
+    expect(new Set(keys).size).toBe(keys.length);
+    const expected = [
+      ...[...toolPages, ...standalonePages].map((page) => `tool-${pageSlug(page.section)}`),
+      ...["tool-subnetting", "tool-navaja-suiza", "tool-tabla-cidr", "tool-mi-ip", "tool-chuletas"],
+      ...cheatSheets.map((sheet) => `sheet-${sheet.slug}`),
+      ...ports.map((port) => `port-${mainNumber(port)}`),
+    ];
+    for (const key of expected) expect(toolCard(key), key).toBeDefined();
+    expect(toolCard("port-3389")).toEqual({ title: "Puerto 3389: RDP (Escritorio remoto)", example: "TCP/UDP · no lo expongas a Internet" });
+    expect(toolCard("port-21")?.title).toBe("Puertos 20 y 21: FTP");
+  });
+
+  it("show examples the calculators agree with", () => {
+    const sub = subnetFacts({ ip: parseIp("192.168.1.10")!, prefix: 24 });
+    expect(toolCard("tool-calculadora-subredes")?.example).toBe(`192.168.1.10/24 → red ${formatIp(sub.network)} · ${sub.hosts} hosts`);
+    expect(formatIp(subnetFacts({ ip: parseIp("172.20.77.9")!, prefix: 19 }).network)).toBe("172.20.64.0");
+    const plan = planVlsm(parseIp("192.168.10.0")!, 24, [50, 25, 10, 2].map((hosts, i) => ({ name: String(i), hosts })));
+    expect(plan.ok && plan.rows.map((r) => `/${r.prefix}`).join(" ")).toBe("/26 /27 /28 /30");
+    const nets = parseNetworks("172.16.0.0/24\n172.16.1.0/24\n172.16.2.0/24\n172.16.3.0/24");
+    if ("error" in nets) throw new Error();
+    const s = summarize(nets).summary;
+    expect(`${formatIp(s.network)}/${s.prefix}`).toBe("172.16.0.0/22");
+    const a = v6.parseIpv6Address("2001:db8:acad:10::1")!;
+    expect(`${v6.compressIpv6(v6.networkOf(a, 64))}/64`).toBe("2001:db8:acad:10::/64");
+    expect(cidrRow(26)).toMatchObject({ hosts: 62 });
+    expect(formatIp(cidrRow(26).mask)).toBe("255.255.255.192");
+    expect([(255).toString(2), (255).toString(16).toUpperCase()]).toEqual(["11111111", "FF"]);
+  });
+});

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tools/ch
     absoluteTitle: true,
     description: copy.metaDescription,
     alternates: { [locale]: buildPath(locale, "tools", "chuletas") },
-    ogImageKey: "tools",
+    ogImageKey: "tool-chuletas",
   });
 }
 

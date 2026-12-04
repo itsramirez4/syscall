@@ -23,7 +23,7 @@ export function toolPageMetadata(localeParam: string, section: PageSection): Met
     absoluteTitle: true,
     description: page.metaDescription,
     alternates: { [locale]: buildPath(locale, "tools", pageSlug(section)) },
-    ogImageKey: "tools",
+    ogImageKey: `tool-${pageSlug(section)}`,
   });
 }
 

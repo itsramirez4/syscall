@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tools/mi
     absoluteTitle: true,
     description: copy.metaDescription,
     alternates: { [locale]: buildPath(locale, "tools", "mi-ip") },
-    ogImageKey: "tools",
+    ogImageKey: "tool-mi-ip",
   });
 }
 

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { locales } from "@/config/locales";
 import { isRouteAvailable } from "@/config/routes";
+import { toolCard, toolCardEntries } from "@/features/tools/red/ogCards";
 import { getStories } from "@/lib/content/nexora";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { resolveLocale } from "@/lib/i18n/params";
@@ -9,7 +10,7 @@ import { resolveLocale } from "@/lib/i18n/params";
  * Open Graph images, generated at build time for a fixed set of keys
  * (never from arbitrary query text). Referenced by lib/metadata/build.ts.
  */
-type ImageCopy = { eyebrow: string; title: string };
+type ImageCopy = { eyebrow: string; title: string; example?: string; footer?: string };
 
 function getCopy(locale: (typeof locales)[number], key: string): ImageCopy | undefined {
   const dict = getDictionary(locale);
@@ -23,6 +24,9 @@ function getCopy(locale: (typeof locales)[number], key: string): ImageCopy | und
     sobre: { eyebrow: "SYSCALL", title: dict.about.title },
   };
   if (Object.hasOwn(sections, key)) return sections[key];
+  // Syscall Tools pages (Spanish only): the tool's name and a worked example.
+  const card = isRouteAvailable(locale, "tools") ? toolCard(key) : undefined;
+  if (card) return { eyebrow: "SYSCALL TOOLS", title: card.title, example: card.example, footer: "Gratis · sin registro · en español" };
   const story = getStories(locale).find((entry) => `story-${entry.story.id}` === key);
   return story ? { eyebrow: `NEXORA · ${dict.nexora.endorsement.toUpperCase()}`, title: story.translation.title } : undefined;
 }
@@ -33,6 +37,7 @@ export function generateStaticParams() {
       .filter((key) => isRouteAvailable(locale, key))
       .map((key) => ({ locale, key })),
     ...getStories(locale).map((entry) => ({ locale, key: `story-${entry.story.id}` })),
+    ...(isRouteAvailable(locale, "tools") ? toolCardEntries().map(([key]) => ({ locale, key })) : []),
   ]);
 }
 
@@ -61,8 +66,30 @@ export async function GET(_request: Request, { params }: RouteContext<"/og/[loca
           <div style={{ width: 20, height: 20, background: "#00D9FF" }} />
           {copy.eyebrow}
         </div>
-        <div style={{ display: "flex", fontSize: 64, fontWeight: 700, lineHeight: 1.1, maxWidth: 1000 }}>{copy.title}</div>
-        <div style={{ display: "flex", height: 4, width: 240, background: "#00D9FF" }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+          <div style={{ display: "flex", fontSize: copy.example ? 72 : 64, fontWeight: 700, lineHeight: 1.1, maxWidth: 1050 }}>{copy.title}</div>
+          {copy.example ? (
+            <div
+              style={{
+                display: "flex",
+                alignSelf: "flex-start",
+                padding: "18px 28px",
+                border: "2px solid #33465F",
+                borderRadius: 12,
+                background: "#080B12",
+                color: "#67E8F9",
+                fontSize: 34,
+                maxWidth: 1050,
+              }}
+            >
+              {copy.example}
+            </div>
+          ) : null}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "24px", color: "#9AA9BC", fontSize: 28 }}>
+          <div style={{ display: "flex", height: 4, width: 240, background: "#00D9FF" }} />
+          {copy.footer ?? ""}
+        </div>
       </div>
     ),
     { width: 1200, height: 630 },

@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Catálogo de Syscall Tools:** la calculadora VLSM, el resumen de rutas, las chuletas, la tabla CIDR y «¿Cuál es mi IP?» tienen su tarjeta en `/tools`. El sitemap los toma del catálogo, sin duplicados (con una prueba que lo comprueba).
+- **Imágenes para compartir:** cada herramienta, chuleta y puerto tiene su propia imagen al pegar el enlace en WhatsApp, Discord o redes, con el nombre y un ejemplo resuelto (por ejemplo «192.168.10.0/24 · 50, 25, 10 y 2 hosts → /26 /27 /28 /30»). Son 85 imágenes generadas al compilar.
+
 Más herramientas de red y un arreglo en los cursos:
 
 - **Calculadora VLSM** (`/tools/calculadora-vlsm`): red de partida y hosts por subred → reparto completo con red, máscara, rango y broadcast, espacio libre como bloques CIDR y, si no cabe, el prefijo que haría falta. Enlace directo `?red=…&hosts=…`.
