@@ -2,7 +2,7 @@
 
 Plataforma web oficial de **Syscall**: divulgación informática, documentales interactivos (**Nexora**), formación (**Clases**), vídeos y recursos, bajo una única identidad y un único dominio.
 
-> Dominio definitivo pendiente de elección (`syscall.es` / `syscall.com`). La URL base se configura con `NEXT_PUBLIC_SITE_URL`.
+> Dominio definitivo pendiente de elección (`syscall.es` / `syscall.com`). La URL base se configura con `NEXT_PUBLIC_SITE_URL`; si no está, en Vercel se usa la dirección de producción del proyecto.
 
 ## Requisitos
 
@@ -83,7 +83,7 @@ Una vista previa editorial puede desplegarse aparte con `SYSCALL_CONTENT_PREVIEW
 
 ## Pendiente antes de publicar
 
-- Elegir el dominio y definir `NEXT_PUBLIC_SITE_URL`. Hasta entonces, las URL canónicas, el sitemap, el feed y las imágenes Open Graph apuntan a `http://localhost:3000`.
+- Elegir el dominio y definir `NEXT_PUBLIC_SITE_URL`. Hasta entonces, las URL canónicas, el sitemap, el feed y las imágenes Open Graph usan la dirección de Vercel (`syscall-seven.vercel.app`), y `http://localhost:3000` fuera de Vercel.
 - Elegir la plataforma de despliegue (ver «Despliegue»).
 - Páginas legales (aviso legal y privacidad) con los datos reales del titular.
 - Logotipo, mascota (perezoso pixel-art) y tipografías oficiales: no están en el repositorio. Se usa un logotipo provisional de solo texto (`src/components/brand/Wordmark.tsx`).
