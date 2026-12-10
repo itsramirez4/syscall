@@ -13,7 +13,7 @@ import { exerciseKinds, kindChoices, levels, EXAM_LENGTH } from "@/features/tool
  * page) and the pages that are used just by being seen (CIDR table, "my IP",
  * a port's page).
  */
-export const redItems = ["subredes", "ipv6", "mac", "puertos", "conversores", "vlsm", "resumen", "cidr", "miip", "ficha", "chuletas"] as const;
+export const redItems = ["subredes", "ipv6", "mac", "puertos", "conversores", "vlsm", "resumen", "cidr", "miip", "ficha", "chuletas", "preguntas"] as const;
 /** Where the tool was used: inside the Swiss army knife, on its own page, or embedded in another website. */
 export const redPages = ["navaja", "propia", "insertada"] as const;
 

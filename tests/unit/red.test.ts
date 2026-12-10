@@ -578,7 +578,7 @@ describe("share images", async () => {
   const v6 = await import("@/features/tools/red/ipv6");
   const { cidrRow } = await import("@/features/tools/red/cidr");
 
-  it("exist for every tool page, cheat sheet and port, with unique keys", () => {
+  it("exist for every tool page, cheat sheet, port and question topic, with unique keys", async () => {
     const keys = toolCardEntries().map(([key]) => key);
     expect(new Set(keys).size).toBe(keys.length);
     const expected = [
@@ -587,6 +587,8 @@ describe("share images", async () => {
       ...cheatSheets.map((sheet) => `sheet-${sheet.slug}`),
       ...ports.map((port) => `port-${mainNumber(port)}`),
     ];
+    const { topics } = await import("@/features/tools/preguntas/questions");
+    expected.push("tool-preguntas", ...topics.map((topic) => `preguntas-${topic.slug}`));
     for (const key of expected) expect(toolCard(key), key).toBeDefined();
     expect(toolCard("port-3389")).toEqual({ title: "Puerto 3389: RDP (Escritorio remoto)", example: "TCP/UDP · no lo expongas a Internet" });
     expect(toolCard("port-21")?.title).toBe("Puertos 20 y 21: FTP");

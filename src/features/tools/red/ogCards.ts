@@ -1,3 +1,4 @@
+import { topics } from "@/features/tools/preguntas/questions";
 import { cheatSheets } from "./cheatsheets";
 import { mainNumber, portLabelParts } from "./portPages";
 import { ports } from "./ports";
@@ -21,6 +22,7 @@ const toolCards: Record<string, ToolCard> = {
   "tool-conversor-binario": { title: "Conversor binario, decimal y hexadecimal", example: "255 = 11111111 = 0xFF" },
   "tool-tabla-cidr": { title: "Tabla CIDR de /8 a /32", example: "/26 = 255.255.255.192 · 62 hosts" },
   "tool-mi-ip": { title: "¿Cuál es mi IP?", example: "Tu IP pública, IPv4 o IPv6" },
+  "tool-preguntas": { title: "Banco de preguntas de redes", example: "Tipo test para CCNA y ASIR · con la respuesta explicada" },
   "tool-chuletas": { title: "Chuletas de comandos", example: "show ip interface brief · ip -brief address · ipconfig /all" },
 };
 
@@ -37,6 +39,10 @@ export function toolCardEntries(): Array<[string, ToolCard]> {
     ...cheatSheets.map((sheet): [string, ToolCard] => [
       `sheet-${sheet.slug}`,
       { title: sheet.title, example: sheet.sections.map((section) => section.title).slice(0, 3).join(" · ") },
+    ]),
+    ...topics.map((topic): [string, ToolCard] => [
+      `preguntas-${topic.slug}`,
+      { title: `Preguntas de ${topic.title}`, example: `${topic.questions.length} preguntas tipo test con la respuesta explicada` },
     ]),
     ...ports.map((port): [string, ToolCard] => [
       `port-${mainNumber(port)}`,
