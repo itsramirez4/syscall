@@ -138,7 +138,8 @@ export const tools = defineContent(
     {
       id: "banco-preguntas-ccna",
       status: "published",
-      availability: "proximamente",
+      availability: "beta",
+      url: "/tools/preguntas",
       type: "practica",
       category: "redes",
       audience: "estudiantes",

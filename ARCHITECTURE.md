@@ -34,6 +34,7 @@
 | `/tools/tabla-cidr`, `/tools/mi-ip` | — (solo español) | Tabla CIDR imprimible y «¿Cuál es mi IP?» (esta lee `/api/mi-ip`) |
 | `/tools/calculadora-vlsm`, `/tools/resumen-rutas` | — (solo español) | Calculadora VLSM y resumen de rutas (`features/tools/red/PlannerTools.tsx`), con la misma plantilla que las páginas propias |
 | `/tools/chuletas`, `/tools/chuletas/{chuleta}` | — (solo español) | Chuletas de comandos imprimibles (`features/tools/red/cheatsheets.ts`) |
+| `/tools/preguntas`, `/tools/preguntas/{tema}` | — (solo español) | Banco de preguntas (`features/tools/preguntas`): práctica y simulacro, y una página estática por tema |
 | `/embed/{herramienta}` | — | Herramienta para insertar en otras webs. Tiene su propio layout raíz (`app/embed/layout.tsx`), el proxy no la toca y es la única ruta que se puede mostrar en un iframe ajeno |
 | `/oui/{xxx}.json` | | Fabricantes de MAC por prefijo. Se generan al compilar (`scripts/build-oui.mjs`) en `public/oui/`, que no está en el repositorio |
 | `/sobre-syscall` | `/en/about` | `app/[locale]/sobre-syscall/page.tsx` |

@@ -161,6 +161,23 @@ Cada herramienta tiene además **su propia página**, para que Google la posicio
 - **Imágenes para compartir** (`features/tools/red/ogCards.ts`): cada página de herramienta, chuleta y puerto tiene su imagen Open Graph (`/og/es/<clave>`) con el nombre y un ejemplo resuelto. Al añadir una herramienta, añade su tarjeta; una prueba comprueba que existe y que los ejemplos coinciden con lo que calculan las herramientas.
 - **Fabricantes de MAC:** salen del registro del IEEE (MA-L, MA-M y MA-S) a través del paquete `oui-data` (© silverwind, licencia BSD-2-Clause, versión fijada en `package.json`). `scripts/build-oui.mjs` se ejecuta antes de `dev` y de `build` y escribe `public/oui/` (4.096 archivos por los tres primeros dígitos hexadecimales, `meta.json` y la licencia). La búsqueda se hace en el navegador y la MAC no se envía a ningún sitio. Para actualizar el registro, sube la versión de `oui-data`.
 
+### Banco de preguntas
+
+`/tools/preguntas` (`features/tools/preguntas`). Preguntas tipo examen de redes (CCNA, ASIR, SMR) en diez temas, con la explicación de cada respuesta. Hay dos modos:
+
+- **Práctica**, por tema o con todos: se corrige cada respuesta al momento, y al terminar puedes repasar las que has fallado.
+- **Simulacro**: 20 preguntas, dos de cada tema, con tiempo. La nota sale al final, con los resultados por tema y un repaso de las falladas.
+
+Enlaces directos: `?tema=<tema>` y `?modo=simulacro`. Cada tema tiene además su página (`/tools/preguntas/<tema>`) con todas las preguntas y sus respuestas desplegables, que se lee sin JavaScript y entra en el sitemap.
+
+**Cómo añadir preguntas** (en `questions.ts`):
+
+- La **primera opción es siempre la correcta**: las opciones se barajan al mostrarlas, así que nunca hay un índice que se pueda desajustar.
+- Cada pregunta lleva cuatro opciones distintas y una explicación, y termina en «?».
+- No se admiten «todas/ninguna de las anteriores».
+- Las respuestas que se calculan (máscaras, redes, broadcast, abreviaturas IPv6) se comprueban en `tests/unit/preguntas.test.ts` con las calculadoras: añade la comprobación cuando escribas una pregunta de cálculo.
+- Revisa que ningún distractor sea defendible: por ejemplo, en Europa el plan de canales 1, 5, 9 y 13 de 2,4 GHz también vale.
+
 ## Contador de uso de Syscall Tools
 
 Cuenta, de forma anónima, cuántos ejercicios se responden en el entrenador de subnetting (por tipo, nivel y resultado) y cuántos exámenes se empiezan y se terminan (con su nota). También cuenta los usos de las herramientas de red: uno por herramienta y visita, la primera vez que alguien escribe, elige una opción o llega con un enlace directo, separando la navaja, la página propia y las webs que la tienen insertada. La tabla CIDR, «mi IP», las chuletas y las páginas de puertos cuentan al verse. Sirve para saber qué se usa y para dar cifras a los patrocinadores. No guarda nada de la persona.

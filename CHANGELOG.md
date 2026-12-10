@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **Banco de preguntas de redes** (`/tools/preguntas`), en beta en el catálogo. Tiene 102 preguntas tipo examen de CCNA, ASIR y SMR en diez temas (OSI, IPv4 y subredes, IPv6, switching y VLAN, enrutamiento, DHCP/DNS/NAT, seguridad, Wi-Fi, puertos y comandos), cada una con su explicación.
+  - Modo práctica por tema, con corrección al momento y repaso de las falladas.
+  - Simulacro de 20 preguntas, dos por tema, con tiempo, nota, resultados por tema y repaso.
+  - Una página por tema con todas las preguntas y respuestas, legible sin JavaScript y en el sitemap, con su imagen para compartir.
+  - Cuenta en el panel de estadísticas.
+- Pruebas: 7 unitarias (integridad de las preguntas, respuestas de cálculo comprobadas con las calculadoras, barajado, simulacro y nota) y 4 E2E. Fuera del repositorio, las respuestas de cálculo se han comprobado también con `ipaddress` de Python; axe sin incidencias y sin desbordes a 1280 y 320 px.
+
 - **Catálogo de Syscall Tools:** la calculadora VLSM, el resumen de rutas, las chuletas, la tabla CIDR y «¿Cuál es mi IP?» tienen su tarjeta en `/tools`. El sitemap los toma del catálogo, sin duplicados (con una prueba que lo comprueba).
 - **Imágenes para compartir:** cada herramienta, chuleta y puerto tiene su propia imagen al pegar el enlace en WhatsApp, Discord o redes, con el nombre y un ejemplo resuelto (por ejemplo «192.168.10.0/24 · 50, 25, 10 y 2 hosts → /26 /27 /28 /30»). Son 85 imágenes generadas al compilar.
 

@@ -4,6 +4,7 @@ import { mainNavigation } from "@/config/navigation";
 import { buildPath, isRouteAvailable } from "@/config/routes";
 import { absoluteUrl } from "@/config/site";
 import { sheetPath } from "@/features/tools/red/CheatSheetPage";
+import { topics } from "@/features/tools/preguntas/questions";
 import { cheatSheets } from "@/features/tools/red/cheatsheets";
 import { portPagePath } from "@/features/tools/red/portPages";
 import { ports } from "@/features/tools/red/ports";
@@ -28,6 +29,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...locales
       .filter((locale) => isRouteAvailable(locale, "tools"))
       .flatMap((locale) => cheatSheets.map((sheet): AlternateEntry => ({ [locale]: sheetPath(locale, sheet) }))),
+    ...locales
+      .filter((locale) => isRouteAvailable(locale, "tools"))
+      .flatMap((locale) => topics.map((topic): AlternateEntry => ({ [locale]: buildPath(locale, "tools", "preguntas", topic.slug) }))),
   ];
 
   return entries.flatMap((entry) => {

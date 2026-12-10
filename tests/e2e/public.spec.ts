@@ -368,7 +368,7 @@ test("Syscall Tools lists every tool and only links the ones that can be used", 
   await expect(main.getByRole("article")).toHaveCount(15);
   await expect(main.getByText("Próximamente").first()).toBeVisible();
   // Only usable tools link to their page; upcoming ones have no link.
-  await expect(main.getByRole("article").getByRole("link")).toHaveCount(7);
+  await expect(main.getByRole("article").getByRole("link")).toHaveCount(8);
   await expect(main.getByRole("link", { name: "Entrenador de subnetting" })).toHaveAttribute("href", "/tools/subnetting");
   await expect(main.getByRole("link", { name: "Navaja suiza de red" })).toHaveAttribute("href", "/tools/navaja-suiza");
   for (const [name, href] of [
@@ -377,6 +377,7 @@ test("Syscall Tools lists every tool and only links the ones that can be used", 
     ["Chuletas de comandos", "/tools/chuletas"],
     ["Tabla CIDR", "/tools/tabla-cidr"],
     ["¿Cuál es mi IP?", "/tools/mi-ip"],
+    ["Banco de preguntas de redes", "/tools/preguntas"],
   ]) {
     await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
